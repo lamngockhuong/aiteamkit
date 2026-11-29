@@ -50,14 +50,41 @@ step needed, is extra work; a step done by other means is not, since its row alr
 Each shortfall of a step, each step `improvised` or out of order, and each item of extra work is a
 deviation of its own, so one step can give more than one. Each deviation is one of:
 
-- **skill gap**: the skill does not say what to do here, or says it so loosely that the agent had
-  to invent. The fix is in `SKILL.md`.
-- **execution error**: the skill says it plainly and the agent did otherwise. The fix is in the
-  run, not the skill.
+- **skill gap**: the skill does not say what to do here, says it so loosely that the agent had
+  to invent, or says it where the run does not meet it in time. The fix is in `SKILL.md`.
+- **execution error**: the skill says it plainly, as the three tests below define it, and the agent
+  did otherwise. The fix is in the run, not the skill.
 - **ambiguous**: the skill's words support both what was done and what was expected.
 
-Each skill gap and each ambiguous item carries the change to `SKILL.md` that would close it, shown
-as a diff after the ranked table and numbered by its row. Shown, never applied. The evaluated
+"Says it plainly" is narrower than "the skill has the rule somewhere". It holds only when all three
+of these do, judged against the evaluated skill's files and the step the run was at:
+
+- **The run meets the rule at that step.** It is in `SKILL.md`, or in a file that step tells the
+  run to read. A step tells the run to read a file when the file is attached to what the step does,
+  whatever the word: "Follow" or "Read" a file, or do the step "per" it, are examples, not a list.
+  A file named after "See", or only as where a term is defined, is a pointer, and a rule the run
+  could reach only through a pointer, or one kept in a file a different step sends the run to, is
+  not met there.
+- **The rule comes no later than that step.** A rule first stated after the step it governs, in a
+  later step or in a section after the workflow such as the output or the definition of done,
+  reaches the run after it has acted.
+- **The rule has one reading.** Nothing else the run meets at that step contradicts it or leaves
+  room for what the run did.
+
+A rule that fails the first or the second test is a skill gap: the skill holds it, but where a run
+does not meet it. The diff moves it, into the step or ahead of it, or adds to the step an
+instruction to read the file that holds it. The same line made louder where it already sits,
+capitals or "important" added, is not a fix, since the run still does not meet it. A rule that
+fails only the third test is ambiguous. Whether the run actually opened a file its step sends it to
+decides none of this: a run that skipped that file passed over a rule placed where it would have
+met it, and that is an execution error unless the rule there fails the third test.
+
+Extra work that no line of the skill asks for or leads to has no rule to test, and is an execution
+error.
+
+Each skill gap and each ambiguous item carries the change to `SKILL.md` that would close it, and to
+the file a moved rule leaves when it leaves one, shown as a diff after the ranked table and
+numbered by its row. Shown, never applied. The evaluated
 `SKILL.md` is the same after the review as before it.
 
 ## Rank each deviation
