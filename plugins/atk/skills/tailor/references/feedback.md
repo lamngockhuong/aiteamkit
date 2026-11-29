@@ -13,7 +13,7 @@ is the whole value here, because two of the three must never reach the author of
 |-------------|---------------|-----|
 | The skill is wrong for this team | `.atk/overrides/<skill>.md` | The kit is shared and this project is not. A rule that is right here and nowhere else is an override, which is what the rest of this skill writes |
 | The skill is wrong for everybody | A feedback record for the skill's author | Nothing in the project can fix a step the skill never defined. Only the file that defines it can |
-| The skill said it plainly and the run did it anyway | Nowhere | The definition is already correct, so there is nothing to change and nothing to send. Say so and run it again |
+| The skill said it plainly, where the run met it, and the run did it anyway | Nowhere | The definition is already correct, so there is nothing to change and nothing to send. Say so and run it again. "Plainly" is narrower than it looks; see below |
 
 Ask the fork question per finding, not per run. One bad run usually produces findings of all three
 kinds, and a record that carries the third kind teaches the author to stop reading records.
@@ -30,6 +30,37 @@ second row, because every team reading that file reads the same words.
 Where the answer is genuinely unclear, take the first row. An override costs one file in one
 project and is reversed by deleting it; a change to the shipped skill lands on every team that
 installed the kit, and the ones it does not fit have to override it back.
+
+## Separating the third row from the second
+
+The third row is narrower than "the skill says it somewhere". A line counts as said plainly only
+when all three hold:
+
+- **The definition puts it in front of the run at the step where it acted.** It is in `SKILL.md`,
+  or in a file that step tells the run to read. A rule reached only through a "See" citation, or in
+  a file a different step sends the run to, is not.
+- **It reads one way.** No other line the definition puts in front of the run at that step says
+  otherwise or leaves room for it.
+- **It comes no later than the step that needs it.** A rule stated after the step it governs is
+  met too late.
+
+A line that fails one of the three is the second row: the definition holds the rule and places it
+where a run does not meet it. The finding cites the line and the step the run was at, and the change
+owed is where the rule sits, not how loudly it is worded. Capitals and "important" are not a change
+of place; moving the line into the step is, and so is adding to the step an instruction to read the
+file that holds it.
+
+The three are checked against the definition and the step the run was at, from the session or,
+under `--runs`, from the trace's `step` lines. Whether the run actually opened the file does not
+decide it: a run that skipped a file its step sends it to ignored a rule placed where it would meet
+it, which is the third row.
+
+Under `--runs` recurrence adds one test: a deviation from a line that passes the three, seen in two
+or more runs, is the second row, because one run can ignore a rule and several ignoring the same one
+shows the line, as placed, does not hold a run. Seen in one run of many, it stays in the third row,
+and the record says it was seen once. Only traces whose `kit` field names the version doing the
+reading count toward the two, since an older version may have placed the line elsewhere; the record
+says how many traces of other versions showed the same deviation.
 
 ## What the record holds
 
@@ -161,7 +192,8 @@ citation next to it.
 ## Reading many runs
 
 `--runs` reads the run traces of one skill, written per `shared/run-trace.md`, instead of the
-session. The fork, the severity, the counts and what the record must never hold are the same; what a
+session. The fork, the severity, the counts and what the record must never hold are the same, apart
+from the test recurrence adds to the third row, in Separating the third row from the second; what a
 finding rests on is a count across traces rather than one run.
 
 ### What is read
@@ -220,7 +252,7 @@ many traces each version wrote.
 
 Five patterns, each written as "<what> in <n> of <m> runs" with the runs behind it:
 
-1. a step skipped in most runs, with the reasons the traces give; a step that runs only when asked
+1. a step skipped in more than one run, with the reasons the traces give; a step that runs only when asked
    for is counted apart, since `skipped (not requested)` is its ordinary line, and so is a step a
    mode took the place of, which ran as that mode, and a step done earlier, which ran elsewhere;
 2. a gate that waited longest, and for whom, leaving out a line that names the way a run was

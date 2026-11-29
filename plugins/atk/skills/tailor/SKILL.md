@@ -219,14 +219,16 @@ cannot open a skill file without a name, and the run returns to that step once t
 
 `--runs` reads the skill's run traces instead of the session, per `shared/run-trace.md`, from
 `<docs root>/derived/traces/<skill>/` or the directory given, and each pattern across them is a
-finding counted as "in <n> of <m> runs" and sorted by the fork; `references/feedback.md`, Reading
-many runs, holds what is read, what is left out, how runs are cited, and the one question that may
-remove old traces. With no skill named, the three rules above give way to one: ask which skill,
+finding counted as "in <n> of <m> runs" and sorted by the fork, a plainly stated rule ignored in two
+runs or more going to the definition; `references/feedback.md`, Reading many runs, holds what is
+read, what is left out, how runs are cited, and the one question that may remove old traces. With no skill named, the three rules above give way to one: ask which skill,
 listing those with a trace directory, since the runs are in the traces and not in the session.
 
 A finding whose cause is that the run ignored something the skill states plainly changes nothing in
 either place. Say so, and say which line of the skill already covers it, so the team can tell a
-definition that is wrong apart from a run that was.
+definition that is wrong apart from a run that was. Plainly means the definition puts it in front of
+the run at the step it acted, no later, read one way; a rule placed anywhere else is the
+definition's, per `references/feedback.md`, Separating the third row from the second.
 
 The record leaves the repository only when the user asks, per the consent line in
 `shared/finalize-steps.md`. Offer it, name the issue form it fits, and wait. Never open the issue as
