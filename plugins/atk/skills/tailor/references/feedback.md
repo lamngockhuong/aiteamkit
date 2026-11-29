@@ -38,10 +38,10 @@ when all three hold:
 
 - **The definition puts it in front of the run at the step where it acted.** It is in `SKILL.md`,
   or in a file that step tells the run to read. A step tells the run to read a file when the file
-  is attached to what the step does: "Follow", "Read", or "per" a file the step's action is carried
-  out by. A file named after "See", or only as where a term is defined, is a pointer, and a rule
-  reached only through a pointer, or in a file a different step sends the run to, is not in front
-  of the run.
+  is attached to what the step does, whatever the word: "Follow" or "Read" a file, or do the step
+  "per" it, are examples, not a list. A file named after "See", or only as where a term is defined,
+  is a pointer, and a rule reached only through a pointer, or in a file a different step sends the
+  run to, is not in front of the run.
 - **It reads one way.** No other line the definition puts in front of the run at that step says
   otherwise or leaves room for it.
 - **It comes no later than the step that needs it.** A rule stated after the step it governs is
