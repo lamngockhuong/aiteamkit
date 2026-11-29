@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.10](https://github.com/lamngockhuong/aiteamkit/compare/atkx-v0.0.9...atkx-v0.0.10) (2026-11-29)
+
+
+### Bug Fixes
+
+* classify a rule the run does not meet in time as a skill gap in atkx:skill-eval --review ([#227](https://github.com/lamngockhuong/aiteamkit/issues/227)) ([b76a0eb](https://github.com/lamngockhuong/aiteamkit/commit/b76a0eb5292aff2c46b4ac5f9e5060b6327fff01))
+
 ## [0.0.9](https://github.com/lamngockhuong/aiteamkit/compare/atkx-v0.0.8...atkx-v0.0.9) (2026-11-10)
 
 
