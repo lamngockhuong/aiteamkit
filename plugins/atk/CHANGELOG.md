@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.28](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.27...atk-v0.1.28) (2026-11-29)
+
+
+### Bug Fixes
+
+* narrow what atk:tailor --feedback counts as a plainly stated rule ([#225](https://github.com/lamngockhuong/aiteamkit/issues/225)) ([a7764b1](https://github.com/lamngockhuong/aiteamkit/commit/a7764b15586db6daba465d32817ee7a1103c5e36))
+* say which file references atk:tailor --feedback counts as read at a step ([#228](https://github.com/lamngockhuong/aiteamkit/issues/228)) ([41e6904](https://github.com/lamngockhuong/aiteamkit/commit/41e69040237283d883ccf03bcb77f910ea1b2128))
+
 ## [0.1.27](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.26...atk-v0.1.27) (2026-11-25)
 
 
