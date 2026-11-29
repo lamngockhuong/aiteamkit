@@ -60,10 +60,11 @@ deviation of its own, so one step can give more than one. Each deviation is one 
 of these do, judged against the evaluated skill's files and the step the run was at:
 
 - **The run meets the rule at that step.** It is in `SKILL.md`, or in a file that step tells the
-  run to read. A step tells the run to read a file when the file is attached to what the step does:
-  "Follow", "Read", or "per" a file the step's action is carried out by. A file named after "See",
-  or only as where a term is defined, is a pointer, and a rule the run could reach only through a
-  pointer, or one kept in a file a different step sends the run to, is not met there.
+  run to read. A step tells the run to read a file when the file is attached to what the step does,
+  whatever the word: "Follow" or "Read" a file, or do the step "per" it, are examples, not a list.
+  A file named after "See", or only as where a term is defined, is a pointer, and a rule the run
+  could reach only through a pointer, or one kept in a file a different step sends the run to, is
+  not met there.
 - **The rule comes no later than that step.** A rule first stated after the step it governs, in a
   later step or in a section after the workflow such as the output or the definition of done,
   reaches the run after it has acted.
