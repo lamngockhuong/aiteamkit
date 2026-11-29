@@ -37,8 +37,11 @@ The third row is narrower than "the skill says it somewhere". A line counts as s
 when all three hold:
 
 - **The definition puts it in front of the run at the step where it acted.** It is in `SKILL.md`,
-  or in a file that step tells the run to read. A rule reached only through a "See" citation, or in
-  a file a different step sends the run to, is not.
+  or in a file that step tells the run to read. A step tells the run to read a file when the file
+  is attached to what the step does: "Follow", "Read", or "per" a file the step's action is carried
+  out by. A file named after "See", or only as where a term is defined, is a pointer, and a rule
+  reached only through a pointer, or in a file a different step sends the run to, is not in front
+  of the run.
 - **It reads one way.** No other line the definition puts in front of the run at that step says
   otherwise or leaves room for it.
 - **It comes no later than the step that needs it.** A rule stated after the step it governs is
@@ -52,8 +55,8 @@ file that holds it.
 
 The three are checked against the definition and the step the run was at, from the session or,
 under `--runs`, from the trace's `step` lines. Whether the run actually opened the file does not
-decide it: a run that skipped a file its step sends it to ignored a rule placed where it would meet
-it, which is the third row.
+decide it: a run that skipped a file its step tells it to read ignored a rule placed where it would
+meet it, which is the third row, unless the rule there does not read one way, which is the second.
 
 Under `--runs` recurrence adds one test: a deviation from a line that passes the three, seen in two
 or more runs, is the second row, because one run can ignore a rule and several ignoring the same one
