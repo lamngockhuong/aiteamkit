@@ -142,7 +142,7 @@ records why the choice is the team's and why it is not in the agent file.
 
 ## The `shared/` layer
 
-Twenty-two files hold what skills would otherwise repeat. The first three are cited by all 25:
+Twenty-three files hold what skills would otherwise repeat. The first three are cited by all 25:
 
 - `plugins/atk/shared/team-roles.md`: the role table and the ten rules every skill follows.
 - `plugins/atk/shared/artifact-paths.md`: the default output path per skill, how a language-partitioned docs
@@ -316,6 +316,12 @@ Sixteen are contracts between a named handful of skills rather than kit-wide rul
   cannot name, the rules for a real device, the status-bar check on screenshots and element
   lists, a system dialog the case does not name, and text on the device read as evidence. It holds the method both device clients use; which way each skill's target rule points
   stays in that skill. Cited by `atk:verify` and `atk:run-cases` for their device clients.
+- `plugins/atk/shared/before-after-evidence.md`: how a run shows what the system did before a
+  change and what it does after it: one row per changed behaviour, the same form on both sides, the
+  verbatim output below the table and beside every summary, a control, a row that cannot run stated,
+  the form proposed from where the defect shows with text always present, synthetic values and the
+  mask, and media at an ignored path, recorded elsewhere than local or develop only on the person's
+  word. Cited by `atk:fix` for section 6c of its report and the runtime sample of its step 0.
 
 The last two describe files that do not ship with the kit at all:
 

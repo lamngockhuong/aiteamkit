@@ -183,7 +183,7 @@ Anything narrower goes inside the step it belongs to.
 
 ## `shared/` is the DRY layer (beside `skills/`, not under it)
 
-Twenty-two files in `plugins/atk/shared/` hold what skills would otherwise repeat. They sit at the
+Twenty-three files in `plugins/atk/shared/` hold what skills would otherwise repeat. They sit at the
 plugin root beside `skills/`, NOT under it, because a folder under `skills/` without a `SKILL.md` is
 ambiguous to the harnesses' skill discovery. The table names them as skills cite them, relative to
 `plugins/atk/`.
@@ -212,6 +212,7 @@ ambiguous to the harnesses' skill discovery. The table names them as skills cite
 | `shared/state-signals.md` | Which artifacts gate the next skill while they wait for approval, the evidence on disk that names that skill, in the order to check it, and how the artifacts waiting on a person are collected | `help`, `orchestrate` |
 | `shared/run-trace.md` | The run trace every run leaves under `docs/derived/traces/<skill>/`: its path and `<run-id>`, the ignore file inside its directory and the check that must pass before it is written, the header with the `way` a run was started and no command run for the harness version, the six event kinds and no others, with the `provisional` outcome of a `gate` line under `atk:orchestrate --unattended`, the names on `gate` lines from the Team section, a partial match confirmed, a run past midnight cut into a pair, a session that takes up an earlier one's steps or artifact, what it never holds, the twenty kept per skill, a pair kept or removed together, which only `tailor --runs` removes and only on a yes, and that `Run trace: off` in the profile is the only switch | all, through the two lines at the top of every `## Workflow` that carry out rule 10 of `shared/team-roles.md`; `tailor` reads what it holds |
 | `shared/device-sessions.md` | What a run does on a phone, a simulator or an emulator when its client is an app on a device: the device it names and the serial every command takes, a profile command without one refused, the profile's commands run only from an approved profile, the automation's ID matched to the serial and both recorded, one app session per run, the clean state through the profile's clear command on an emulator only, how a build's backend and version are read without opening a file rule 9 keeps unread, the order of assertions, a field the hierarchy cannot name, a system dialog the case does not name, the rules for a real device, the status-bar check on screenshots and element lists, and text on the device as evidence | `verify`, `run-cases`, `host-capabilities.md`, `project-overrides.md`, `init` (through `references/`) |
+| `shared/before-after-evidence.md` | How a before-and-after pair is shown: one row per changed behaviour with its input and its output on the original code and on the change, in the same form, the verbatim output below the table and beside every summary, the chat included, a control and the status compared, a row that cannot run stated with its reason, the form proposed from where the defect shows with text always present, synthetic values and the mask, media at an ignored path behind an ignore file of its own and `git check-ignore -v`, recording on any environment but local or develop asked first, and posting media only on request | `fix` |
 
 Skills cite them as `shared/<file>.md`, which is `../../shared/<file>.md` relative to a `SKILL.md`.
 Both spellings appear in each shared file's header so an agent can resolve the path either way.
@@ -314,6 +315,11 @@ the same way whichever backend the build points at: the confirmed serial on ever
 clear on an emulator only, the build's backend read without opening a file rule 9 keeps unread.
 Two copies of those rules would drift until one skill cleared a phone the other protects. Which way
 each skill's target rule points stays in that skill.
+
+`before-after-evidence.md` is read by `fix` for the pair its report shows, and is written for
+`verify` and `run-cases` too, which produce the same pair from a running system: a table that one
+skill fills from a log and another from a recording has to mean the same thing, and a rule kept in
+one of them would leave the other showing a summary without the lines it summarises.
 
 `project-profile.md` is the odd one: it describes `.atk/profile.md`, a file that lives in the target
 project rather than in the kit. Cite it from any skill that needs build commands, layer layout, or

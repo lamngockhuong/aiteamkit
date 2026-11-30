@@ -140,7 +140,7 @@ ghi lý do lựa chọn này thuộc về đội và vì sao nó không nằm tr
 
 ## Lớp `shared/`
 
-Hai mươi hai file giữ những gì các skill sẽ phải lặp lại. Ba file đầu được cả 25 skill trích dẫn:
+Hai mươi ba file giữ những gì các skill sẽ phải lặp lại. Ba file đầu được cả 25 skill trích dẫn:
 
 - `plugins/atk/shared/team-roles.md`: bảng vai trò và mười nguyên tắc mà mọi skill tuân theo.
 - `plugins/atk/shared/artifact-paths.md`: đường dẫn output mặc định theo từng skill, cách một cây docs chia theo
@@ -314,6 +314,13 @@ Mười sáu file tiếp theo là hợp đồng giữa một nhóm skill có tê
   nhắc tới, và chữ trên thiết bị được đọc như bằng chứng. File giữ cách làm mà cả hai client
   thiết bị dùng chung; quy tắc đích của mỗi skill hướng về phía nào thì vẫn nằm trong skill đó. `atk:verify`
   và `atk:run-cases` trích dẫn file này cho client thiết bị của mình.
+- `plugins/atk/shared/before-after-evidence.md`: lượt chạy cho thấy hệ thống đã làm gì trước một
+  thay đổi và làm gì sau nó: mỗi hành vi bị đổi một hàng, hai phía cùng một dạng, output nguyên văn
+  đặt dưới bảng và đi kèm mọi bản tóm tắt, một case đối chứng, hàng không chạy được thì ghi lý do,
+  dạng bằng chứng được đề xuất theo nơi lỗi lộ ra và luôn có văn bản, giá trị tổng hợp và bước che
+  giá trị, cùng media ở một đường dẫn bị git bỏ qua, còn quay trên môi trường khác local hay
+  develop thì chỉ khi người dùng đồng ý. `atk:fix` trích dẫn file này cho mục 6c của báo cáo và mẫu
+  runtime ở bước 0.
 
 Hai file cuối mô tả những file không đi kèm kit:
 

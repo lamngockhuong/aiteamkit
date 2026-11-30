@@ -34,7 +34,7 @@ flowchart TB
 |------|--------------|--------|------------|------------|
 | Tham chiếu | `docs/api/`, `docs/database/`, `docs/features/`, `docs/screens/`, `docs/qa/`, `docs/security/`, `docs/standards/` và `docs/conventions.md`, các tài liệu onboarding, `docs/runbooks/`, `.atk/profile.md`, `.atk/overrides/` | Có, trừ hình dạng `workspace`, nơi gốc dự án không thuộc repository nào nên không gì theo dõi chúng | Luôn luôn, sửa tại chỗ | Không. Đây là lời khẳng định duy nhất về việc hệ thống hôm nay làm gì, hoặc, khi `Contract: first`, đã được thống nhất sẽ làm gì |
 | Bản ghi | mọi thứ dưới `docs/records/`, cộng `docs/adr/` | Có | Không. Cho nó nghỉ thay vì sửa. Thiết kế và ADR đi kèm được sửa tại chỗ cho tới khi `APPROVED`, và một kế hoạch đã `APPROVED` được sửa tại chỗ cho tới khi có phase bắt đầu. Record của một lần chạy test chỉ được đổi `status`, các ô `Ticket`, và phần che dữ liệu có ghi lại, không gì khác | Chỉ khi có người quyết cho từng file, không bao giờ bằng một luật quét |
-| Dẫn xuất | mọi thứ dưới `docs/derived/` | Tùy đội, trừ progress log, run trace, trang document mode của `atk:catchup` trong `docs/derived/catchup/documents/`, snapshot việc tương tự của `atk:estimate` trong `docs/derived/estimate/`, và báo cáo kiểm tra trước bàn giao của `atk:security` trong `docs/derived/security/delivery/`, năm thứ không bao giờ được stage | Chạy lại skill | Được, thoải mái, trừ progress log chưa xong: xóa nó là mất phần việc đã loại trừ, và snapshot việc tương tự: xóa nó thì lần ước lượng sau phải đọc lại toàn bộ tracker một lượt, và khi tracker sập thì mất chỗ dựa; báo cáo kiểm tra trước bàn giao thì phải xóa trước khi bàn giao bằng cách copy hay nén thư mục |
+| Dẫn xuất | mọi thứ dưới `docs/derived/` | Tùy đội, trừ progress log, run trace, trang document mode của `atk:catchup` trong `docs/derived/catchup/documents/`, snapshot việc tương tự của `atk:estimate` trong `docs/derived/estimate/`, báo cáo kiểm tra trước bàn giao của `atk:security` trong `docs/derived/security/delivery/`, và media của một lượt chạy trong `docs/derived/<skill>/<run-id>/media/`, sáu thứ không bao giờ được stage | Chạy lại skill | Được, thoải mái, trừ progress log chưa xong: xóa nó là mất phần việc đã loại trừ, và snapshot việc tương tự: xóa nó thì lần ước lượng sau phải đọc lại toàn bộ tracker một lượt, và khi tracker sập thì mất chỗ dựa; báo cáo kiểm tra trước bàn giao thì phải xóa trước khi bàn giao bằng cách copy hay nén thư mục |
 
 ## Ba file không thuộc nhóm nào
 
@@ -106,8 +106,13 @@ mà `atk:security --delivery` viết trong `docs/derived/security/delivery/`, c�
 lượt quét lịch sử nằm cạnh, là loại thứ mười ba: được giữ ngoài git bằng file ignore trong chính thư
 mục của nó, được xác nhận bằng `git check-ignore -q` trước khi ghi, và không lượt chạy nào sau đó
 đọc, nên xóa nó thì phải hỏi lại chủ repo những câu đã trả lời; phải xóa nó trước khi bàn giao repo
-bằng cách copy hay nén thư mục làm việc, vì bản copy sẽ mang nó theo. Có mười một
-skill đọc một trong mười ba loại: progress log, run log của `atk:run-cases`, báo cáo review, run
+bằng cách copy hay nén thư mục làm việc, vì bản copy sẽ mang nó theo. Thư mục media mà một lượt
+chạy giữ trong `docs/derived/<skill>/<run-id>/media/`, gồm bản quay, output thô và các script đã
+tạo ra chúng, là loại thứ mười bốn: được giữ ngoài git bằng file ignore trong chính thư mục của nó,
+được xác nhận bằng `git check-ignore -v` trước khi ghi từng file, và không lượt chạy nào sau đó
+đọc, nên xóa nó thì mất bản quay và các script QA dùng để chạy lại, còn những dòng báo cáo cần thì
+đã được chép vào báo cáo khi lượt chạy kết thúc. Có mười một
+skill đọc một trong mười bốn loại: progress log, run log của `atk:run-cases`, báo cáo review, run
 trace, và snapshot việc tương tự. Bốn skill ghi progress log, trước khi bắt đầu,
 mỗi skill đọc progress log chưa xong mới nhất của mình và đề nghị chạy tiếp, nhưng hỏi người dùng
 trước, khi branch hoặc commit khởi đầu của log không còn khớp. `atk:run-cases` đọc run log của lần

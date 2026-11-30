@@ -106,13 +106,19 @@ Proof is one of exactly three things: a red test that reproduces it, a direct re
 output, or the responsible lines quoted together with a specific check that shows they do it. A
 cause with no evidence block is not a cause, it is the first hypothesis.
 
+When the symptom is runtime output, a log line, a response or a screen, keep a runtime sample of the
+original code beside it, from a local stack already running, never one this skill starts: it is the
+"before" of section 6c of the report, per step 0 of `references/investigate.md` and
+`shared/before-after-evidence.md`.
+
 The step has a ceiling of three hypotheses per defect, counted across the whole run, a resume
 included, per Progress log in `shared/artifact-paths.md`. Past the third the investigation stops
 and hands over the four things `references/investigate.md` lists under the ceiling, the last of
 which is the name of the person who has to look. "Needs further investigation" is not a handover:
 rule 1 in `shared/team-roles.md` applies here as everywhere, and an owner is a person.
 
-No file changes in this step other than the progress log, with one exception: the failing test may be
+No file changes in this step other than the progress log and the runtime sample at its ignored
+media path, with one exception: the failing test may be
 written, because the test is the evidence. Under `--investigate-only` even that exception is off, and the test goes into the
 report as a code block instead.
 
@@ -152,7 +158,9 @@ reproduce it, and what belongs in the commit. Every command name comes from the 
 Repositories table holds in `shared/project-profile.md`.
 
 Re-run the reproduction captured in step 1 and show that it no longer reproduces. That comparison is
-the point of having captured it verbatim.
+the point of having captured it verbatim. Where step 1 kept a runtime sample, run the same case on
+the fix and put both in section 6c of the report, in the same form; a build or type error takes the
+compiler's output as its pair, and a row with neither says why.
 
 Then walk the blast radius from the investigation: every other caller of the code that changed.
 Run what covers them. State plainly what could not be verified and why. An unverified area named in
@@ -208,9 +216,9 @@ name. What the second round fixed gets The closing read of that file, and nothin
 it. A fix made here is held to step 3 like the first one: the smallest change that removes the
 finding, in the form that file names, which may differ from the one the finding's `Fix` suggested.
 
-A loop that comes out clean offers `atk:verify`, per the same file, to run the captured
-reproduction and the blast radius against the running system rather than the suite; the report says
-whether it ran.
+A loop that comes out clean asks the person whether to run `atk:verify`, per the same file, with
+the captured reproduction and the blast radius as its cases, against the running system rather
+than the suite; the report says what was answered, by whom, and whether it ran.
 
 `--no-review` skips the call and its draft, not the document check above and not the fact: the
 report says the fix went out unreviewed and names who must review it before merge. Nothing runs here
@@ -279,6 +287,9 @@ yes per `shared/finalize-steps.md`, which also holds what this skill must not do
 - [ ] The change is the smallest one that removes the cause, and anything else found is listed, not
       done.
 - [ ] The captured reproduction was re-run and no longer reproduces.
+- [ ] Where section 6 was written, section 6c shows each fixed behaviour before and after in the same
+      form, with the verbatim output below its table and one pair in `In short`, or the reason a row
+      has none.
 - [ ] The tidy step stayed inside the lines the fix touched, the reproduction was re-run after it,
       and the report says what the host's capability changed, or that the harness ships none and
       the pass was run by hand per `shared/tidy-pass.md`.
@@ -287,7 +298,7 @@ yes per `shared/finalize-steps.md`, which also holds what this skill must not do
       `--no-review` was passed and the report names who must review.
 - [ ] Where step 6 ran, every `BLOCKING` finding is fixed or escalated by name, the loop ran at most twice, a resume
       included, a fix made after the second call had the closing read, or is marked not read with
-      why, and none was made after it, no `NIT` was fixed, and the report says whether `atk:verify` was offered and ran.
+      why, and none was made after it, no `NIT` was fixed, and the report says what the person answered to the question of running `atk:verify`, and whether it ran.
 - [ ] The CI gate for each layer touched is named, and a local command weaker than it left the
       difference recorded as unverified.
 - [ ] The report says whether the fix changed a public contract, and if it did, which reference

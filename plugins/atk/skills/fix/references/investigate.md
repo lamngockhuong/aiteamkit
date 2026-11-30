@@ -21,6 +21,20 @@ searchable in the code.
 
 Skipping it produces a fix that cannot be shown to have fixed anything.
 
+When the symptom is runtime output, a log line, a response, or a screen, keep a runtime sample of
+the original code here too, beside the red test, as the "before" of section 6c of the report:
+
+- **Only from a local stack already running.** This skill starts no application: starting, the
+  process inventory and the cleanup belong to `atk:verify`. With no local stack running, say so,
+  and section 6c carries that as the reason for the row. A sample is never taken from a shared or
+  deployed environment, nor copied from what the reporter pasted.
+- **A synthetic value** in the request, `a@example.com`, never a real person's.
+- **Masked before it is written**, and kept at the run's media path, both per
+  `shared/before-after-evidence.md`, with the request that produced it, so the same case can run on
+  the fix.
+- **A screen sample** is shown to the person, who confirms it carries no real data, before section 6c
+  links it.
+
 ## Step 1: restate the symptom
 
 Input, observed output, expected output, environment. Four lines, no interpretation yet.

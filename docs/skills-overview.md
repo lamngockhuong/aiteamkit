@@ -472,7 +472,8 @@ A `BLOCKING` finding the author disputes keeps its severity and stops the work a
 change is committed locally through `atk:git`, and nothing is pushed or opened until the Tech Lead
 answers. The user is told so in plain words rather than asked whether to push. The second review
 after a round of fixes covers the fixes and what they reach, not only the round that raised the
-finding.
+finding. When the review loop comes out clean, the person is asked in the chat whether to run
+`atk:verify` now; nothing runs before the yes, and the record says what was answered and by whom.
 
 ---
 
@@ -510,6 +511,16 @@ rules, which are the ones rule 5 governs. A rule is added only when the first tw
 finding, or when the case is one of the five consequences a review never lowers. The report names
 the form, so a fix never adopts a review's suggested rule without weighing the states that rule
 opens in turn.
+
+Every report that verifies a fix carries a before-and-after section: per fixed behaviour, the input,
+what the original code did and what the fix does, in the same form, with the system's own output
+quoted verbatim below the table and one pair repeated in `In short`. A red test turning green proves
+the cause to a reviewer who reads code; the pair shows the change to the person who asked for it.
+When the symptom is runtime output, the skill keeps a sample of the original code's output before
+changing anything, from a local stack that is already running, masked and with synthetic values. A
+build error takes the compiler's output as its pair, and a row with neither says why. When the
+review loop comes out clean, the person is asked in the chat whether to run `atk:verify`, rather
+than the skill deciding it is not needed.
 
 `--findings`, on a pull request URL or a local review report, turns the run into a triage of an
 `atk:review`. It calls `atk:catchup` for the plain explanation, walks the findings with their author

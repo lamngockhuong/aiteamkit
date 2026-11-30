@@ -481,7 +481,8 @@ Phát hiện `BLOCKING` mà tác giả không đồng ý vẫn giữ nguyên m�
 thay đổi được commit trên máy qua `atk:git`, nhưng không push, không mở PR cho tới khi Tech Lead trả
 lời. Người dùng được nói thẳng điều đó thay vì bị hỏi có push không. Lần review thứ hai sau một vòng
 sửa xem xét các bản sửa và những gì chúng chạm tới, chứ không chỉ chạy lại đúng lượt kiểm tra đã nêu
-phát hiện.
+phát hiện. Khi vòng review kết thúc sạch, người dùng được hỏi ngay trong chat có chạy `atk:verify`
+bây giờ không; chưa có câu đồng ý thì không chạy gì, và bản ghi nói rõ câu trả lời và ai trả lời.
 
 ---
 
@@ -519,6 +520,15 @@ chỉ chi phối những quy tắc đó. Chỉ thêm quy tắc khi hai dạng đ
 hậu quả thuộc năm loại mà review không bao giờ hạ mức. Báo cáo ghi rõ dạng đã chọn, nên bản sửa
 không bao giờ nhận nguyên quy tắc mà review gợi ý khi chưa cân những trạng thái mới mà chính quy tắc
 đó mở ra.
+
+Mọi báo cáo có phần kiểm chứng bản sửa đều có mục trước và sau: với mỗi hành vi đã sửa, input, code
+gốc đã làm gì và bản sửa làm gì, ở cùng một dạng, kèm output nguyên văn của chính hệ thống đặt dưới
+bảng và một cặp được nhắc lại trong `In short`. Test đỏ chuyển xanh chứng minh nguyên nhân cho người
+review đọc code; còn cặp trước và sau cho người yêu cầu sửa thấy được điều đã thay đổi. Khi triệu
+chứng là output runtime, skill giữ lại một mẫu output của code gốc trước khi đổi bất cứ thứ gì, lấy
+từ stack local đang chạy sẵn, đã che giá trị nhạy cảm và dùng giá trị tổng hợp. Lỗi build lấy output
+của compiler làm cặp, còn hàng không có cả hai thì ghi lý do. Khi vòng review kết thúc sạch, người
+dùng được hỏi ngay trong chat có chạy `atk:verify` không, thay vì skill tự quyết rằng không cần.
 
 Cờ `--findings`, đặt sau URL của một pull request hoặc đường dẫn một review report local, biến lần chạy
 thành một lượt phân loại các phát hiện của `atk:review`. Skill gọi `atk:catchup` để có phần giải thích

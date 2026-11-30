@@ -34,7 +34,7 @@ flowchart TB
 |-------|---------------|--------|-----------------|-----------------|
 | Reference | `docs/api/`, `docs/database/`, `docs/features/`, `docs/screens/`, `docs/qa/`, `docs/security/`, `docs/standards/` and `docs/conventions.md`, the onboarding documents, `docs/runbooks/`, `.atk/profile.md`, `.atk/overrides/` | Yes, except under the `workspace` shape, where the project root belongs to no repository and nothing tracks them | Always, in place | No. It is the only statement of what the system does today, or, under `Contract: first`, is agreed to do |
 | Record | everything under `docs/records/`, plus `docs/adr/` | Yes | No. Supersede it instead. A design and its ADR are edited in place until `APPROVED`, and an `APPROVED` plan until a phase starts. A test run record takes its `status`, its `Ticket` cells, and a recorded redaction, and nothing else | Only as a decision somebody owns, never as a blanket rule |
-| Derived | everything under `docs/derived/` | Optional, apart from the progress log, the run trace, the document-mode page of `atk:catchup` in `docs/derived/catchup/documents/`, the comparables snapshot of `atk:estimate` in `docs/derived/estimate/`, and the delivery report of `atk:security` in `docs/derived/security/delivery/`, which are never staged | Run the skill again | Yes, freely, apart from an unfinished progress log, which costs the ruled-out work, and the comparables snapshot, which costs the next estimate one full read of the tracker and, while the tracker is down, its fallback; the delivery report is deleted before a handover by copy or archive |
+| Derived | everything under `docs/derived/` | Optional, apart from the progress log, the run trace, the document-mode page of `atk:catchup` in `docs/derived/catchup/documents/`, the comparables snapshot of `atk:estimate` in `docs/derived/estimate/`, the delivery report of `atk:security` in `docs/derived/security/delivery/`, and a run's media in `docs/derived/<skill>/<run-id>/media/`, which are never staged | Run the skill again | Yes, freely, apart from an unfinished progress log, which costs the ruled-out work, and the comparables snapshot, which costs the next estimate one full read of the tracker and, while the tracker is down, its fallback; the delivery report is deleted before a handover by copy or archive |
 
 ## The three files that are not in any group
 
@@ -107,8 +107,13 @@ that run one full read of the tracker, and during an outage the fallback. The re
 detail file beside it, is the thirteenth: held out of git by an ignore file in its own directory,
 confirmed with `git check-ignore -q` before it is written, and read by no later run, so deleting
 one costs asking the owner's answers again; it is deleted before a repository is handed over by
-copying or archiving its working directory, which would carry it. Eleven skills read one of
-the thirteen kinds: the progress log, the run log of `atk:run-cases`, the review report, the run trace,
+copying or archiving its working directory, which would carry it. The media directory a run keeps
+under `docs/derived/<skill>/<run-id>/media/`, recordings, raw output and the scripts that produced
+them, is the fourteenth: held out of git by an ignore file in its own directory, confirmed with
+`git check-ignore -v` before each file is written, and read by no later run, so deleting one costs
+the recordings and the scripts QA would run again, while the lines the report needed were copied
+into it when the run ended. Eleven skills read one of
+the fourteen kinds: the progress log, the run log of `atk:run-cases`, the review report, the run trace,
 and the comparables snapshot. The four that write a progress log each read their own newest unfinished log before starting, and
 offer to resume it, asking first when its branch or start commit no longer matches. `atk:run-cases`
 reads the run log of an earlier run of the same cases file, to offer the cases that run deferred and

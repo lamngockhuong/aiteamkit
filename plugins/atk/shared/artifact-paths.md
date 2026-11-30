@@ -150,8 +150,8 @@ to `docs/adr/` as well.
 | `convention` | `docs/standards/`, an `index.md` plus one `<tech>.md` per technology and a `<layer>/<tech>.md` where its rules differ by layer, for a project with nothing written; `docs/conventions.md` where the kit wrote one before; on request, the collaboration files the project lacks (see below) |
 | `plan` | `plans/<YYMMDD-HHMM>-<slug>/` holding `plan.md` and one file per phase (see below); under `--review` no plan file at all, and a report at `docs/derived/reviews/plan-<slug>-<date>.md` |
 | `implement` | The code; the implementation record becomes the pull request body, and an optional copy goes to `docs/derived/implementation/<date>-<ticket>-<slug>.md`; while it runs, a progress log at `docs/derived/implement/<run-id>/progress.md` (see Progress log, below) |
-| `fix` | `docs/records/fixes/<date>-<ticket>-<slug>.md`; while it runs, a progress log at `docs/derived/fix/<run-id>/progress.md` (see Progress log, below) |
-| `verify` | `docs/records/verification/<date>-<ticket>-<slug>.md`, with any screenshots in `docs/records/verification/<date>-<ticket>-<slug>/` beside it; while it runs, a progress log at `docs/derived/verify/<run-id>/progress.md` (see Progress log, below) |
+| `fix` | `docs/records/fixes/<date>-<ticket>-<slug>.md`; while it runs, a progress log at `docs/derived/fix/<run-id>/progress.md` (see Progress log, below); a runtime sample's raw output and scripts at `docs/derived/fix/<run-id>/media/`, per `shared/before-after-evidence.md` |
+| `verify` | `docs/records/verification/<date>-<ticket>-<slug>.md`, with any screenshots in `docs/records/verification/<date>-<ticket>-<slug>/` beside it; while it runs, a progress log at `docs/derived/verify/<run-id>/progress.md` (see Progress log, below); media, raw output and case scripts at `docs/derived/verify/<run-id>/media/`, per `shared/before-after-evidence.md` |
 | `review` | `docs/derived/reviews/<pr>-<date>.md`, written on every run, `<pr>` replaced as `## Output` of `atk:review` says where the target is not a pull request; under `--comment` the findings also go to the pull request |
 | `qa` | `docs/qa/master-test-plan.md`, one per project, under `--master`; `docs/qa/test-plan-<slug>.md`, `docs/qa/test-cases-<slug>.md`, and `docs/qa/test-cases-<slug>.csv` beside it when a CSV is exported; the CSV is committed with its source and regenerated with it, never edited; under `--record` and `--retest`, a run record at `docs/records/test-runs/<YYMMDD-HHMM>-<ticket-or-slug>-<scope>.md`, never written over, whose content changes once committed only in its `status`, the `Ticket` cells `--bug` sets, and a recorded redaction; under `--review`, no cases file is written at all, and a report at `docs/derived/reviews/qa-cases-<slug>-<date>.md` |
 | `run-cases` | A run record at the path `qa` uses for one, `docs/records/test-runs/<YYMMDD-HHMM>-<ticket-or-slug>-ids.md`, under the same rules, with its evidence in `docs/records/test-runs/<YYMMDD-HHMM>-<ticket-or-slug>-ids/` beside it; the triage report and the run log at `docs/derived/run-cases/<run-id>/` |
@@ -350,7 +350,7 @@ report costs a set of identifiers, unless a `--comment` run posted them, a list 
 review raises again, and the walk of `atk:fix --findings` on a review never posted, rather than a
 step in the chain. A team that
 wants a smaller repository adds one line to `.gitignore`; a team that
-wants the copies keeps them. The kit writes no other artifact meant to stay untracked. Five derived
+wants the copies keeps them. The kit writes no other artifact meant to stay untracked. Six derived
 kinds are never staged whatever the project does with the directory: the progress log, held out by
 a line in the local exclude file, the rest of its run directory by the staging rule of
 `shared/finalize-steps.md`, or for `atk:orchestrate`'s whole run directory by its own ignore file;
@@ -359,7 +359,9 @@ document-mode page of `atk:catchup`, held out as its row above says; the compara
 directory, per `skills/estimate/references/comparables-pool.md`; and the delivery report of
 `atk:security` with its detail file, held out by an ignore file in their own directory, per
 `skills/security/references/delivery-readiness.md`, since a list of what leaks must not be delivered
-with the leak.
+with the leak; and the media directory of a run, held out by an ignore file in its own directory,
+per Where media goes in `shared/before-after-evidence.md`, since a recording or a raw log can catch
+what the mask did not.
 
 The split is why `docs/records/design/<date>-<ticket>-<slug>.md` and `docs/api/<resource>.md` are two
 documents rather than one. A design argues for a change and cites the code as it stood before it;
