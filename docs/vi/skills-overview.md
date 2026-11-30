@@ -589,6 +589,11 @@ dọn dẹp chỉ tắt emulator do chính run này khởi động và không ba
 có khả năng tự động hoá thiết bị thì stack và các phép kiểm request vẫn chạy, và báo cáo liệt kê các
 tiêu chí của app là chưa được thực thi.
 
+Lỗi lộ ra dưới dạng một chuỗi thao tác trên màn hình được quay lại theo đề xuất mà người dùng có thể
+từ chối: video và Playwright trace trên trình duyệt, bản quay màn hình trên thiết bị, còn các bước
+bằng văn bản thì luôn được viết dù chọn gì. Chỉ đoạn tái hiện được quay, đăng nhập làm trước đó, và
+bản quay nằm trong một thư mục bị git bỏ qua chứ không nằm cạnh báo cáo đã commit.
+
 `--baseline [ref]` cho thấy một thay đổi đã làm gì, chứ không chỉ cho thấy nó chạy được. Cùng một bộ
 case chạy trước trên một worktree tạm ở `<ref>`, mặc định là merge-base với nhánh chính, rồi chạy
 trên working tree, lần lượt từng phía, không bao giờ checkout đè lên cây làm việc của người dùng.
@@ -597,7 +602,7 @@ bây giờ là chứng minh được thay đổi, đúng ở cả hai là case �
 bị git bỏ qua mà lệnh start đọc và thiết lập log, lấy từ hai dòng không bắt buộc trong profile,
 `Start needs` và `Evidence log`, hoặc được hỏi một lần lúc bắt đầu thay vì giữa chừng. Lệnh
 `Local only` cũng chạy ngay trong worktree, và báo cáo ghi commit của cả hai phía cùng năm output của
-bước dọn dẹp.
+bước dọn dẹp. Lỗi trên màn hình được quay ở cả hai phía, và hai bản quay được đặt cạnh nhau.
 
 ---
 
@@ -795,6 +800,13 @@ trong ảnh không có dữ liệu của người thật; sau đó record nằm 
 `atk:qa --bug` đọc nó như record của bất kỳ tester nào. Trên harness không có khả năng tự động hoá mà
 client của lần chạy cần, trình duyệt hay thiết bị, lần chạy dừng sau câu hỏi phạm vi và chuyển phạm vi
 đã thống nhất sang `atk:qa --record`.
+
+Một case thất bại dưới dạng một chuỗi thao tác trên màn hình có thể được quay lại, video và
+Playwright trace trên trình duyệt hoặc bản quay màn hình trên thiết bị, chỉ cho trạng thái hiện tại,
+vì môi trường đã deploy không chạy được code gốc. Trên mọi môi trường trừ develop, lần chạy hỏi trước
+dữ liệu ở đó có phải dữ liệu thật không và có được quay không. Bản quay nằm trong một thư mục bị git
+bỏ qua, được người khởi động lần chạy xem và xác nhận trước khi defect trỏ tới nó, và không bao giờ
+được commit.
 
 ---
 

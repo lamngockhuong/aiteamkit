@@ -120,6 +120,12 @@ with the judgement, per `references/ui-checks.md`.
 Console output belongs here: every error, the warnings that name the change's own code, and the
 pre-existing warnings with the evidence that they are pre-existing.
 
+A screen defect recorded per Recording a screen defect in `references/ui-checks.md`, under `--ui` or
+not, adds one line per recording: what it shows, its path at the media directory, and the form
+proposed and the one produced, with the reason where they differ. Under `--baseline` the two sides'
+recordings are linked side by side. A recording whose defect did not show says so, with the number
+of attempts, and a saved login state the run deleted at cleanup is named there.
+
 ## 5. Rounds
 
 How many rounds of fix and retry ran, out of three. For each: what failed, what one change was made,

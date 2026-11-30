@@ -322,7 +322,8 @@ Sixteen are contracts between a named handful of skills rather than kit-wide rul
   the form proposed from where the defect shows with text always present, synthetic values and the
   mask, and media at an ignored path, recorded elsewhere than local or develop only on the person's
   word. Cited by `atk:fix` for section 6c of its report and the runtime sample of its step 0, and
-  by `atk:verify` for the paired cases of `--baseline`.
+  by `atk:verify` for the paired cases of `--baseline` and for recording a screen defect, and by
+  `atk:run-cases` for recording a failing case.
 
 The last two describe files that do not ship with the kit at all:
 

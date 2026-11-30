@@ -98,3 +98,33 @@ person's confirmation before anything links them, whether or not the run is unde
 A UI finding is a screenshot plus a sentence. The sentence says what the difference is and which
 reference it is measured against. A screenshot with no sentence makes the reader do the comparison
 again; a sentence with no screenshot makes them take it on trust.
+
+## Recording a screen defect
+
+When the defect shows as a sequence of steps on a screen, the run proposes recording it, per
+Choosing the form in `shared/before-after-evidence.md`: text and a video and a Playwright trace in a
+browser, text and a screen recording on a device, with the reason. The person may keep text alone.
+Text is written whatever else is recorded: the steps, the test data, the expected and the actual
+result.
+
+- **How it is recorded.** Through the harness's browser automation when it can record video and a
+  trace; otherwise through the project's own Playwright, where the project has it, with `video` and
+  `trace` turned on for a script written at the run's media path. Neither present: the run asks
+  before installing anything, and on a no falls back to text, with the reason in the report. The
+  automation is named by what it does, never by the plugin or server that supplies it, per
+  `shared/host-capabilities.md`.
+- **Only the reproduction.** Login and setup run before the recording starts, from a saved login
+  state where the tool has one. That state is a login on disk: it is written at the run's media
+  path, under its ignore file, deleted at cleanup, and the report says it was.
+- **A defect that did not show.** A timing defect may not appear in the recording. It is written as
+  recorded with the defect absent, with the number of attempts, never dropped in silence.
+- **On a device.** The screen recording takes the confirmed serial on every command, and follows
+  Screenshots and element lists in `shared/device-sessions.md`, which covers a recording as it
+  covers a screenshot.
+- **Under `--baseline`.** Both sides are recorded the same way, and the report links the two side by
+  side.
+- **Where it goes, and who sees it.** The media path of `shared/before-after-evidence.md`, never
+  beside the committed record, unlike a screenshot. The report links it. When attaching a trace to a
+  pull request or an issue is asked about, the question says a trace holds the network log of every
+  request, session cookies and authorization headers included, so the person decides knowing it;
+  nothing is attached without that yes.

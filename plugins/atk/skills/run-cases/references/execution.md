@@ -227,6 +227,32 @@ when a run stops before the check. Nothing reaches the
 committed tree unchecked, so the record never needs the `unchecked` mark and never needs editing to
 remove one.
 
+### Recording a failing case
+
+When a case fails as a sequence of steps on a screen, the run may also record it, per Choosing the
+form in `shared/before-after-evidence.md`: a video and a Playwright trace in a browser, a screen
+recording on a device, proposed with the reason, and text kept whatever else is chosen. Only the
+current state is recorded: a deployed environment cannot run the original code, so there is no
+baseline here.
+
+- **The question first.** On a develop environment, recording needs no further question. On any
+  other, staging among them, the run asks the person who started it whether the environment holds
+  real data and whether it may be recorded, and records nothing until they answer.
+- **How.** Through the harness's browser or device automation when it can record; otherwise the run
+  says so and keeps the screenshot and the text. Login runs before the recording starts, and a saved
+  login state is written at the media path and deleted at clean-up.
+- **Where.** `docs/derived/run-cases/<run-id>/media/`, behind its own ignore file and a
+  `git check-ignore -v` on each file, per Where media goes in that shared file, never under
+  `evidence/` and never moved beside the record: a recording's size, and what a moving picture can
+  catch, keep it at the ignored path.
+- **Checked like a screenshot.** The person who started the run watches every recording the record
+  would link and confirms it carries none of the kinds above, the device check of
+  `shared/device-sessions.md` included, before the defect's `Evidence` links its path. One not
+  confirmed is deleted, and the defect says `recording not kept: not confirmed by <person>`.
+- **A trace holds the session.** A trace from a deployed environment holds the network log of every
+  request, session cookies and authorization headers included. Attaching one to an issue is asked
+  about with that said, and done only on a yes.
+
 ## The record
 
 Where no case ran at all, every one deferred, `MANUAL`, or `BLOCKED`, there is no record: a run record

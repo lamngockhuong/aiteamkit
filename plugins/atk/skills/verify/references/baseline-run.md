@@ -65,6 +65,9 @@ build tools.
 
 ## 4. One side at a time
 
+Where the defect shows on a screen, both sides are recorded the same way, per Recording a screen
+defect in `references/ui-checks.md`.
+
 The port, the database and the queue are shared, so the two sides never run at once:
 
 1. Inventory, per `## Process management` in `SKILL.md`, then start the baseline, wait for the

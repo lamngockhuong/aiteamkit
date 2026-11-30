@@ -320,7 +320,8 @@ Mười sáu file tiếp theo là hợp đồng giữa một nhóm skill có tê
   dạng bằng chứng được đề xuất theo nơi lỗi lộ ra và luôn có văn bản, giá trị tổng hợp và bước che
   giá trị, cùng media ở một đường dẫn bị git bỏ qua, còn quay trên môi trường khác local hay
   develop thì chỉ khi người dùng đồng ý. `atk:fix` trích dẫn file này cho mục 6c của báo cáo và mẫu
-  runtime ở bước 0, `atk:verify` trích dẫn cho các case theo cặp của `--baseline`.
+  runtime ở bước 0, `atk:verify` trích dẫn cho các case theo cặp của `--baseline`
+  và cho việc quay lại lỗi trên màn hình, `atk:run-cases` trích dẫn cho việc quay lại case thất bại.
 
 Hai file cuối mô tả những file không đi kèm kit:
 

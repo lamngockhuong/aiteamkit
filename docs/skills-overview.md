@@ -580,6 +580,11 @@ the local network, which the report writes by its kind rather than as the addres
 uninstalls from a real device. Without device automation the stack and the request checks still
 run, and the report lists the app's criteria as not exercised.
 
+A defect that shows as a sequence of steps on a screen is recorded on a proposal the person can
+turn down: a video and a Playwright trace in a browser, a screen recording on a device, with the
+text steps written whatever else is chosen. Only the reproduction is recorded, login comes before
+it, and the recording stays in an ignored directory rather than beside the committed report.
+
 `--baseline [ref]` shows what a change did rather than only that it works. The same cases run first
 on a temporary worktree at `<ref>`, by default the merge-base with the main branch, then on the
 working tree, one side at a time, never over the person's tree. Each case is reported as a pair with
@@ -587,7 +592,8 @@ the lines each side printed, and scored: wrong before and right now proves the c
 is a control. The questions the baseline needs, the ignored files the start command reads and the
 log settings, come from two optional profile lines, `Start needs` and `Evidence log`, or are asked
 once at the start rather than in the middle of the run. The local-only check runs inside the
-worktree too, and the report carries both commits and the five cleanup outputs.
+worktree too, and the report carries both commits and the five cleanup outputs. A screen defect is
+recorded on both sides and the two recordings are linked side by side.
 
 ---
 
@@ -782,6 +788,12 @@ reaches the record only after the person who started the run confirms it carries
 data; the record then waits at `IN REVIEW` for the QA lead, and `atk:qa --bug` reads it like any
 tester's record. Where the harness offers no automation for the run's client, browser or device, the
 run stops after the scope question and hands the agreed scope to `atk:qa --record`.
+
+A case that fails as a sequence of steps on a screen may also be recorded, a video and a Playwright
+trace in a browser or a screen recording on a device, for the current state only, since a deployed
+environment cannot run the original code. On any environment but develop the run first asks whether
+its data is real and may be recorded. A recording stays in an ignored directory, is watched and
+confirmed by the person who started the run before the defect links it, and is never committed.
 
 ---
 
