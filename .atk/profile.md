@@ -36,7 +36,7 @@ next person on the team inherits it. Re-check it with `/atk:init --audit`.
 
 <!-- Not an application: the deliverable is two plugins of Markdown skills, three manifests each, listed by three marketplace files. -->
 <!-- Three rows because a change lands differently in each. A skill edit is one file with frontmatter
-     and a 300-line ceiling. A docs edit is always two files, English and its `docs/vi/` mirror, with
+     and a 500-line ceiling. A docs edit is always two files, English and its `docs/vi/` mirror, with
      no frontmatter and no ceiling. A hook edit is executable Node whose standards are about runtime
      shape: exec form on Claude Code, a string command on Codex, silent when it has nothing to
      say. -->

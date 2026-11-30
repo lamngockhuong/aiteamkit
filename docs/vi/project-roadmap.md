@@ -20,7 +20,7 @@ kit đã chuyển vào `plugins/atk/`, với một file marketplace cho mỗi ha
 
 ## Phase 2: Độ phủ skill (xong)
 
-Hai mươi lăm skill, mỗi skill một `SKILL.md` dưới 300 dòng theo cùng một hợp đồng bố cục:
+Hai mươi lăm skill, mỗi skill một `SKILL.md` dưới 500 dòng theo cùng một hợp đồng bố cục:
 frontmatter với trigger tiếng Anh, scope, roles, invocation, workflow, output, ticket và
 definition of done.
 
@@ -90,7 +90,7 @@ cục cố định mà chưa reference nào giữ bố cục ấy, template ph�
 | `convention` | Heuristic suy ra quy ước theo từng ngôn ngữ và framework |
 | `handover` | Template tài liệu và ngân hàng câu hỏi phỏng vấn |
 
-Ràng buộc giữ nguyên: `SKILL.md` dưới 300 dòng, chi tiết chuyển vào `references/`.
+Ràng buộc giữ nguyên: `SKILL.md` dưới 500 dòng, chi tiết chuyển vào `references/`.
 
 ## Phase 4: Eval trigger (xong)
 

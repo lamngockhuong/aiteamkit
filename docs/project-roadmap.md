@@ -20,7 +20,7 @@ with one marketplace file per harness at the root.
 
 ## Phase 2: Skill coverage (done)
 
-Twenty-five skills, each a `SKILL.md` under 300 lines following one section contract: frontmatter
+Twenty-five skills, each a `SKILL.md` under 500 lines following one section contract: frontmatter
 with English triggers, scope, roles, invocation, workflow, output, ticket, and a definition of
 done.
 
@@ -91,7 +91,7 @@ run:
 | `convention` | The derivation heuristics per language and framework |
 | `handover` | Document templates and the interview bank |
 
-The constraint stays: `SKILL.md` under 300 lines, detail moves to `references/`.
+The constraint stays: `SKILL.md` under 500 lines, detail moves to `references/`.
 
 ## Phase 4: Trigger evals (done)
 

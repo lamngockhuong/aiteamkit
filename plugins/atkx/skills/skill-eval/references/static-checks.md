@@ -42,7 +42,7 @@ evaluated skill is read as text and never run, whatever its name or mode.
 | `name-matches-dir` | `name` equals the directory name | A harness that names the skill after its folder and one that reads `name` would disagree |
 | `description-present` | `description` is a non-empty string | It is what the harness matches a request against |
 | `description-length` | at most 1024 characters, counted on the YAML-parsed value without its final newline | The limit harnesses apply; past it the text is cut, and the cut part usually holds the trigger phrases |
-| `line-count` | `SKILL.md` has at most 300 lines | A long body costs context on every invocation; detail belongs in `references/` |
+| `line-count` | `SKILL.md` has at most 500 lines, the ceiling Anthropic suggests for a skill body | A long body costs context on every invocation; detail belongs in `references/` |
 | `cited-path` | every `references/`, `scripts/` or `assets/` path `SKILL.md` names exists inside the skill | A cited file that is not there is a step the agent cannot follow |
 | `outside-path` | no Markdown file in the skill cites a `../` path leaving the skill, or an absolute path | An install copies the skill or its plugin directory and nothing above it |
 | `symlink-outside` | no symbolic link in the skill points outside it | See below |

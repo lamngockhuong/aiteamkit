@@ -104,7 +104,7 @@ do with `agents/` by their documentation. On both, the prompts in `references/` 
 
 ```
 plugins/atk/skills/<name>/
-  SKILL.md                    required; frontmatter + workflow, kept under 300 lines
+  SKILL.md                    required; frontmatter + workflow, kept under 500 lines
   references/*.md             optional, lazily loaded detail (templates, checklists, schemas)
   references/*.tsv            optional, a list a reference file governs, one record per line
   evals/trigger_evals.json    one per skill; array of {query, should_trigger} for description testing
@@ -117,7 +117,14 @@ one (`help`, `orchestrate`, `init`, `tailor`, `intake`, `catchup`, `estimate`, `
 four are still `SKILL.md` alone. `qa` holds the most, eight: its modes for updating cases, recording a run,
 and reviewing cases each keep their procedure in a file of their own, and its checklist is a list
 beside the file that governs it. Deepening a skill means adding `references/` files and pointing at
-them from the relevant workflow step, not growing `SKILL.md` past 300 lines.
+them from the relevant workflow step, not growing `SKILL.md` past 500 lines. The ceiling was 300
+until the maintainer raised it on 2026-11-30 to the figure Anthropic gives: "Keep the `SKILL.md`
+body under 500 lines for optimal performance", in the Agent Skills best practices
+(https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices, under Token
+budgets), and "Keep `SKILL.md` under 500 lines" in the Claude Code skills page
+(https://code.claude.com/docs/en/skills, under Add supporting files). It is a ceiling, not a
+target: a loaded skill body stays in context for every later turn, so a step whose detail fits a
+reference still moves there.
 
 A reference is Markdown, with one exception: a list that grows one record at a time, whose fields a
 check can count. `convention` keeps its standard sources in `references/standard-sources.tsv` for
@@ -796,7 +803,7 @@ not a second set of rules. The `source` column says where the prose lives.
 | `CONV-001` | Adding, renaming, or removing an `atk` skill touches all twelve groups of file listed for it | `REVIEWED` | none for ten groups; the skill-lifecycle counts check in `tests/verify.sh` for part of group 10, the labeler check for group 12 | `BLOCKING` | "Adding or changing a skill touches several files" |
 | `CONV-002` | Every `docs/**/*.md` has a `docs/vi/**/*.md` counterpart at the same relative path, with the same content, `docs/derived/` and `docs/records/` excepted, `docs/records/design/` included | `REVIEWED` | the mirror `diff` in `tests/verify.sh` | `BLOCKING` | "Docs are bilingual" |
 | `CONV-004` | No skill, shared file, README, or doc names a command belonging to another kit, `docs/derived/` and `docs/records/` excepted | `REVIEWED` | the `ak:` check in `tests/verify.sh` for that one kit; a command of any other kit by reading | `BLOCKING` | "The kit stands alone" |
-| `CONV-006` | A `SKILL.md` stays under 300 lines, keeps the fixed section order, opens its workflow with the override line and the two lines that start the run trace, and lists its triggers in English only, its trigger evals holding positives in English, Vietnamese, and Japanese | `REVIEWED` | `wc -l` for the length; the trace-line check in `tests/verify.sh` for the workflow lines; its eval-language check for the triggers and the evals; the rest by reading | `BLOCKING` | "Skill folder layout", "Trigger phrases are English; the trigger evals stay in three languages" |
+| `CONV-006` | A `SKILL.md` stays under 500 lines, keeps the fixed section order, opens its workflow with the override line and the two lines that start the run trace, and lists its triggers in English only, its trigger evals holding positives in English, Vietnamese, and Japanese | `REVIEWED` | `wc -l` for the length; the trace-line check in `tests/verify.sh` for the workflow lines; its eval-language check for the triggers and the evals; the rest by reading | `BLOCKING` | "Skill folder layout", "Trigger phrases are English; the trigger evals stay in three languages" |
 | `CONV-007` | A diagram is Mermaid, except the `## Workflow` pipeline and directory trees, and carries no hardcoded fill colour | `REVIEWED` | the `fill:#` check in `tests/verify.sh` for the colour; that a diagram is Mermaid by reading | `SHOULD FIX` | "Diagrams are Mermaid, except where they are not" |
 | `CONV-010` | No record, commit message, or pull request body names a client project, its tickets, its custom fields or internal tools, or its people | `REVIEWED` | none; read, since a check would have to list the names | `BLOCKING` | "A record here names no client" |
 | `CONV-011` | `atk` never invokes `atkx`, and only `atk:help` names it, where no `atk` skill handles the request and with the install commands when it is not installed; no symlink crosses from one plugin to the other | `REVIEWED` | the `atkx` and symlink checks in `tests/verify.sh` for where the word appears and for links; whether `atk:help` names it only where it should, with the install commands, by reading | `BLOCKING` | "`atkx` sits beside `atk`, and the dependency runs one way" |
