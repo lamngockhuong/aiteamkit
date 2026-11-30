@@ -101,7 +101,7 @@ This produces the size discipline in the kit:
 | Layer | When it loads | Budget |
 |-------|---------------|--------|
 | `description` frontmatter | Always, for every installed skill: the 25 of `atk`, and `atkx`'s when it is installed | A few lines; triggers belong here and nowhere else |
-| `SKILL.md` body | On invocation | Under 300 lines |
+| `SKILL.md` body | On invocation | Under 500 lines |
 | `references/*.md` | Only when a workflow step opens it | Unbounded, kept out of the default path |
 | `references/*.tsv` | Only when the reference file that governs it is read | One record per line, so it grows by lines and never by prose |
 | `plugins/atk/shared/*.md` | Only when a skill cites it | Small, since several skills may open it |

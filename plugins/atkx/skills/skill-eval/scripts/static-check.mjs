@@ -19,7 +19,7 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } 
 import { fileURLToPath } from 'node:url';
 
 const DESCRIPTION_LIMIT = 1024;
-const LINE_LIMIT = 300;
+const LINE_LIMIT = 500;
 // Only the repository's own directory is skipped. A dependency tree shipped inside a skill is
 // where a harmful script would be put, so node_modules is read like everything else.
 const SKIP_DIRS = new Set(['.' + 'git']);

@@ -100,7 +100,7 @@ người dùng. Phần thân `SKILL.md` chỉ được đọc sau khi skill đã
 | Lớp | Nạp khi nào | Ngân sách |
 |-----|-------------|-----------|
 | frontmatter `description` | Luôn luôn, cho mọi skill đã cài: 25 skill của `atk`, và skill của `atkx` khi đã cài plugin này | Vài dòng; trigger chỉ đặt ở đây, không đặt chỗ khác |
-| thân `SKILL.md` | Khi skill được gọi | Dưới 300 dòng |
+| thân `SKILL.md` | Khi skill được gọi | Dưới 500 dòng |
 | `references/*.md` | Chỉ khi một bước trong workflow mở nó | Không giới hạn, nằm ngoài đường đi mặc định |
 | `references/*.tsv` | Chỉ khi file tham chiếu quản nó được đọc | Mỗi dòng một bản ghi, nên nó lớn thêm từng dòng chứ không thêm văn xuôi |
 | `plugins/atk/shared/*.md` | Chỉ khi một skill trích dẫn nó | Nhỏ, vì nhiều skill có thể cùng mở |
