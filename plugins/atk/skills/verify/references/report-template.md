@@ -91,6 +91,26 @@ A case with no side-effect assertion says so in its own **Asserted** line, with 
 the line the whole report is built to make visible: a case whose evidence is a status code is either
 a read, or it is unverified and pretending otherwise.
 
+### Under `--baseline`
+
+The cases take the paired form of `shared/before-after-evidence.md`, built from the extraction
+script of `references/baseline-run.md` rather than copied by hand. First the summary table, one row
+per case with its input, the baseline's output, the working tree's output, the status on each side,
+and the verdict from that file's step 7: proves the fix, control, or failure, the controls listed
+apart. Then per case:
+
+- **Sent**: once, since both sides received the same request.
+- **Received** and **Asserted**: for the baseline, then for the working tree.
+- **Verbatim**: the lines each side printed for the case, before then after, in one block, masked.
+
+Above the table, the baseline's own facts, so a reader can check the working tree was never
+touched:
+
+- `<ref>` and the commit it resolved to, and the commit of the working tree.
+- The files copied into the worktree, by path, and the migration question's answer.
+- The process inventory before and after each side.
+- The five cleanup outputs of step 9 of `references/baseline-run.md`, verbatim.
+
 ## 4. Screens
 
 **Only under `--ui`.** Per screen: the widths checked, the states checked, the reference compared

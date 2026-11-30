@@ -226,7 +226,10 @@ somebody wrote earlier against what they expected.
 So the loop hands over to `atk:verify`, which starts the application and asserts the side effect in
 real data. Ask the person in the chat, as a question with options, whether to run it now: with what
 to verify and against which acceptance criteria, or for a fix the captured reproduction and the
-blast radius as its cases. The question is asked every time the loop comes out clean. The run never
+blast radius as its cases. For a fix whose symptom is runtime output, a log line, a response or a
+screen, the option preselected is `atk:verify --baseline`, with the captured reproduction as the
+cases it runs on the original code and on the fix; for any other change, `atk:implement`'s
+included, no option is preselected. The question is asked every time the loop comes out clean. The run never
 decides on its own that it is not worth asking, whatever the suite covered; that is the person's
 answer to give. It is a `gate` line of the run trace, per `shared/run-trace.md`.
 

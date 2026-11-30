@@ -182,7 +182,7 @@ The form follows the defect:
 
 | The defect shows as | Before | After |
 |---------------------|--------|-------|
-| Runtime output: a log line, a response, a screen | the runtime sample of step 0 in `references/investigate.md` | the same case on the fix |
+| Runtime output: a log line, a response, a screen | the baseline side of `atk:verify --baseline` when it ran, otherwise the runtime sample of step 0 in `references/investigate.md` | the same case on the fix |
 | A build or type error | the compiler's output on the original code | its output on the fix |
 | Neither can be obtained | the reason, in the row | the reason, in the row |
 

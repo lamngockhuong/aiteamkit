@@ -320,7 +320,7 @@ Mười sáu file tiếp theo là hợp đồng giữa một nhóm skill có tê
   dạng bằng chứng được đề xuất theo nơi lỗi lộ ra và luôn có văn bản, giá trị tổng hợp và bước che
   giá trị, cùng media ở một đường dẫn bị git bỏ qua, còn quay trên môi trường khác local hay
   develop thì chỉ khi người dùng đồng ý. `atk:fix` trích dẫn file này cho mục 6c của báo cáo và mẫu
-  runtime ở bước 0.
+  runtime ở bước 0, `atk:verify` trích dẫn cho các case theo cặp của `--baseline`.
 
 Hai file cuối mô tả những file không đi kèm kit:
 
@@ -334,7 +334,9 @@ Hai file cuối mô tả những file không đi kèm kit:
   `Reading agent model` và `Review agent model`, nêu theo từng harness model của agent đọc rộng và
   của agent mà một lượt review hay phản biện tạo ra; thiếu dòng thì harness tự chọn. Dòng `App` không
   bắt buộc trong mục Verify nêu một app trên thiết bị, được `atk:verify` và `atk:run-cases` đọc; thiếu
-  dòng thì không có client thiết bị. Ba mục
+  dòng thì không có client thiết bị. Hai dòng Verify không bắt buộc khác, `Start needs` và
+  `Evidence log`, nêu những file bị git bỏ qua mà lệnh start đọc và thiết lập log dùng cho bằng
+  chứng, được `atk:verify --baseline` đọc; thiếu dòng nào thì hỏi một lần. Ba mục
   trong Docs đổi việc skill làm chứ không đổi chỗ nó ghi: `Contract`, ý nghĩa nằm ở
   `plugins/atk/shared/spec-docs.md`, cột `Template` trong bảng các loại tài liệu, cho `atk:spec` lấy
   template riêng của dự án làm hình dạng của một thư mục còn trống, theo cùng file đó, và

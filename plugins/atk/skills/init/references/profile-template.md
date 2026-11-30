@@ -151,6 +151,8 @@ this file and there is nowhere to commit it. It costs what the excluded form abo
 - Shared stores: <each cache, bucket, mail catcher, or database another session also reads; for a cache or bucket, the read-only command that lists its entries and the command that removes one; for a mail catcher, the read-only commands that list its messages and read one, never one that deletes>, or none
 - Cleanup: `<how to stop what was started>`
 - Local only: `<command that prints the host the app points at, and nothing else>`
+- Start needs: <the paths of the files git ignores that Start reads, such as the local environment file of the API; paths only, never their content>, or none
+- Evidence log: `<environment settings that make the log complete and machine-readable, such as LOG_PRETTY=false LOG_LEVEL=debug>`
 - App: <platform, Android in this version>
   - Directory: `<the app's directory from the project root>`
   - Install: `<command that builds the app against the local stack and installs it on adb -s <serial>>`
@@ -172,6 +174,11 @@ this file and there is nowhere to commit it. It costs what the excluded form abo
      stays one too: a skill fills it with the package it drives, which on a deployed build is not
      always `Id`. Clear
      runs on an emulator only, never on a real device. See shared/device-sessions.md. -->
+<!-- Start needs and Evidence log are optional and read by atk:verify --baseline, which starts the
+     application a second time from a temporary worktree at an older commit. A worktree carries no
+     file git ignores, so Start needs names the ones to copy into it, by path, on the person's yes;
+     the files are copied, never opened. Evidence log is applied to both runs so their logs carry
+     the same fields. Left out, the baseline run asks for each once, at its start. -->
 <!-- Prepare is not the Setup line under Commands: Setup installs dependencies, Prepare brings the
      data the application reads to the state of the branch. A command that wipes something another
      session uses, such as a seed that resets a shared login pool, does not belong here; name the

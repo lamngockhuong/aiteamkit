@@ -110,7 +110,9 @@ nothing leaves the local repository. It runs jobs in agents in terminal panes wh
 a multiplexer, in the host's subagents where it does not, and one at a time in the session
 otherwise, so no team is blocked for lacking a tool. A permission prompt of a job's own agent CLI
 is not a gate: you answer it in that job's pane, never the coordinator, and the close leaves your
-tree on the branch it started on.
+tree on the branch it started on. Before the close, you are asked per branch whether to run
+`atk:verify` on it, one branch at a time, with `--baseline` preselected for a fix whose symptom is
+runtime output.
 
 ---
 
@@ -577,6 +579,15 @@ USB, which the run removes at the end, or, on the person's yes, through this mac
 the local network, which the report writes by its kind rather than as the address. Cleanup shuts down only an emulator this run booted and never
 uninstalls from a real device. Without device automation the stack and the request checks still
 run, and the report lists the app's criteria as not exercised.
+
+`--baseline [ref]` shows what a change did rather than only that it works. The same cases run first
+on a temporary worktree at `<ref>`, by default the merge-base with the main branch, then on the
+working tree, one side at a time, never over the person's tree. Each case is reported as a pair with
+the lines each side printed, and scored: wrong before and right now proves the change, right on both
+is a control. The questions the baseline needs, the ignored files the start command reads and the
+log settings, come from two optional profile lines, `Start needs` and `Evidence log`, or are asked
+once at the start rather than in the middle of the run. The local-only check runs inside the
+worktree too, and the report carries both commits and the five cleanup outputs.
 
 ---
 

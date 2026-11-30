@@ -321,7 +321,8 @@ Sixteen are contracts between a named handful of skills rather than kit-wide rul
   verbatim output below the table and beside every summary, a control, a row that cannot run stated,
   the form proposed from where the defect shows with text always present, synthetic values and the
   mask, and media at an ignored path, recorded elsewhere than local or develop only on the person's
-  word. Cited by `atk:fix` for section 6c of its report and the runtime sample of its step 0.
+  word. Cited by `atk:fix` for section 6c of its report and the runtime sample of its step 0, and
+  by `atk:verify` for the paired cases of `--baseline`.
 
 The last two describe files that do not ship with the kit at all:
 
@@ -335,7 +336,9 @@ The last two describe files that do not ship with the kit at all:
   optional Team lines, `Reading agent model` and `Review agent model`, name per harness the model of
   the agents that read wide and of those a review or a challenge spawns; a missing line is the
   harness's own choice. An optional `App` line in the Verify section names an app on a device, read
-  by `atk:verify` and `atk:run-cases`; a missing line means no device client. Three Docs entries change what a skill does rather than where it writes:
+  by `atk:verify` and `atk:run-cases`; a missing line means no device client. Two more optional
+  Verify lines, `Start needs` and `Evidence log`, name the ignored files the start command reads
+  and the log settings for evidence, read by `atk:verify --baseline`; a missing one is asked once. Three Docs entries change what a skill does rather than where it writes:
   `Contract`, whose meaning lives in `plugins/atk/shared/spec-docs.md`, the `Template` column of the kinds
   table, which gives `atk:spec` a project's own template as the shape of an empty directory, per the
   same file, and `Run trace: off`, which stops every skill leaving a run trace, per

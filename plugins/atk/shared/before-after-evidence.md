@@ -6,7 +6,8 @@ change, side by side. Referenced from `skills/<name>/SKILL.md` and its reference
 `shared/before-after-evidence.md`, which is `../../shared/before-after-evidence.md` relative to a
 skill file.
 
-Cited by `fix`, for section 6c of its report and the runtime sample of step 0 of its investigation.
+Cited by `fix`, for section 6c of its report and the runtime sample of step 0 of its investigation,
+and by `verify`, for the paired cases of `--baseline` through `skills/verify/references/baseline-run.md`.
 
 A red test that turns green proves a cause to a reviewer who reads code. It does not show a person
 what the server printed before the fix and what it prints now, and that person is usually the one

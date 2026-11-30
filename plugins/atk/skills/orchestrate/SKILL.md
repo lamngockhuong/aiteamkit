@@ -200,9 +200,12 @@ run marked `provisional`. An approved breakdown's tasks become pieces, per A bre
 
 ### 7. Clean up and close
 
-Propose `atk:verify` per branch that changed code, one branch at a time, in that branch's worktree,
-never two at once: two worktrees of one application contend for one port. It runs in the session on
-a yes, never as a job; a commit it makes goes back through step 5, and its worktree is kept until it
+Ask, per branch that changed code, whether to run `atk:verify` on it, one branch at a time, in that
+branch's worktree, never two at once: two worktrees of one application contend for one port. Where
+the branch holds an `atk:fix` job whose symptom is runtime output, the option preselected is
+`atk:verify --baseline`, with the fix report's captured reproduction as its cases, per When the loop
+comes out clean in `shared/review-fix-loop.md`; otherwise none is. It runs in the session on a yes,
+never as a job; a commit it makes goes back through step 5, and its worktree is kept until it
 is declined or done. Then clean up per `## Process management`.
 
 Close with the branches that wait for a push, each with its base, the order to push them in where one
@@ -264,7 +267,7 @@ never staged. Each job's own artifacts and commits, in its piece's worktree and 
 
 The closing message lists, per piece: its branch, the artifacts and their states, the commits, the
 review report and its round, and what it waits on and for whom; then the worktrees kept, the
-inventory after cleanup, and the `atk:verify` runs proposed.
+inventory after cleanup, and per branch the `atk:verify` question with its answer.
 
 Putting the proposal records where the team sees them is `atk:git`, per the artifact section of
 `shared/finalize-steps.md`; whether they are committed is their group in `shared/artifact-paths.md`.
@@ -294,6 +297,7 @@ for `atk:git` or a person. Done is the approver's word.
       escalated by name.
 - [ ] Nothing was pushed, opened, commented on, moved or merged.
 - [ ] No result file or progress log was staged in any tree, each ignore file checked first.
-- [ ] `atk:verify` was proposed one branch at a time, never run on two worktrees at once.
+- [ ] `atk:verify` was asked about one branch at a time, `--baseline` preselected for a fix with a
+      runtime symptom, and never run on two worktrees at once.
 - [ ] Each job's result files and trace were copied out before its worktree was removed, a failed
       piece's worktree was kept and listed, and the inventory after cleanup is in the closing message.

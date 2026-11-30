@@ -114,7 +114,9 @@ chia màn hình dòng lệnh mở ra, khi máy có công cụ đó; trong subage
 lượt từng job ngay trong phiên trong các trường hợp còn lại, nên không team nào bị chặn vì thiếu một
 công cụ. Prompt quyền của chính CLI mà agent trong job dùng không phải cổng duyệt: bạn trả lời nó
 ngay trong pane của job đó, điều phối viên không bao giờ trả lời thay, và khi kết thúc, cây làm việc
-của bạn quay về nhánh lúc bắt đầu.
+của bạn quay về nhánh lúc bắt đầu. Trước khi kết thúc, bạn được hỏi với từng nhánh có chạy
+`atk:verify` trên nhánh đó không, lần lượt từng nhánh, và chọn sẵn `--baseline` cho bản sửa lỗi có
+triệu chứng là output runtime.
 
 ---
 
@@ -586,6 +588,16 @@ ghi chính địa chỉ. Bước
 dọn dẹp chỉ tắt emulator do chính run này khởi động và không bao giờ gỡ app khỏi thiết bị thật. Không
 có khả năng tự động hoá thiết bị thì stack và các phép kiểm request vẫn chạy, và báo cáo liệt kê các
 tiêu chí của app là chưa được thực thi.
+
+`--baseline [ref]` cho thấy một thay đổi đã làm gì, chứ không chỉ cho thấy nó chạy được. Cùng một bộ
+case chạy trước trên một worktree tạm ở `<ref>`, mặc định là merge-base với nhánh chính, rồi chạy
+trên working tree, lần lượt từng phía, không bao giờ checkout đè lên cây làm việc của người dùng.
+Mỗi case được báo cáo thành một cặp, kèm các dòng mỗi phía đã in ra, và được chấm: sai trước và đúng
+bây giờ là chứng minh được thay đổi, đúng ở cả hai là case đối chứng. Những gì baseline cần, các file
+bị git bỏ qua mà lệnh start đọc và thiết lập log, lấy từ hai dòng không bắt buộc trong profile,
+`Start needs` và `Evidence log`, hoặc được hỏi một lần lúc bắt đầu thay vì giữa chừng. Lệnh
+`Local only` cũng chạy ngay trong worktree, và báo cáo ghi commit của cả hai phía cùng năm output của
+bước dọn dẹp.
 
 ---
 
