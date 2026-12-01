@@ -34,7 +34,7 @@ flowchart TB
 |-------|---------------|--------|-----------------|-----------------|
 | Reference | `docs/api/`, `docs/database/`, `docs/features/`, `docs/screens/`, `docs/qa/`, `docs/security/`, `docs/standards/` and `docs/conventions.md`, the onboarding documents, `docs/runbooks/`, `.atk/profile.md`, `.atk/overrides/` | Yes, except under the `workspace` shape, where the project root belongs to no repository and nothing tracks them | Always, in place | No. It is the only statement of what the system does today, or, under `Contract: first`, is agreed to do |
 | Record | everything under `docs/records/`, plus `docs/adr/` | Yes | No. Supersede it instead. A design and its ADR are edited in place until `APPROVED`, and an `APPROVED` plan until a phase starts. A test run record takes its `status`, its `Ticket` cells, and a recorded redaction, and nothing else | Only as a decision somebody owns, never as a blanket rule |
-| Derived | everything under `docs/derived/` | Optional, apart from the progress log, the run trace, the document-mode page of `atk:catchup` in `docs/derived/catchup/documents/`, the comparables snapshot of `atk:estimate` in `docs/derived/estimate/`, and the delivery report of `atk:security` in `docs/derived/security/delivery/`, which are never staged | Run the skill again | Yes, freely, apart from an unfinished progress log, which costs the ruled-out work, and the comparables snapshot, which costs the next estimate one full read of the tracker and, while the tracker is down, its fallback; the delivery report is deleted before a handover by copy or archive |
+| Derived | everything under `docs/derived/` | Optional, apart from the progress log, the run trace, the document-mode page of `atk:catchup` in `docs/derived/catchup/documents/`, the comparables snapshot of `atk:estimate` in `docs/derived/estimate/`, the delivery report of `atk:security` in `docs/derived/security/delivery/`, and a run's media in `docs/derived/<skill>/<run-id>/media/`, which are never staged | Run the skill again | Yes, freely, apart from an unfinished progress log, which costs the ruled-out work, and the comparables snapshot, which costs the next estimate one full read of the tracker and, while the tracker is down, its fallback; the delivery report is deleted before a handover by copy or archive |
 
 ## The three files that are not in any group
 
@@ -72,7 +72,7 @@ actions; the person who handed over left six months ago and their handover file 
 that survived them; a branch nobody remembers opening came from a client request, and only the
 orchestration proposal that ran it says which.
 
-**Derived.** Nothing, apart from the progress log, the run traces, the comparables snapshot and the delivery report below. The implementation record and the shipping
+**Derived.** Nothing, apart from the progress log, the run traces, the comparables snapshot, the delivery report and a run's media below. The implementation record and the shipping
 record are copies of what lives on the pull request, a feedback record is a copy of what was filed
 on the kit repository, a catchup brief is rebuilt by running `atk:catchup` again, a review report by
 running `atk:review` again, or `atk:plan --review` where what was reviewed was a plan, or
@@ -107,8 +107,14 @@ that run one full read of the tracker, and during an outage the fallback. The re
 detail file beside it, is the thirteenth: held out of git by an ignore file in its own directory,
 confirmed with `git check-ignore -q` before it is written, and read by no later run, so deleting
 one costs asking the owner's answers again; it is deleted before a repository is handed over by
-copying or archiving its working directory, which would carry it. Eleven skills read one of
-the thirteen kinds: the progress log, the run log of `atk:run-cases`, the review report, the run trace,
+copying or archiving its working directory, which would carry it. The media directory a run keeps
+under `docs/derived/<skill>/<run-id>/media/`, recordings, raw output and the scripts that produced
+them, is the fourteenth: held out of git by an ignore file in its own directory, confirmed with
+`git check-ignore -q` before each file is written, and read by no later run, so deleting one costs
+the recordings and the scripts QA would run again, while the lines the report needed were copied
+into it when the run ended; like the delivery report, it is deleted before a repository is handed
+over by copy or archive, since its raw output and recordings were never masked. Eleven skills read one of
+the fourteen kinds: the progress log, the run log of `atk:run-cases`, the review report, the run trace,
 and the comparables snapshot. The four that write a progress log each read their own newest unfinished log before starting, and
 offer to resume it, asking first when its branch or start commit no longer matches. `atk:run-cases`
 reads the run log of an earlier run of the same cases file, to offer the cases that run deferred and
@@ -146,10 +152,11 @@ decision that vanished without leaving a note saying what it had decided.
 `.gitignore` and the copies stop accumulating. Nothing in the skill chain breaks, because every
 original is still on the pull request or a single command away. A project that commits it still
 leaves the progress logs, the run traces, the document-mode pages of `atk:catchup`, the
-comparables snapshots of `atk:estimate` and the delivery reports of `atk:security` out, since each
-is one person's working state, one run's account, a temporary explanation, one working tree's copy
-of the tracker, which a teammate would otherwise read as current, or a list of what would leak to a
-client, and all five are held out of git whatever the project does.
+comparables snapshots of `atk:estimate`, the delivery reports of `atk:security` and a run's media
+directory out, since each is one person's working state, one run's account, a temporary explanation,
+one working tree's copy of the tracker, which a teammate would otherwise read as current, a list of
+what would leak to a client, or output nobody masked, and all six are held out of git whatever the
+project does.
 
 Do not extend the same line to `docs/records/`, for two reasons that have nothing to do with disk
 space:

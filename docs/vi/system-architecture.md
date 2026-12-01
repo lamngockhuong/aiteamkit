@@ -140,7 +140,7 @@ ghi lý do lựa chọn này thuộc về đội và vì sao nó không nằm tr
 
 ## Lớp `shared/`
 
-Hai mươi hai file giữ những gì các skill sẽ phải lặp lại. Ba file đầu được cả 25 skill trích dẫn:
+Hai mươi ba file giữ những gì các skill sẽ phải lặp lại. Ba file đầu được cả 25 skill trích dẫn:
 
 - `plugins/atk/shared/team-roles.md`: bảng vai trò và mười nguyên tắc mà mọi skill tuân theo.
 - `plugins/atk/shared/artifact-paths.md`: đường dẫn output mặc định theo từng skill, cách một cây docs chia theo
@@ -162,7 +162,7 @@ nguyên tắc 10 của `team-roles.md` đòi hỏi:
   subagent hay trong CLI của agent khác, vẫn đọc lại được về sau, và chỉ `atk:tailor --feedback` mới
   đánh giá một trace có ý nghĩa gì.
 
-Mười sáu file tiếp theo là hợp đồng giữa một nhóm skill có tên cụ thể, không phải nguyên tắc toàn kit:
+Mười bảy file tiếp theo là hợp đồng giữa một nhóm skill có tên cụ thể, không phải nguyên tắc toàn kit:
 
 - `plugins/atk/shared/review-checklist.md`: nơi một dự án đặt quy ước của mình và thứ tự tra ra nơi đó, định
   dạng bản ghi quy tắc mà `atk:convention` viết ra và `atk:review` trích dẫn theo ID, luật rằng một
@@ -310,10 +310,18 @@ Mười sáu file tiếp theo là hợp đồng giữa một nhóm skill có tê
   sạch qua lệnh xoá dữ liệu trong dòng `App` của profile và chỉ trên emulator, cách đọc backend và
   phiên bản của một bản build mà không mở file nào nguyên tắc 9 giữ không đọc, thứ tự các phép kiểm,
   một trường mà cây accessibility không gọi được tên, các quy tắc cho thiết bị thật, và phép kiểm
-  thanh trạng thái trên ảnh chụp màn hình và danh sách phần tử, một hộp thoại hệ thống mà case không
+  thanh trạng thái trên ảnh chụp màn hình, danh sách phần tử và bản quay màn hình, một hộp thoại hệ thống mà case không
   nhắc tới, và chữ trên thiết bị được đọc như bằng chứng. File giữ cách làm mà cả hai client
   thiết bị dùng chung; quy tắc đích của mỗi skill hướng về phía nào thì vẫn nằm trong skill đó. `atk:verify`
   và `atk:run-cases` trích dẫn file này cho client thiết bị của mình.
+- `plugins/atk/shared/before-after-evidence.md`: lượt chạy cho thấy hệ thống đã làm gì trước một
+  thay đổi và làm gì sau nó: mỗi hành vi bị đổi một hàng, hai phía cùng một dạng, output nguyên văn
+  đặt dưới bảng và đi kèm mọi bản tóm tắt, một case đối chứng, hàng không chạy được thì ghi lý do,
+  dạng bằng chứng được đề xuất theo nơi lỗi lộ ra và luôn có văn bản, giá trị tổng hợp và bước che
+  giá trị, cùng media ở một đường dẫn bị git bỏ qua, còn quay trên môi trường khác local hay
+  development thì chỉ khi người dùng đồng ý. `atk:fix` trích dẫn file này cho mục 6c của báo cáo và mẫu
+  runtime ở bước 0, `atk:verify` trích dẫn cho các case theo cặp của `--baseline`
+  và cho việc quay lại lỗi trên màn hình, `atk:run-cases` trích dẫn cho việc quay lại case thất bại.
 
 Hai file cuối mô tả những file không đi kèm kit:
 
@@ -327,7 +335,9 @@ Hai file cuối mô tả những file không đi kèm kit:
   `Reading agent model` và `Review agent model`, nêu theo từng harness model của agent đọc rộng và
   của agent mà một lượt review hay phản biện tạo ra; thiếu dòng thì harness tự chọn. Dòng `App` không
   bắt buộc trong mục Verify nêu một app trên thiết bị, được `atk:verify` và `atk:run-cases` đọc; thiếu
-  dòng thì không có client thiết bị. Ba mục
+  dòng thì không có client thiết bị. Hai dòng Verify không bắt buộc khác, `Start needs` và
+  `Evidence log`, nêu những file bị git bỏ qua mà lệnh start đọc và thiết lập log dùng cho bằng
+  chứng, được `atk:verify --baseline` đọc; thiếu dòng nào thì hỏi một lần. Ba mục
   trong Docs đổi việc skill làm chứ không đổi chỗ nó ghi: `Contract`, ý nghĩa nằm ở
   `plugins/atk/shared/spec-docs.md`, cột `Template` trong bảng các loại tài liệu, cho `atk:spec` lấy
   template riêng của dự án làm hình dạng của một thư mục còn trống, theo cùng file đó, và

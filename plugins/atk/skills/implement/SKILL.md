@@ -182,8 +182,9 @@ its file and line, and the name of the person who has to look. A third round is 
 problem starts being covered by patches.
 
 A loop that comes out clean hands over to `atk:verify`, which runs the application and asserts the
-side effect in real data rather than in the suite. That handoff is offered, not taken, and the record
-says whether it ran.
+side effect in real data rather than in the suite. The person is asked in the chat whether to run
+it, per When the loop comes out clean in `shared/review-fix-loop.md`, with no option preselected;
+nothing runs before the yes, and the record says what was answered, by whom, and whether it ran.
 
 `--no-review` skips the call. It does not skip the fact: the record says the change went out
 unreviewed and names who must review it before merge. A skipped review that nobody can see in the
@@ -219,8 +220,8 @@ was used, naming it as the project's own or as the baseline; what was verified w
 and what each run proved; which CI gate judges each layer touched and whether the local run matched
 it; what could not be verified and why; what the tidy step changed, or that it did not run and why;
 the review findings, which were fixed and which were deliberately kept, and the form each fix to an
-agent rule took with what `shared/review-fix-loop.md` asks such a fix to record; whether
-`atk:verify` ran on the change, and if not, that nobody has yet seen it run; and anything noticed
+agent rule took with what `shared/review-fix-loop.md` asks such a fix to record; the question of
+running `atk:verify` on the change, its answer and who gave it, whether it ran, and if not, that nobody has yet seen it run; and anything noticed
 but deliberately not done, which the finalize sequence offers as issues and marks with the result,
 per step 5 of `shared/finalize-steps.md`.
 
@@ -260,7 +261,8 @@ done: this skill is the author, and done is the approver's word.
       `BLOCKING` finding was disputed or escalated.
 - [ ] The review loop ran at most twice before escalating, a fix made after the second call had the
       closing read, or is marked not read with why, and none was made after it.
-- [ ] The record says whether `atk:verify` ran, and a change nobody has run is named as one.
+- [ ] The person was asked whether to run `atk:verify`, the record says the answer, who gave it and
+      whether it ran, and a change nobody has run is named as one.
 - [ ] A plan whose steps prescribe test-first was followed that way for those steps, and the record
       says the plan asked for it.
 - [ ] Anything noticed outside the scope is listed rather than done.

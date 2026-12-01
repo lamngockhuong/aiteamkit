@@ -302,6 +302,15 @@ line and are not interchangeable, so record the command in the form the entry po
 file and line as its source. A command copied from a script without that check runs, and runs the
 wrong thing.
 
+While the entry point is open, note the files it or its configuration loader reads that git
+ignores: an environment file named in a `dotenv` call or an `--env-file` flag, a local configuration
+file the loader merges. Confirm each with `git check-ignore -q` and record its path in `Start needs`,
+never its content: the file is named, not opened, per rule 9 of `shared/team-roles.md`. Where the
+logger reads settings from the environment, a level or a pretty-print switch, propose in
+`Evidence log` the values that make the log complete and machine-readable, with the file and line
+the setting is read at. Both lines are proposed with the rest in step 2 and left out when nothing is
+found: a project with neither is still valid, and `atk:verify --baseline` asks at its start.
+
 A repository that ships content rather than an application has nothing to start. Record that, and
 let the Verify section point at the check commands instead.
 

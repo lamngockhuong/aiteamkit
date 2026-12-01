@@ -114,7 +114,9 @@ chia màn hình dòng lệnh mở ra, khi máy có công cụ đó; trong subage
 lượt từng job ngay trong phiên trong các trường hợp còn lại, nên không team nào bị chặn vì thiếu một
 công cụ. Prompt quyền của chính CLI mà agent trong job dùng không phải cổng duyệt: bạn trả lời nó
 ngay trong pane của job đó, điều phối viên không bao giờ trả lời thay, và khi kết thúc, cây làm việc
-của bạn quay về nhánh lúc bắt đầu.
+của bạn quay về nhánh lúc bắt đầu. Trước khi kết thúc, bạn được hỏi với từng nhánh có chạy
+`atk:verify` trên nhánh đó không, lần lượt từng nhánh, và chọn sẵn `--baseline` cho bản sửa lỗi có
+triệu chứng là output runtime.
 
 ---
 
@@ -481,7 +483,8 @@ Phát hiện `BLOCKING` mà tác giả không đồng ý vẫn giữ nguyên m�
 thay đổi được commit trên máy qua `atk:git`, nhưng không push, không mở PR cho tới khi Tech Lead trả
 lời. Người dùng được nói thẳng điều đó thay vì bị hỏi có push không. Lần review thứ hai sau một vòng
 sửa xem xét các bản sửa và những gì chúng chạm tới, chứ không chỉ chạy lại đúng lượt kiểm tra đã nêu
-phát hiện.
+phát hiện. Khi vòng review kết thúc sạch, người dùng được hỏi ngay trong chat có chạy `atk:verify`
+bây giờ không; chưa có câu đồng ý thì không chạy gì, và bản ghi nói rõ câu trả lời và ai trả lời.
 
 ---
 
@@ -519,6 +522,15 @@ chỉ chi phối những quy tắc đó. Chỉ thêm quy tắc khi hai dạng đ
 hậu quả thuộc năm loại mà review không bao giờ hạ mức. Báo cáo ghi rõ dạng đã chọn, nên bản sửa
 không bao giờ nhận nguyên quy tắc mà review gợi ý khi chưa cân những trạng thái mới mà chính quy tắc
 đó mở ra.
+
+Mọi báo cáo có phần kiểm chứng bản sửa đều có mục trước và sau: với mỗi hành vi đã sửa, input, code
+gốc đã làm gì và bản sửa làm gì, ở cùng một dạng, kèm output nguyên văn của chính hệ thống đặt dưới
+bảng và một cặp được nhắc lại trong `In short`. Test đỏ chuyển xanh chứng minh nguyên nhân cho người
+review đọc code; còn cặp trước và sau cho người yêu cầu sửa thấy được điều đã thay đổi. Khi triệu
+chứng là output runtime, skill giữ lại một mẫu output của code gốc trước khi đổi bất cứ thứ gì, lấy
+từ stack local đang chạy sẵn, đã che giá trị nhạy cảm và dùng giá trị tổng hợp. Lỗi build lấy output
+của compiler làm cặp, còn hàng không có cả hai thì ghi lý do. Khi vòng review kết thúc sạch, người
+dùng được hỏi ngay trong chat có chạy `atk:verify` không, thay vì skill tự quyết rằng không cần.
 
 Cờ `--findings`, đặt sau URL của một pull request hoặc đường dẫn một review report local, biến lần chạy
 thành một lượt phân loại các phát hiện của `atk:review`. Skill gọi `atk:catchup` để có phần giải thích
@@ -576,6 +588,21 @@ ghi chính địa chỉ. Bước
 dọn dẹp chỉ tắt emulator do chính run này khởi động và không bao giờ gỡ app khỏi thiết bị thật. Không
 có khả năng tự động hoá thiết bị thì stack và các phép kiểm request vẫn chạy, và báo cáo liệt kê các
 tiêu chí của app là chưa được thực thi.
+
+Lỗi lộ ra dưới dạng một chuỗi thao tác trên màn hình được quay lại theo đề xuất mà người dùng có thể
+từ chối: video và Playwright trace trên trình duyệt, bản quay màn hình trên thiết bị, còn các bước
+bằng văn bản thì luôn được viết dù chọn gì. Chỉ đoạn tái hiện được quay, đăng nhập làm trước đó, và
+bản quay nằm trong một thư mục bị git bỏ qua chứ không nằm cạnh báo cáo đã commit.
+
+`--baseline [ref]` cho thấy một thay đổi đã làm gì, chứ không chỉ cho thấy nó chạy được. Cùng một bộ
+case chạy trước trên một worktree tạm ở `<ref>`, mặc định là commit mà bản sửa bắt đầu hoặc merge-base với nhánh chính, rồi chạy
+trên working tree, lần lượt từng phía, không bao giờ checkout đè lên cây làm việc của người dùng.
+Mỗi case được báo cáo thành một cặp, kèm các dòng mỗi phía đã in ra, và được chấm: sai trước và đúng
+bây giờ là chứng minh được thay đổi, đúng ở cả hai là case đối chứng. Những gì baseline cần, các file
+bị git bỏ qua mà lệnh start đọc và thiết lập log, lấy từ hai dòng không bắt buộc trong profile,
+`Start needs` và `Evidence log`, hoặc được hỏi một lần lúc bắt đầu thay vì giữa chừng. Lệnh
+`Local only` cũng chạy ngay trong worktree, và báo cáo ghi commit của cả hai phía cùng năm output của
+bước dọn dẹp. Lỗi trên màn hình được quay ở cả hai phía, và hai bản quay được đặt cạnh nhau.
 
 ---
 
@@ -773,6 +800,15 @@ trong ảnh không có dữ liệu của người thật; sau đó record nằm 
 `atk:qa --bug` đọc nó như record của bất kỳ tester nào. Trên harness không có khả năng tự động hoá mà
 client của lần chạy cần, trình duyệt hay thiết bị, lần chạy dừng sau câu hỏi phạm vi và chuyển phạm vi
 đã thống nhất sang `atk:qa --record`.
+
+Một case thất bại dưới dạng một chuỗi thao tác trên màn hình có thể được quay lại, video và
+Playwright trace trên trình duyệt hoặc bản quay màn hình trên thiết bị, chỉ cho trạng thái hiện tại,
+vì môi trường đã deploy không chạy được code gốc. Trên mọi môi trường trừ development, lần chạy hỏi trước
+dữ liệu ở đó có phải dữ liệu thật không và có được quay không, còn trace và file trạng thái đăng nhập,
+vốn chứa session cookie và cả mật khẩu cổng HTTP Basic nếu có, chỉ được giữ khi người dùng đồng ý
+sau một câu hỏi nói rõ điều đó; không đồng ý thì chỉ giữ video. Bản quay nằm trong một thư mục bị git
+bỏ qua, được người khởi động lần chạy xem và xác nhận trước khi defect trỏ tới nó, và không bao giờ
+được commit.
 
 ---
 

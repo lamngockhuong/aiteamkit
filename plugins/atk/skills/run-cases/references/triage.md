@@ -221,6 +221,12 @@ A `SEMI-2` or `SEMI-3` case enters the scope only when the person clearing its o
 the answer or in a question asked right after it. Cases sharing an obstacle are asked about together:
 one prepared record often unblocks several cases. A `SEMI-1` case needs no name; the run clears it.
 
+In the same turn, the recording, per Recording a failing case in `references/execution.md`: which
+cases are recorded if they fail, the question of real data on an environment whose `Kind` is not
+`development`, and, on a browser client, whether to keep a trace and a saved login state with what
+they hold said. A case not named here is not recorded, since a case is never run again only to
+record it.
+
 **Deferred**, the one definition every file of this skill uses: a case on offer that this run did not
 attempt, because the scope question left it out, or because it was in scope and the session ended
 before it was reached. A case outside `--only` was never on offer and is not deferred; the record says

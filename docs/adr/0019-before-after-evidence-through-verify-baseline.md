@@ -4,9 +4,13 @@ status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 ticket: none
 ---
+
+Amended on 2026-12-01 by instruction of Lam Ngoc Khuong, because the feature has not been released:
+the default ref of `--baseline`, and the trace and login state `atk:run-cases` keeps on a deployed
+environment.
 
 # ADR 0019: before-and-after runtime evidence through atk:verify --baseline
 
@@ -34,13 +38,18 @@ four defects in the real log. The design is
   sample of the original code when the symptom is runtime output.
 - The clean review loop asks in the chat whether to run `atk:verify`, with `--baseline` preselected
   for a runtime symptom. It never decides on its own not to offer.
-- `atk:verify --baseline <ref>` runs the same cases on a temporary worktree at `<ref>`, default the
-  merge-base with the main branch, then on the working tree, one after the other, with its questions
-  asked once at the start and its cleanup confirmed per side.
+- `atk:verify --baseline <ref>` runs the same cases on a temporary worktree at `<ref>`, then on the
+  working tree, one after the other, with its questions
+  asked once at the start and its cleanup confirmed per side. The default `<ref>` is the commit the
+  fix started from, its progress log's `start`, when `atk:fix` asks for the run, and the merge-base
+  with the main branch otherwise.
 - Two optional profile lines, `Start needs` and `Evidence log`, carry what a baseline run otherwise
   asks for.
 - Video and a Playwright trace are recorded when the defect shows on a screen, by `atk:verify` on
-  both sides and by `atk:run-cases` for the current state on a deployed environment.
+  both sides and by `atk:run-cases` for the current state on a deployed environment. There,
+  `atk:run-cases` keeps a trace and a saved login state only on the yes of the person who started the
+  run, to a question saying they hold the session cookies and any HTTP Basic password; on a no, only
+  the video is kept.
 - Delivered in three waves: text rules first, then `--baseline`, then recording.
 
 ## Consequences
@@ -55,6 +64,9 @@ four defects in the real log. The design is
   only and uses synthetic data.
 - Media never enters git: a recording stays at its ignored path, unlike a screenshot, which
   `atk:verify` and `atk:run-cases` keep beside their committed records.
+- `skills/run-cases/references/environment-safety.md`, which says a credential is never written
+  anywhere, gains one bounded exception for that trace and login state: the ignored media path, on
+  that yes, the login state deleted at clean-up.
 - `atk:implement`, which shares the clean-loop section, now asks rather than offers, with no option
   preselected.
 

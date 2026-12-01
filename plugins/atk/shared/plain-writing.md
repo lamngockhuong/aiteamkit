@@ -33,6 +33,9 @@ It is written last, from the sections below it, and it claims nothing they do no
 a gap, or an unverified area appears in it as plainly as in the evidence: a summary that reads better
 than its evidence is the one misleading line in an otherwise honest report.
 
+A block the template asks for under the sentences, such as the verbatim pair of a fix report, is
+evidence rather than one of the sentences, and does not count against them.
+
 Where a template already opens with a summary of its own, that section follows these rules rather
 than a second one being added beside it.
 

@@ -7,7 +7,7 @@ description: >
   three rounds with a named person rather than patching indefinitely. Use when the suite is green
   and nobody has yet seen the feature work, before handing a ticket to QA, or before a release goes
   out. Triggers on: "verify", "verify this works", "verify the mobile app change", "/atk:verify".
-argument-hint: "[module|paths|ticket|pr] [--ui] [--report-only] [--out <path>]"
+argument-hint: "[module|paths|ticket|pr] [--ui] [--baseline [ref]] [--report-only] [--out <path>]"
 ---
 
 # Verify on the Running System (`atk:verify`)
@@ -53,6 +53,7 @@ turns out not to be pointed at a local one. See `shared/team-roles.md`.
 /atk:verify <ticket>         # Verify against the criteria on a ticket in the detected tracker
 /atk:verify <pr>             # Verify against the criteria in a pull request and the issue it links
 /atk:verify --ui             # Also compare the screens against the design
+/atk:verify --baseline [ref] # Run the same cases on <ref> first, then on the working tree, and pair them
 /atk:verify --report-only    # Run and report, change no file but the run trace, even when a fix is obvious
 /atk:verify --out <path>     # Override the default output path
 ```
@@ -75,6 +76,14 @@ like the application being broken.
 
 The `Commands` and `Layers` sections are read too, for the suite commands a retry re-runs and for
 the names the report uses.
+
+`--baseline` shows what the change did rather than only that it works: the same cases run first on
+a temporary worktree at `<ref>`, then on the working tree, one side at a time, and each case is reported as a pair, per
+`shared/before-after-evidence.md`. `references/baseline-run.md` holds the procedure. It reads two
+optional lines of the Verify section, `Start needs` and `Evidence log`, and asks for each once, at
+the start, where it is missing. It never checks out over the person's tree, and the baseline's
+worktree sits beside the repository, never inside it. The ref and its default are there
+too. The closing message quotes one verbatim pair.
 
 ## Workflow
 
@@ -113,10 +122,16 @@ and backs up a store it did not create before any preparation writes to it.
 Take the process inventory here as well, per `## Process management` below, and the entry listing of
 every store the profile's `Shared stores` line names.
 
+Under `--baseline`, ask the questions of step 1 of `references/baseline-run.md` here, all of them,
+before anything is built.
+
 ### 2. Start and wait
 
 `references/runtime-checks.md` holds the order: what to start, how to know it is ready, and how to
 capture the logs from the first line rather than from the moment somebody thinks to look.
+
+Under `--baseline`, nothing starts here: step 4 of `references/baseline-run.md` starts each side in
+turn, the baseline first.
 
 Never treat a start command that returned as a ready application. Wait for the readiness signal the
 profile names, with a stated timeout, and report a timeout as a failure of this run rather than
@@ -141,6 +156,15 @@ only reads, is setup rather than that, when it is written before the first reque
 run may write, and listed in the report; a fixture for a shared database waits for the question
 asked before any fixture; Fixtures for one case in `references/runtime-checks.md`
 draws the line. A write after a request, to change what an assertion sees, is never setup.
+
+Under `--baseline`, the cases run on the baseline worktree first and then on the working tree, one
+side at a time with the inventory and cleanup of `## Process management` around each, per
+`references/baseline-run.md`, and are scored there: a case wrong on the baseline and right now
+proves the change, a case right on both is a control, and a case wrong now is a failure that step 4
+takes like any other.
+
+A defect that shows as steps on a screen is recorded per Recording a screen defect in
+`references/ui-checks.md`, with or without `--ui`.
 
 Under `--ui`, `references/ui-checks.md` adds the screen comparison: the widths to check, how to
 compare against the design, what counts as a difference and what does not, and the console errors to
@@ -179,7 +203,8 @@ not a change to the thing under verification.
 
 Stop every process this run started, in the reverse order it started them, using the cleanup command
 from the profile, then clean up the shared stores and what the run created, per Cleaning up in
-`references/runtime-checks.md`: a mail catcher is left as it is. Then confirm the result rather than
+`references/runtime-checks.md`: a mail catcher is left as it is. A saved login state a recording
+used is deleted from the media path, per `references/ui-checks.md`. Then confirm the result rather than
 assuming the command worked. Cleanup is
 part of done, not an optional last step: see `## Process management`.
 
@@ -238,6 +263,9 @@ it, and never emptied. `references/runtime-checks.md` holds all four, under Clea
 Stop only what this run started. Anything else on the machine belongs to the user or to another
 session, and this skill does not get to decide that it is stale.
 
+**Under `--baseline`**, the same inventory and cleanup run around each side, and the baseline's
+worktree is listed and removed like a process, per `references/baseline-run.md`.
+
 **Confirm.** After cleanup, run the inventory again and put the result in the report. "Cleanup ran"
 and "nothing is left" are different claims, and only the second one is worth writing down.
 
@@ -295,3 +323,6 @@ is the reviewer's act, and the distance between those two is the whole reason th
 - [ ] Every process this run started is stopped, and the post-run inventory confirming it is in the
       report.
 - [ ] The report names what could not be verified and why, at a path checked first.
+- [ ] Under `--baseline`, the person's tree was never checked out over, the local-only check ran in
+      the worktree before its side started, the two sides never ran at once, and the report holds
+      both commits, each pair with its verbatim lines, at least one control, and the cleanup outputs.

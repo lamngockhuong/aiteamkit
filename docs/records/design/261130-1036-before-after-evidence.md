@@ -4,11 +4,13 @@ status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 ticket: none
 ---
 
 Approved by Lam Ngoc Khuong on 2026-11-30, by instruction to the agent.
+Amended on 2026-12-01 by instruction of Lam Ngoc Khuong, because the feature has not been released:
+AC6, AC7, forks 1, 4 and 6.
 
 # Before-and-after runtime evidence for atk:fix, atk:verify and atk:run-cases
 
@@ -52,11 +54,14 @@ section 6. Restated as the criteria this design must meet:
   cases that prove the fix (wrong on the baseline, right now) from cases right on both.
 - **AC5.** The run proposes the evidence form from where the defect shows, with the reason; text is
   always present; the person may choose text, video, or both. No flag.
-- **AC6.** Video and trace files go to a path git ignores, checked with `git check-ignore -v` before
-  the write; the report links the path; attaching to a pull request or an issue happens only on
+- **AC6.** Video and trace files go to a path git ignores, checked with `git check-ignore -q` before
+  the write, judged by its exit status, since `-v` exits 0 on a negation pattern for a path that is
+  not ignored; the report links the path; attaching to a pull request or an issue happens only on
   request.
 - **AC7.** `atk:run-cases` records video and trace of the current state on a deployed DEV or
-  staging environment.
+  staging environment. The trace and a saved login state are kept only on the yes of the person who
+  started the run, to a question saying they hold the session cookies and any HTTP Basic password;
+  on a no, only the video is kept.
 - **AC8.** Two optional lines in the Verify section of the profile: the ignored configuration files
   the start command needs, and the log configuration for evidence. Without them the run asks once,
   at its start.
@@ -213,7 +218,8 @@ Three readers need the same answers, so the file sits in `shared/` per the DRY r
 - **Data.** Cases use synthetic values (`a@example.com`); the output goes through
   `shared/secret-scan.md` in `mask` mode before it is written anywhere a person reads.
 - **Where media goes.** Any path git ignores, `docs/derived/<skill>/<run-id>/media/` by default,
-  confirmed by `git check-ignore -v` on the exact path before the write, as Persistence in
+  confirmed by `git check-ignore -q` on the exact path before the write, judged by its exit status,
+  since `-v` exits 0 on a negation pattern for a path that is not ignored, as Persistence in
   `shared/artifact-paths.md` does for reports. The report links the path. Posting media to a pull
   request or an issue crosses the consent line of `shared/finalize-steps.md`.
 - **Recording and real data.** On the local stack or on develop, recording needs no further
@@ -248,7 +254,9 @@ offer: there is no defect, so no option is preselected.
 
 ### Fork 4: `atk:verify --baseline <ref>` (wave 2)
 
-`<ref>` defaults to the merge-base of the working tree with the main branch. The procedure lives in
+`<ref>` defaults to the commit the fix started from, its progress log's `start`, when `atk:fix` asks
+for the run, and to the merge-base of the working tree with the main branch otherwise. The procedure
+lives in
 `plugins/atk/skills/verify/references/baseline-run.md`:
 
 1. **Questions first, once.** Before any build: the ignored configuration files the start command
@@ -311,8 +319,14 @@ when it finds ignored files the start script loads, and leaves them out otherwis
 
 `atk:run-cases`, in `references/execution.md`: the same recording of a failing case, current state
 only, since a deployed environment cannot run the baseline. It goes under
-`docs/derived/run-cases/<run-id>/evidence/` beside the screenshots, and follows their rule: shown to
-the person who started the run, who confirms it carries no real data, before the record links it. A
+`docs/derived/run-cases/<run-id>/media/`, the shared media path, per the answer to O2 of the plan,
+and follows the rule of the screenshots: shown to the person who started the run, who confirms it
+carries no real data, before the record links it. A trace and a saved login state hold the session
+cookies and, behind an HTTP Basic gate, the gate's password, so they are kept only on that person's
+yes to a question that says so, asked before any case runs, and recorded as a `gate` line of the
+run trace and a line of the record; on a no, only the video is kept. This is the one bounded
+exception to the rule of `skills/run-cases/references/environment-safety.md` that a credential is
+never written anywhere. A
 recording is never moved beside the committed record, unlike a screenshot: its size and the data a
 moving picture can catch keep it at the ignored path.
 

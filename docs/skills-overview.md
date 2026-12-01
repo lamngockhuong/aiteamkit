@@ -110,7 +110,9 @@ nothing leaves the local repository. It runs jobs in agents in terminal panes wh
 a multiplexer, in the host's subagents where it does not, and one at a time in the session
 otherwise, so no team is blocked for lacking a tool. A permission prompt of a job's own agent CLI
 is not a gate: you answer it in that job's pane, never the coordinator, and the close leaves your
-tree on the branch it started on.
+tree on the branch it started on. Before the close, you are asked per branch whether to run
+`atk:verify` on it, one branch at a time, with `--baseline` preselected for a fix whose symptom is
+runtime output.
 
 ---
 
@@ -472,7 +474,8 @@ A `BLOCKING` finding the author disputes keeps its severity and stops the work a
 change is committed locally through `atk:git`, and nothing is pushed or opened until the Tech Lead
 answers. The user is told so in plain words rather than asked whether to push. The second review
 after a round of fixes covers the fixes and what they reach, not only the round that raised the
-finding.
+finding. When the review loop comes out clean, the person is asked in the chat whether to run
+`atk:verify` now; nothing runs before the yes, and the record says what was answered and by whom.
 
 ---
 
@@ -510,6 +513,16 @@ rules, which are the ones rule 5 governs. A rule is added only when the first tw
 finding, or when the case is one of the five consequences a review never lowers. The report names
 the form, so a fix never adopts a review's suggested rule without weighing the states that rule
 opens in turn.
+
+Every report that verifies a fix carries a before-and-after section: per fixed behaviour, the input,
+what the original code did and what the fix does, in the same form, with the system's own output
+quoted verbatim below the table and one pair repeated in `In short`. A red test turning green proves
+the cause to a reviewer who reads code; the pair shows the change to the person who asked for it.
+When the symptom is runtime output, the skill keeps a sample of the original code's output before
+changing anything, from a local stack that is already running, masked and with synthetic values. A
+build error takes the compiler's output as its pair, and a row with neither says why. When the
+review loop comes out clean, the person is asked in the chat whether to run `atk:verify`, rather
+than the skill deciding it is not needed.
 
 `--findings`, on a pull request URL or a local review report, turns the run into a triage of an
 `atk:review`. It calls `atk:catchup` for the plain explanation, walks the findings with their author
@@ -566,6 +579,21 @@ USB, which the run removes at the end, or, on the person's yes, through this mac
 the local network, which the report writes by its kind rather than as the address. Cleanup shuts down only an emulator this run booted and never
 uninstalls from a real device. Without device automation the stack and the request checks still
 run, and the report lists the app's criteria as not exercised.
+
+A defect that shows as a sequence of steps on a screen is recorded on a proposal the person can
+turn down: a video and a Playwright trace in a browser, a screen recording on a device, with the
+text steps written whatever else is chosen. Only the reproduction is recorded, login comes before
+it, and the recording stays in an ignored directory rather than beside the committed report.
+
+`--baseline [ref]` shows what a change did rather than only that it works. The same cases run first
+on a temporary worktree at `<ref>`, by default the commit a fix started from or the merge-base with the main branch, then on the
+working tree, one side at a time, never over the person's tree. Each case is reported as a pair with
+the lines each side printed, and scored: wrong before and right now proves the change, right on both
+is a control. The questions the baseline needs, the ignored files the start command reads and the
+log settings, come from two optional profile lines, `Start needs` and `Evidence log`, or are asked
+once at the start rather than in the middle of the run. The local-only check runs inside the
+worktree too, and the report carries both commits and the five cleanup outputs. A screen defect is
+recorded on both sides and the two recordings are linked side by side.
 
 ---
 
@@ -760,6 +788,14 @@ reaches the record only after the person who started the run confirms it carries
 data; the record then waits at `IN REVIEW` for the QA lead, and `atk:qa --bug` reads it like any
 tester's record. Where the harness offers no automation for the run's client, browser or device, the
 run stops after the scope question and hands the agreed scope to `atk:qa --record`.
+
+A case that fails as a sequence of steps on a screen may also be recorded, a video and a Playwright
+trace in a browser or a screen recording on a device, for the current state only, since a deployed
+environment cannot run the original code. On any environment but development the run first asks whether
+its data is real and may be recorded, and a trace and a saved login state, which hold the session
+cookies and any HTTP Basic password, are kept only on a yes to a question that says so; on a no
+only the video is kept. A recording stays in an ignored directory, is watched and
+confirmed by the person who started the run before the defect links it, and is never committed.
 
 ---
 

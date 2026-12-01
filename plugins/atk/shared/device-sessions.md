@@ -143,6 +143,8 @@ A screenshot follows the evidence rules of the skill that takes it, unchanged, a
 status bar and anything else over the app that is not the app are part of the check: another app's
 notification, a carrier name or a signed-in account in the status bar, a notification over the app,
 an autofill list, or a keyboard suggestion strip is covered or cropped from the shot, or the shot is
+not kept. A screen recording is held to the same check across its whole length: a notification
+that appears for a second is in it, so the recording is cropped or covered where it shows one, or is
 not kept. Nothing is linked from an artifact before the person has confirmed it.
 
 An element list copied into a run log, a report or a defect carries the status bar too, which can be

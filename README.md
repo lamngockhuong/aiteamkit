@@ -110,7 +110,7 @@ Every skill is its own slash command, namespaced `atk:`. There is no separate co
 /atk:plan <ticket|design|text|plan-path>   # --inline --challenge --answer --review --comment --layer --out
 /atk:implement <plan|ticket|description>   # --layer --tdd --no-review --out
 /atk:fix <issue|report|pr|description>     # --findings --layer --investigate-only --no-review --out
-/atk:verify <module|paths|ticket|pr>       # --ui --report-only --out
+/atk:verify <module|paths|ticket|pr>       # --ui --baseline --report-only --out
 /atk:review <pr|branch|range|paths>        # --against --comment --strict --parallel --out
 /atk:qa <requirement|feature|cases|run|issue> # --master|--plan|--cases|--regression|--update|--record|--bug|--retest|--review --lang --out
 /atk:run-cases <cases-path>                # --env --only --dry-run --out
