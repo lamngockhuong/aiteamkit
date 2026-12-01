@@ -11,7 +11,7 @@ that order. It is a record, in the Record group of `shared/artifact-paths.md`, c
 `docs/records/orchestration/<date>-<ticket>-<slug>.md`, named per Naming in
 `shared/artifact-paths.md`, with `<ticket>` the one ticket when the run carries exactly one and left
 out otherwise. `<slug>` is made from the pieces after they are masked, below, so nothing the mask
-takes out reaches a file name or a branch. Check the path first with `git check-ignore -v <file>`,
+takes out reaches a file name or a branch. Check the path first with `git check-ignore -q <file>`,
 per Persistence in that file.
 
 It opens with the shared front matter block: `status: DRAFT`, the person running the skill as

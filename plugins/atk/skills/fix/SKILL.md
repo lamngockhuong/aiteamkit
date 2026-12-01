@@ -266,7 +266,7 @@ Written to `docs/records/fixes/<date>-<ticket>-<slug>.md` per `shared/artifact-p
 which of them `--investigate-only` drops, are in `references/report-template.md`.
 
 Check whether the project ignores that directory before writing the file, with
-`git check-ignore -v <file>` on the report's own path, per Persistence in `shared/artifact-paths.md`, and say so there and
+`git check-ignore -q <file>` on the report's own path, per Persistence in `shared/artifact-paths.md`, and say so there and
 then where it does. Tracked is the wrong question: a project writing its first fix report has an
 untracked `docs/records/fixes/` that nothing ignores, and a project that excluded a path through its
 own clone rather than through `.gitignore` passes a check of that file and still loses the report.

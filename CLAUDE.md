@@ -859,7 +859,8 @@ bash tests/verify.sh   # every line should start with OK; any other line is a fa
 
 In order: every manifest, marketplace file and registration parses; `SKILL.md` names match their
 folders, each lowercase with single hyphens; the em-dash, `ak:`, `fill:#`, `atkx` and symlink
-checks of the sections above, over the tracked files; every `atk` skill carries the two run-trace lines under its override sentence; no nested
+checks of the sections above, over the tracked files; no skill or doc decides that a path is ignored
+from the exit status of `git check-ignore -v`, which is 0 for a path a negated pattern re-includes; every `atk` skill carries the two run-trace lines under its override sentence; no nested
 `SKILL.md`; `docs/` and `docs/vi/` are mirrored; the hook scripts are valid Node, `check-profile`
 walks to the right profile, and `load-overrides` answers only for `atk:` skills and refuses a
 symlink out of `.atk/overrides/`; the two hook registrations agree; the marketplaces and the

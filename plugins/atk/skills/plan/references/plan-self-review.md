@@ -35,7 +35,7 @@ a question for a person, and rule 5 of `shared/team-roles.md` puts the search be
 a subject that is genuinely gone is a result, because whatever the plan concluded from it was
 concluded from nothing.
 
-A citation into a generated file, or one `git check-ignore` matches, is a result about the citation
+A citation into a generated file, or one `git check-ignore -q` confirms as ignored, is a result about the citation
 itself: it resolves on the author's machine and not on the reviewer's, so the same plan reads two
 ways depending on who opened it.
 

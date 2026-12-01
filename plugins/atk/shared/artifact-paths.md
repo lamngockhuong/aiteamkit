@@ -296,9 +296,12 @@ project's decision, and it wins here the same way it wins over the docs root abo
 happen is the team learning it afterwards. Name the directory before writing the file, say that the
 artifact will not be staged and will not travel in the pull request, and let the team decide whether
 to track it, to put it elsewhere, or to write it there anyway. The check is
-`git check-ignore -v <file>` on the path of the file about to be written, run before it is written:
-it also sees `.git/info/exclude` and the user's global excludes, which a reading of `.gitignore`
-misses. The file's path rather than its directory's, because a pattern ending in `/` matches only a
+`git check-ignore -q <file>` on the path of the file about to be written, run before it is written
+and judged by its exit status: 0 means ignored, 1 means not ignored. It also sees
+`.git/info/exclude` and the user's global excludes, which a reading of `.gitignore` misses. To name
+the pattern and the file that ignore it, run `git check-ignore -v <file>` afterwards and read its
+output, never its exit status: `-v` also exits 0 on a path a negated pattern re-includes, printing a
+pattern that starts with `!`, and that path is not ignored. The file's path rather than its directory's, because a pattern ending in `/` matches only a
 directory, and git cannot tell that a directory not created yet is one unless given a path inside it. A run that discovers it at the commit
 has already made that choice on the team's behalf, and the artifact it wrote is a record the rest of
 the kit believes exists and nobody will ever read.
@@ -542,7 +545,8 @@ uncommitted file breaks for everyone but its author.
 
 The same holds for a path cited anywhere in the body of a committed artifact. Before citing a file,
 check that a reader of the pull request can reach it: it is inside this repository, not ignored, and
-committed, or committed in the same change. `git check-ignore -v` on its path answers the first two:
+committed, or committed in the same change. `git check-ignore -q` on its path answers the first two,
+not `-v`, which exits 0 on a path a negated pattern re-includes, per Persistence above:
 exit 0 means ignored, exit 1 means not ignored, and exit 128 with `is outside repository` means the
 file sits in another repository, as a design in the parent does for a member repository, which a
 reader of this one cannot follow either. Exit 1 alone does not make a file reachable, since an
