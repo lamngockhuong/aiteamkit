@@ -25,14 +25,14 @@ not a pair.
 
 | Case | Input | Before | After |
 |------|-------|--------|-------|
-| C1 | `POST /sessions` with `{"user":"a@example.com","password":"pw-1"}` | the logged body holds the password | the logged body holds `[hidden]` |
+| C1 | `GET /me` with header `X-User-Email: a@example.com` | the logged headers hold the email | the logged headers hold `[hidden]` |
 
 The table is the summary. Below it, the verbatim output of each case, before then after, in one
 code block per case:
 
 ```
-C1 before: {"level":30,"msg":"request","body":{"user":"a@example.com","password":"pw-1"}}
-C1 after:  {"level":30,"msg":"request","body":{"user":"a@example.com","password":"[hidden]"}}
+C1 before: {"level":30,"msg":"request","headers":{"x-user-email":"a@example.com"}}
+C1 after:  {"level":30,"msg":"request","headers":{"x-user-email":"[hidden]"}}
 ```
 
 Only fields unrelated to the case may be dropped, and a long string shortened, and the block says
