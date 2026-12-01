@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.11](https://github.com/lamngockhuong/aiteamkit/compare/atkx-v0.0.10...atkx-v0.0.11) (2026-11-30)
+
+
+### Bug Fixes
+
+* raise the SKILL.md ceiling from 300 to 500 lines ([#230](https://github.com/lamngockhuong/aiteamkit/issues/230)) ([62e3ce6](https://github.com/lamngockhuong/aiteamkit/commit/62e3ce67b45444f1883540d8310a63c35aa14f89))
+
 ## [0.0.10](https://github.com/lamngockhuong/aiteamkit/compare/atkx-v0.0.9...atkx-v0.0.10) (2026-11-29)
 
 
