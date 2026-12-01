@@ -4,11 +4,13 @@ status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 ticket: none
 ---
 
 Lam Ngoc Khuong duyệt ngày 2026-11-30, bằng chỉ thị cho agent.
+Sửa ngày 2026-12-01 theo chỉ thị của Lam Ngoc Khuong, vì tính năng chưa được release: AC6, AC7, các
+điểm rẽ 1, 4 và 6.
 
 # Bằng chứng runtime trước và sau cho atk:fix, atk:verify và atk:run-cases
 
@@ -50,10 +52,13 @@ ngày 2026-11-30. Viết lại thành các tiêu chí design phải đáp ứng:
   tách case chứng minh được bản sửa (sai trên baseline, đúng bây giờ) khỏi case đúng ở cả hai bản.
 - **AC5.** Skill tự đề xuất định dạng bằng chứng theo nơi lỗi lộ ra, kèm lý do. Văn bản luôn có.
   Người dùng có thể chọn văn bản, video hoặc cả hai. Không có flag.
-- **AC6.** File video và trace được lưu ở đường dẫn git bỏ qua, kiểm bằng `git check-ignore -v` trước
-  khi ghi. Báo cáo dẫn đường dẫn đó. Chỉ đính lên pull request hoặc issue khi người dùng yêu cầu.
+- **AC6.** File video và trace được lưu ở đường dẫn git bỏ qua, kiểm bằng `git check-ignore -q` trước
+  khi ghi và xét theo mã thoát, vì với một mẫu phủ định `-v` vẫn thoát 0 dù đường dẫn không bị
+  bỏ qua. Báo cáo dẫn đường dẫn đó. Chỉ đính lên pull request hoặc issue khi người dùng yêu cầu.
 - **AC7.** `atk:run-cases` quay video và trace trạng thái hiện tại trên môi trường DEV hoặc staging
-  đã deploy.
+  đã deploy. Trace và file trạng thái đăng nhập chỉ được giữ khi người khởi động run đồng ý, sau một
+  câu hỏi nói rõ chúng chứa session cookie và cả mật khẩu cổng HTTP Basic nếu có; không đồng ý thì
+  chỉ giữ video.
 - **AC8.** Phần Verify của profile có hai dòng tuỳ chọn: các file cấu hình bị gitignore mà lệnh
   start cần, và cấu hình log dùng cho bằng chứng. Thiếu hai dòng này thì skill hỏi một lần, ở đầu run.
 - **AC9.** Quay trên local hoặc develop không cần hỏi thêm. Trên môi trường khác, skill hỏi trước
@@ -213,8 +218,9 @@ Ba nơi đọc cần cùng một câu trả lời, nên file nằm trong `shared
 - **Dữ liệu.** Case dùng giá trị tổng hợp (`a@example.com`). Output đi qua `shared/secret-scan.md` ở
   chế độ `mask` trước khi được ghi vào bất cứ chỗ nào có người đọc.
 - **Nơi lưu media.** Bất kỳ đường dẫn nào git bỏ qua, mặc định là
-  `docs/derived/<skill>/<run-id>/media/`, xác nhận bằng `git check-ignore -v` trên đúng đường dẫn đó
-  trước khi ghi, như phần Persistence trong `shared/artifact-paths.md` đã làm cho báo cáo. Báo cáo dẫn
+  `docs/derived/<skill>/<run-id>/media/`, xác nhận bằng `git check-ignore -q` trên đúng đường dẫn đó
+  trước khi ghi và xét theo mã thoát, vì với một mẫu phủ định `-v` vẫn thoát 0 dù đường dẫn không
+  bị bỏ qua, như phần Persistence trong `shared/artifact-paths.md` đã làm cho báo cáo. Báo cáo dẫn
   đường dẫn. Đăng media lên pull request hay issue là vượt qua ranh giới đồng ý của
   `shared/finalize-steps.md`.
 - **Quay video và dữ liệu thật.** Trên stack local hoặc develop, quay không cần hỏi thêm. Trên môi
@@ -248,7 +254,9 @@ lỗi nên không có lựa chọn nào được chọn sẵn.
 
 ### Điểm rẽ 4: `atk:verify --baseline <ref>` (đợt 2)
 
-Mặc định `<ref>` là merge-base của working tree với nhánh chính. Quy trình nằm ở
+Khi `atk:fix` yêu cầu lần chạy, `<ref>` mặc định là commit `start` mà bản sửa ghi lại lúc bắt đầu;
+trong các trường hợp khác, nó là merge-base của working tree với nhánh chính. Quy trình
+nằm ở
 `plugins/atk/skills/verify/references/baseline-run.md`:
 
 1. **Hỏi trước, một lần.** Trước khi build, skill hỏi: các file cấu hình bị gitignore mà lệnh start
@@ -310,8 +318,14 @@ xuất hai dòng này khi tìm thấy file bị gitignore mà script start nạp
 
 `atk:run-cases`, trong `references/execution.md`: quay case fail theo cùng cách, nhưng chỉ trạng thái
 hiện tại, vì môi trường đã deploy không chạy được baseline. Bản quay nằm dưới
-`docs/derived/run-cases/<run-id>/evidence/` cạnh ảnh chụp, và theo cùng quy tắc với ảnh chụp: người
-khởi động run xem và xác nhận nó không chứa dữ liệu thật, rồi record mới được dẫn tới nó. Khác với ảnh
+`docs/derived/run-cases/<run-id>/media/`, đường dẫn media chung, theo câu trả lời O2 của plan, và theo
+cùng quy tắc với ảnh chụp: người khởi động run xem và xác nhận nó không chứa dữ liệu thật, rồi record
+mới được dẫn tới nó. Trace và file trạng thái đăng nhập chứa session cookie, và nếu có cổng HTTP Basic
+thì chứa cả mật khẩu của cổng, nên chúng chỉ được giữ khi chính người đó đồng ý sau một câu hỏi nói
+rõ điều này, hỏi trước khi chạy case nào. Câu trả lời được ghi thành một dòng `gate` trong run trace
+và một dòng trong record; không đồng ý thì chỉ giữ video. Đây là ngoại lệ có giới hạn duy nhất của
+quy tắc trong `skills/run-cases/references/environment-safety.md` rằng credential không bao giờ được
+ghi ra đâu. Khác với ảnh
 chụp, bản quay không bao giờ được chuyển sang cạnh record đã commit: dung lượng lớn, và hình động có
 thể bắt được dữ liệu nên nó ở lại đường dẫn bị bỏ qua.
 
