@@ -242,9 +242,17 @@ to record it, since its writes would land a second time outside the rounds and t
   further question. On any
   other, staging among them, the run asks the person who started it whether the environment holds
   real data and whether it may be recorded, and records nothing until they answer.
+- **Trace and login state, on a yes only.** In the same turn, before any case runs, the run asks
+  whether to keep a Playwright trace and a saved login state as well as the video, and says what they
+  hold: the session cookies, and behind an HTTP Basic gate the gate's password, written to the
+  ignored media path, per the one exception in `references/environment-safety.md`. On a no, or no
+  answer, only the video or screen recording is kept, the login runs inside the client session, and
+  nothing of it is saved. The answer is a `gate` line of the run trace, per `shared/run-trace.md`,
+  and one line of the record's `In short`: what was kept and on whose yes, or that the trace was
+  declined.
 - **How.** Through the harness's browser or device automation when it can record; otherwise the run
-  says so and keeps the screenshot and the text. Login runs before the recording starts, and a saved
-  login state is written at the media path and deleted at clean-up.
+  says so and keeps the screenshot and the text. Login runs before the recording starts. A saved
+  login state, kept only on that yes, is written at the media path and deleted at clean-up.
 - **Where.** `docs/derived/run-cases/<run-id>/media/`, behind its own ignore file and a
   `git check-ignore -q` on each file, per Where media goes in that shared file, never under
   `evidence/` and never moved beside the record: a recording's size, and what a moving picture can
@@ -256,7 +264,8 @@ to record it, since its writes would land a second time outside the rounds and t
   is not confirmed by watching: it is a network capture, per The data a record must not carry in
   `skills/qa/references/test-run.md`, and is linked only marked `unchecked`, or not at all.
 - **A trace holds the session.** A trace from a deployed environment holds the network log of every
-  request, session cookies and authorization headers included. Attaching one to an issue is asked
+  request, session cookies and authorization headers included. It stays at the ignored media path,
+  is deleted before the repository is handed over by copy, and attaching one to an issue is asked
   about with that said, and done only on a yes.
 
 ## The record

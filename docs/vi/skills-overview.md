@@ -804,7 +804,9 @@ client của lần chạy cần, trình duyệt hay thiết bị, lần chạy d
 Một case thất bại dưới dạng một chuỗi thao tác trên màn hình có thể được quay lại, video và
 Playwright trace trên trình duyệt hoặc bản quay màn hình trên thiết bị, chỉ cho trạng thái hiện tại,
 vì môi trường đã deploy không chạy được code gốc. Trên mọi môi trường trừ development, lần chạy hỏi trước
-dữ liệu ở đó có phải dữ liệu thật không và có được quay không. Bản quay nằm trong một thư mục bị git
+dữ liệu ở đó có phải dữ liệu thật không và có được quay không, còn trace và file trạng thái đăng nhập,
+vốn chứa session cookie và cả mật khẩu cổng HTTP Basic nếu có, chỉ được giữ khi người dùng đồng ý
+sau một câu hỏi nói rõ điều đó; không đồng ý thì chỉ giữ video. Bản quay nằm trong một thư mục bị git
 bỏ qua, được người khởi động lần chạy xem và xác nhận trước khi defect trỏ tới nó, và không bao giờ
 được commit.
 

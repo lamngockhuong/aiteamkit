@@ -169,7 +169,13 @@ first preferred, since what is typed into a session stays in its transcript:
    need, and no others. Under `--only`, that is the accounts of the cases `--only` names.
 
 Wherever a credential came from, it is never written anywhere: not into the triage report, the run
-log, the record, a defect, a commit message, an issue, or the session's own replies. An account is
+log, the record, a defect, a commit message, an issue, or the session's own replies. One exception,
+bounded: a Playwright trace and a saved login state, which carry the session cookies and, behind an
+HTTP Basic gate, the gate's password, may be written to the run's ignored media path, and only on
+the yes of the person who started the run to the question in Recording a failing case of
+`references/execution.md`, which says so before anything is recorded. The saved login state is
+deleted at clean-up; the trace stays at that ignored path, is never committed, and leaves it only
+as that section says. Neither is quoted anywhere, and on a no only video is recorded. An account is
 named by its role or its test handle, `Service Admin test account`, as
 `skills/qa/references/test-run.md` already requires. A one-time code the person types is used once
 and repeated nowhere.

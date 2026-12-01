@@ -792,7 +792,9 @@ run stops after the scope question and hands the agreed scope to `atk:qa --recor
 A case that fails as a sequence of steps on a screen may also be recorded, a video and a Playwright
 trace in a browser or a screen recording on a device, for the current state only, since a deployed
 environment cannot run the original code. On any environment but development the run first asks whether
-its data is real and may be recorded. A recording stays in an ignored directory, is watched and
+its data is real and may be recorded, and a trace and a saved login state, which hold the session
+cookies and any HTTP Basic password, are kept only on a yes to a question that says so; on a no
+only the video is kept. A recording stays in an ignored directory, is watched and
 confirmed by the person who started the run before the defect links it, and is never committed.
 
 ---
