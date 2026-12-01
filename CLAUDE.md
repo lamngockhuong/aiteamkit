@@ -874,7 +874,8 @@ run-trace example keeps its header order and event shape; `atk` names no model o
 allowed lines; `atk:review` names both reach values in
 its three files, its five protected consequences and its three fix forms, and rule 5 keeps the
 default its files cite; the skill-lifecycle counts match both
-documents; `atk:fix --findings` and the page it walks name the same layer fields; every `references/*.tsv` line is well formed; no dated name lost its time; no reference
+documents; the count of files in `plugins/atk/shared/` matches the one this file and both
+`system-architecture.md` documents spell out; `atk:fix --findings` and the page it walks name the same layer fields; every `references/*.tsv` line is well formed; no dated name lost its time; no reference
 template carries a ticket line; each release package agrees on its version;
 `atkx:skill-eval` judges its fixtures as `expected.json` says, holds its behaviours outside them,
 and its trigger runner counts correctly; the benchmark's findings matcher gives the counts its
