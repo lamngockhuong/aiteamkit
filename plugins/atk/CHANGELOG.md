@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.29](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.28...atk-v0.1.29) (2026-12-01)
+
+
+### Features
+
+* before-and-after runtime evidence for fix, verify and run-cases ([#233](https://github.com/lamngockhuong/aiteamkit/issues/233)) ([fb42873](https://github.com/lamngockhuong/aiteamkit/commit/fb4287390b6c0bd5cf26ab9b816a0d05c2949e2e))
+
+
+### Bug Fixes
+
+* decide whether a path is ignored with git check-ignore -q ([#235](https://github.com/lamngockhuong/aiteamkit/issues/235)) ([45bb54d](https://github.com/lamngockhuong/aiteamkit/commit/45bb54ddc0f3d66cbccec5c40537a1768b320df1))
+
 ## [0.1.28](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.27...atk-v0.1.28) (2026-11-29)
 
 
