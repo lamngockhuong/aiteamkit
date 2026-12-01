@@ -45,7 +45,8 @@ test -z "$x" && echo "OK no nested SKILL.md" || echo "FAIL nested SKILL.md: $x"
 # The checks CLAUDE.md keeps beside their own rules, over the tracked files, so the required job holds
 # them: no em-dash in authored content (CONV-003), no other kit's ak: command (CONV-004), no
 # hardcoded fill in a diagram (CONV-007), no atkx in plugins/atk/ outside atk:help and no symlink
-# under plugins/ (CONV-011). Each prints the lines it finds, as the grep in CLAUDE.md would
+# under plugins/ (CONV-011), and no git check-ignore -v whose exit status decides ignored. Each
+# prints the lines it finds, as the grep in CLAUDE.md would
 python3 - <<'PY'
 import os, re, subprocess
 files = subprocess.run(['git', 'ls-files', '-z'], capture_output=True, check=True).stdout.decode('utf-8').split('\0')
@@ -63,6 +64,9 @@ authored = lambda f: (f.startswith(('plugins/', 'docs/')) or f == 'README.md') a
 check('no command of another kit (CONV-004)', r'\bak:', lambda f: authored(f) and not re.match(r'^docs/(records|derived)/', f))
 check('no hardcoded diagram fill (CONV-007)', r'style .* fill:#', lambda f: authored(f) and f != 'plugins/atk/shared/diagram-conventions.md')
 check('atk names atkx only in atk:help (CONV-011)', r'\batkx\b', lambda f: f.startswith('plugins/atk/') and base(f) != 'CHANGELOG.md' and not f.startswith('plugins/atk/skills/help/'))
+# git check-ignore -v exits 0 on a path a negated pattern re-includes, so only -q decides whether a
+# path is ignored; the one -v kept is the Persistence sentence of artifact-paths.md, which reads it
+check('no ignore decided by check-ignore -v', r'check-ignore[^`]*\s(-v|--verbose)\b(?!.*afterwards and read its)', lambda f: authored(f) and not records.match(f))
 links = [os.path.join(r, n) for r, ds, fs in os.walk('plugins') for n in ds + fs if os.path.islink(os.path.join(r, n))]
 print('OK no symlink under plugins/ (CONV-011)' if not links else 'FAIL symlinks under plugins/: %s' % links)
 PY
@@ -1493,6 +1497,20 @@ for doc, phrases in words.items():
     text = ' '.join(open(doc).read().split())
     for w in phrases: assert w in text, '%s no longer says \'%s\': update it, or the words in this check' % (doc, w)
 print('OK skill-lifecycle counts, 234 mentions in 127 pairs')"
+
+# The count of files in plugins/atk/shared/ that CLAUDE.md and both system-architecture documents
+# spell out in words. Adding or removing a shared file fails here, and the fix is the three
+# sentences and the number below
+python3 -c "
+import subprocess
+files = subprocess.run(['git', 'ls-files', 'plugins/atk/shared/'], capture_output=True, text=True, check=True).stdout.split()
+assert len(files) == 23, 'plugins/atk/shared/ holds %d tracked files, not 23: update CLAUDE.md, both system-architecture documents and this check' % len(files)
+words = {'CLAUDE.md': 'Twenty-three files in ' + chr(96) + 'plugins/atk/shared/' + chr(96),
+         'docs/system-architecture.md': 'Twenty-three files hold',
+         'docs/vi/system-architecture.md': 'Hai mươi ba file giữ'}
+for doc, w in words.items():
+    assert w in ' '.join(open(doc).read().split()), '%s no longer says \'%s\': update it, or the words in this check' % (doc, w)
+print('OK shared file count, 23 files named in CLAUDE.md and both system-architecture documents')"
 
 # atk:fix --findings walks the page atk:catchup writes for a review report by its field names, its
 # front matter keys and the count of its finding fields, and records answers in the four kinds

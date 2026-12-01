@@ -859,7 +859,8 @@ bash tests/verify.sh   # every line should start with OK; any other line is a fa
 
 In order: every manifest, marketplace file and registration parses; `SKILL.md` names match their
 folders, each lowercase with single hyphens; the em-dash, `ak:`, `fill:#`, `atkx` and symlink
-checks of the sections above, over the tracked files; every `atk` skill carries the two run-trace lines under its override sentence; no nested
+checks of the sections above, over the tracked files; no skill or doc decides that a path is ignored
+from the exit status of `git check-ignore -v`, which is 0 for a path a negated pattern re-includes; every `atk` skill carries the two run-trace lines under its override sentence; no nested
 `SKILL.md`; `docs/` and `docs/vi/` are mirrored; the hook scripts are valid Node, `check-profile`
 walks to the right profile, and `load-overrides` answers only for `atk:` skills and refuses a
 symlink out of `.atk/overrides/`; the two hook registrations agree; the marketplaces and the
@@ -873,7 +874,8 @@ run-trace example keeps its header order and event shape; `atk` names no model o
 allowed lines; `atk:review` names both reach values in
 its three files, its five protected consequences and its three fix forms, and rule 5 keeps the
 default its files cite; the skill-lifecycle counts match both
-documents; `atk:fix --findings` and the page it walks name the same layer fields; every `references/*.tsv` line is well formed; no dated name lost its time; no reference
+documents; the count of files in `plugins/atk/shared/` matches the one this file and both
+`system-architecture.md` documents spell out; `atk:fix --findings` and the page it walks name the same layer fields; every `references/*.tsv` line is well formed; no dated name lost its time; no reference
 template carries a ticket line; each release package agrees on its version;
 `atkx:skill-eval` judges its fixtures as `expected.json` says, holds its behaviours outside them,
 and its trigger runner counts correctly; the benchmark's findings matcher gives the counts its

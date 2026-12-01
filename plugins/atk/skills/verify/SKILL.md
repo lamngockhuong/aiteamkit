@@ -273,7 +273,7 @@ and "nothing is left" are different claims, and only the second one is worth wri
 
 Written to `docs/records/verification/<date>-<ticket>-<slug>.md` per `shared/artifact-paths.md`, opening
 with the shared front matter block. `--out` overrides the path. Check the file's own path first,
-with `git check-ignore -v <file>` per Persistence in `shared/artifact-paths.md`, and say so then.
+with `git check-ignore -q <file>` per Persistence in `shared/artifact-paths.md`, and say so then.
 
 The report holds: what was verified and against which criteria; the local-only check and its result;
 the processes started, with command, PID, and port; per case, what was sent, what was asserted, and
