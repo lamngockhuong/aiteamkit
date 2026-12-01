@@ -4,9 +4,12 @@ status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 ticket: none
 ---
+
+Sửa ngày 2026-12-01 theo chỉ thị của Lam Ngoc Khuong, vì tính năng chưa được release: ref mặc định
+của `--baseline`, và trace cùng trạng thái đăng nhập mà `atk:run-cases` giữ trên môi trường đã deploy.
 
 # ADR 0019: bằng chứng runtime trước và sau qua atk:verify --baseline
 
@@ -33,13 +36,17 @@ cả bốn lỗi hiện ra trong log thật. Design nằm ở
   gốc khi triệu chứng là output runtime.
 - Vòng review sạch hỏi trong chat có chạy `atk:verify` không, chọn sẵn `--baseline` cho triệu chứng
   runtime. Skill không bao giờ tự quyết là không đề nghị.
-- `atk:verify --baseline <ref>` chạy cùng bộ case trên một worktree tạm ở `<ref>`, mặc định là
-  merge-base với nhánh chính, rồi trên working tree, lần lượt từng bản. Các câu hỏi được hỏi một lần ở
-  đầu run, và việc dọn dẹp được xác nhận sau mỗi bản.
+- `atk:verify --baseline <ref>` chạy cùng bộ case trên một worktree tạm ở `<ref>`, rồi trên
+  working tree, lần lượt từng bản. Các câu hỏi được hỏi một lần ở
+  đầu run, và việc dọn dẹp được xác nhận sau mỗi bản. `<ref>` mặc định là commit mà
+  bản sửa bắt đầu, tức `start` trong progress log, khi `atk:fix` yêu cầu lần chạy, và là merge-base
+  với nhánh chính trong các trường hợp khác.
 - Hai dòng profile tuỳ chọn, `Start needs` và `Evidence log`, giữ những gì lần chạy baseline nếu
   không có sẽ phải hỏi.
 - Khi lỗi hiện trên màn hình, video và Playwright trace được quay: `atk:verify` quay cả hai bản, còn
-  `atk:run-cases` quay trạng thái hiện tại trên môi trường đã deploy.
+  `atk:run-cases` quay trạng thái hiện tại trên môi trường đã deploy. Ở đó, `atk:run-cases` chỉ giữ
+  trace và file trạng thái đăng nhập khi người khởi động lần chạy đồng ý, sau một câu hỏi nói rõ
+  chúng chứa session cookie và cả mật khẩu cổng HTTP Basic nếu có; không đồng ý thì chỉ giữ video.
 - Giao theo ba đợt: quy tắc văn bản trước, rồi `--baseline`, rồi phần quay video.
 
 ## Hệ quả
@@ -54,6 +61,9 @@ cả bốn lỗi hiện ra trong log thật. Design nằm ở
   hợp.
 - Media không bao giờ vào git: bản quay ở lại đường dẫn bị bỏ qua, khác với ảnh chụp mà `atk:verify`
   và `atk:run-cases` giữ cạnh record đã commit.
+- `skills/run-cases/references/environment-safety.md`, vốn quy định credential không bao giờ được ghi
+  ra đâu, có thêm một ngoại lệ có giới hạn cho trace và file trạng thái đăng nhập đó: chỉ ở thư mục
+  media bị git bỏ qua, chỉ khi người dùng đồng ý, và file trạng thái đăng nhập bị xoá khi dọn dẹp.
 - `atk:implement`, dùng chung mục vòng review sạch, từ nay hỏi thay vì chỉ đề nghị, và không chọn
   sẵn lựa chọn nào.
 
