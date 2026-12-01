@@ -234,7 +234,7 @@ When a case fails as a sequence of steps on a screen, the run may also record it
 form in `shared/before-after-evidence.md`: a video and a Playwright trace in a browser, a screen
 recording on a device, proposed with the reason, and text kept whatever else is chosen. Only the
 current state is recorded: a deployed environment cannot run the original code, so there is no
-baseline here. Which cases are recorded is settled with the scope, before any case runs, so a
+baseline here. Which cases are recorded is settled at the scope question of `references/triage.md`, so a
 recorded case is recorded on its one run: a case is never run again on a deployed environment only
 to record it, since its writes would land a second time outside the rounds and the clean-up.
 
@@ -242,8 +242,9 @@ to record it, since its writes would land a second time outside the rounds and t
   further question. On any
   other, staging among them, the run asks the person who started it whether the environment holds
   real data and whether it may be recorded, and records nothing until they answer.
-- **Trace and login state, on a yes only.** In the same turn, before any case runs, the run asks
-  whether to keep a Playwright trace and a saved login state as well as the video, and says what they
+- **Trace and login state, on a yes only.** On a browser client, on any environment, `development`
+  included, the scope question in `references/triage.md` asks whether to keep a Playwright trace and
+  a saved login state as well as the video, and says what they
   hold: the session cookies, and behind an HTTP Basic gate the gate's password, written to the
   ignored media path, per the one exception in `references/environment-safety.md`. On a no, or no
   answer, only the video or screen recording is kept, the login runs inside the client session, and
