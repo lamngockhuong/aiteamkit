@@ -22,16 +22,26 @@ searchable in the code.
 Skipping it produces a fix that cannot be shown to have fixed anything.
 
 When the symptom is runtime output, a log line, a response, or a screen, keep a runtime sample of
-the original code here too, beside the red test, as the "before" of section 6c of the report:
+the original code here too, with the captured failure, as the "before" of section 6c of the report.
+Under `--investigate-only` no sample is kept: section 6c is not written, and the flag promises no
+file beyond the report and the progress log.
 
 - **Only from a local stack already running.** This skill starts no application: starting, the
   process inventory and the cleanup belong to `atk:verify`. With no local stack running, say so,
   and section 6c carries that as the reason for the row. A sample is never taken from a shared or
   deployed environment, nor copied from what the reporter pasted.
+- **Local, checked.** Before the first request, the profile's `Local only` command runs and its
+  output, the host alone, is kept with the sample. A host that is not this machine, or a profile
+  with no such line, means no sample: the row carries the reason. A request that writes is sent only
+  on the person's yes, since the local application may point at a database other sessions read.
+- **The tree and commit it serves**, recorded with the sample: the stack may have been started from
+  another branch or worktree, and a sample of other code is no "before". Where it serves another
+  tree, there is no sample, and the row says so.
 - **A synthetic value** in the request, `a@example.com`, never a real person's.
-- **Masked before it is written**, and kept at the run's media path, both per
+- **Masked before it leaves the media path**, and kept there, both per
   `shared/before-after-evidence.md`, with the request that produced it, so the same case can run on
-  the fix.
+  the fix. The sample's path goes into the progress log as a labelled entry, so a resumed run finds
+  its "before".
 - **A screen sample** is shown to the person, who confirms it carries no real data, before section 6c
   links it.
 

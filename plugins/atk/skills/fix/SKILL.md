@@ -107,7 +107,8 @@ output, or the responsible lines quoted together with a specific check that show
 cause with no evidence block is not a cause, it is the first hypothesis.
 
 When the symptom is runtime output, a log line, a response or a screen, keep a runtime sample of the
-original code beside it, from a local stack already running, never one this skill starts: it is the
+original code beside it, from a local stack already running that the profile's `Local only` command
+shows is this machine, never one this skill starts, and not under `--investigate-only`: it is the
 "before" of section 6c of the report, per step 0 of `references/investigate.md` and
 `shared/before-after-evidence.md`.
 
@@ -159,8 +160,10 @@ Repositories table holds in `shared/project-profile.md`.
 
 Re-run the reproduction captured in step 1 and show that it no longer reproduces. That comparison is
 the point of having captured it verbatim. Where step 1 kept a runtime sample, run the same case on
-the fix and put both in section 6c of the report, in the same form; a build or type error takes the
-compiler's output as its pair, and a row with neither says why.
+the fix and put both in section 6c of the report, in the same form, once the stack serves the fix:
+a watcher that reloaded, or the person's word that they restarted it; otherwise the row says the
+stack was not restarted on the fix. A build or type error takes the compiler's output as its pair,
+and a row with neither says why.
 
 Then walk the blast radius from the investigation: every other caller of the code that changed.
 Run what covers them. State plainly what could not be verified and why. An unverified area named in
@@ -227,7 +230,9 @@ under `--investigate-only`, when the intent check stopped the work, or when the 
 ### 7. Report and finalize
 
 Complete the report step 6 drafted, from `references/report-template.md`, in the same file, and set
-it to `IN REVIEW`; under `--no-review` or a stop before step 6, write it here. Then hand off to `atk:git` for the branch, the
+it to `IN REVIEW`; under `--no-review` or a stop before step 6, write it here. Where `atk:verify
+--baseline` ran on the fix, its pairs, already masked, fill section 6c. The closing message quotes
+one verbatim pair from section 6c, per `shared/before-after-evidence.md`. Then hand off to `atk:git` for the branch, the
 commit, and anything that leaves the local repository. `shared/finalize-steps.md` is the contract it
 carries out, and it opens with the reference documents the change owes. The report is the pull
 request body, and that skill, not this one, offers its section 9 and carried-forward findings as

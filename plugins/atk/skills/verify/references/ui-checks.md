@@ -1,6 +1,7 @@
 # UI checks
 
-Loaded by `atk:verify` under `--ui`, after the application is up and while the runtime assertions in
+Loaded by `atk:verify` under `--ui`, and for Recording a screen defect below on any run whose
+defect shows on a screen, after the application is up and while the runtime assertions in
 `references/runtime-checks.md` are being made. It adds one question to the run: does the screen match
 what was designed, and does it stay matched when the window is not the size the developer had open.
 
@@ -115,7 +116,12 @@ result.
   `shared/host-capabilities.md`.
 - **Only the reproduction.** Login and setup run before the recording starts, from a saved login
   state where the tool has one. That state is a login on disk: it is written at the run's media
-  path, under its ignore file, deleted at cleanup, and the report says it was.
+  path, under its ignore file, deleted in step 5 of `SKILL.md` with the processes, on any stop too,
+  and the report says it was.
+- **Checked before it is linked.** The person watches each video or screen recording and confirms
+  it carries none of the kinds in The data a record must not carry, before the report links it; one
+  not confirmed is deleted and the report says so. A trace is a network capture and is linked only
+  marked `unchecked`, per `shared/before-after-evidence.md`.
 - **A defect that did not show.** A timing defect may not appear in the recording. It is written as
   recorded with the defect absent, with the number of attempts, never dropped in silence.
 - **On a device.** The screen recording takes the confirmed serial on every command, and follows

@@ -586,7 +586,7 @@ text steps written whatever else is chosen. Only the reproduction is recorded, l
 it, and the recording stays in an ignored directory rather than beside the committed report.
 
 `--baseline [ref]` shows what a change did rather than only that it works. The same cases run first
-on a temporary worktree at `<ref>`, by default the merge-base with the main branch, then on the
+on a temporary worktree at `<ref>`, by default the commit a fix started from or the merge-base with the main branch, then on the
 working tree, one side at a time, never over the person's tree. Each case is reported as a pair with
 the lines each side printed, and scored: wrong before and right now proves the change, right on both
 is a control. The questions the baseline needs, the ignored files the start command reads and the
@@ -791,7 +791,7 @@ run stops after the scope question and hands the agreed scope to `atk:qa --recor
 
 A case that fails as a sequence of steps on a screen may also be recorded, a video and a Playwright
 trace in a browser or a screen recording on a device, for the current state only, since a deployed
-environment cannot run the original code. On any environment but develop the run first asks whether
+environment cannot run the original code. On any environment but development the run first asks whether
 its data is real and may be recorded. A recording stays in an ignored directory, is watched and
 confirmed by the person who started the run before the defect links it, and is never committed.
 

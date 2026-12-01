@@ -162,7 +162,7 @@ nguyên tắc 10 của `team-roles.md` đòi hỏi:
   subagent hay trong CLI của agent khác, vẫn đọc lại được về sau, và chỉ `atk:tailor --feedback` mới
   đánh giá một trace có ý nghĩa gì.
 
-Mười sáu file tiếp theo là hợp đồng giữa một nhóm skill có tên cụ thể, không phải nguyên tắc toàn kit:
+Mười bảy file tiếp theo là hợp đồng giữa một nhóm skill có tên cụ thể, không phải nguyên tắc toàn kit:
 
 - `plugins/atk/shared/review-checklist.md`: nơi một dự án đặt quy ước của mình và thứ tự tra ra nơi đó, định
   dạng bản ghi quy tắc mà `atk:convention` viết ra và `atk:review` trích dẫn theo ID, luật rằng một
@@ -310,7 +310,7 @@ Mười sáu file tiếp theo là hợp đồng giữa một nhóm skill có tê
   sạch qua lệnh xoá dữ liệu trong dòng `App` của profile và chỉ trên emulator, cách đọc backend và
   phiên bản của một bản build mà không mở file nào nguyên tắc 9 giữ không đọc, thứ tự các phép kiểm,
   một trường mà cây accessibility không gọi được tên, các quy tắc cho thiết bị thật, và phép kiểm
-  thanh trạng thái trên ảnh chụp màn hình và danh sách phần tử, một hộp thoại hệ thống mà case không
+  thanh trạng thái trên ảnh chụp màn hình, danh sách phần tử và bản quay màn hình, một hộp thoại hệ thống mà case không
   nhắc tới, và chữ trên thiết bị được đọc như bằng chứng. File giữ cách làm mà cả hai client
   thiết bị dùng chung; quy tắc đích của mỗi skill hướng về phía nào thì vẫn nằm trong skill đó. `atk:verify`
   và `atk:run-cases` trích dẫn file này cho client thiết bị của mình.
@@ -319,7 +319,7 @@ Mười sáu file tiếp theo là hợp đồng giữa một nhóm skill có tê
   đặt dưới bảng và đi kèm mọi bản tóm tắt, một case đối chứng, hàng không chạy được thì ghi lý do,
   dạng bằng chứng được đề xuất theo nơi lỗi lộ ra và luôn có văn bản, giá trị tổng hợp và bước che
   giá trị, cùng media ở một đường dẫn bị git bỏ qua, còn quay trên môi trường khác local hay
-  develop thì chỉ khi người dùng đồng ý. `atk:fix` trích dẫn file này cho mục 6c của báo cáo và mẫu
+  development thì chỉ khi người dùng đồng ý. `atk:fix` trích dẫn file này cho mục 6c của báo cáo và mẫu
   runtime ở bước 0, `atk:verify` trích dẫn cho các case theo cặp của `--baseline`
   và cho việc quay lại lỗi trên màn hình, `atk:run-cases` trích dẫn cho việc quay lại case thất bại.
 

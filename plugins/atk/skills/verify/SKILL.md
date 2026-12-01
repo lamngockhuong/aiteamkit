@@ -78,11 +78,12 @@ The `Commands` and `Layers` sections are read too, for the suite commands a retr
 the names the report uses.
 
 `--baseline` shows what the change did rather than only that it works: the same cases run first on
-a temporary worktree at `<ref>`, by default the merge-base with the main branch, then on the working
-tree, one side at a time, and each case is reported as a pair, per
+a temporary worktree at `<ref>`, then on the working tree, one side at a time, and each case is reported as a pair, per
 `shared/before-after-evidence.md`. `references/baseline-run.md` holds the procedure. It reads two
 optional lines of the Verify section, `Start needs` and `Evidence log`, and asks for each once, at
-the start, where it is missing. It never checks out over the person's tree.
+the start, where it is missing. It never checks out over the person's tree, and the baseline's
+worktree sits beside the repository, never inside it. The ref and its default are there
+too. The closing message quotes one verbatim pair.
 
 ## Workflow
 
@@ -129,6 +130,9 @@ before anything is built.
 `references/runtime-checks.md` holds the order: what to start, how to know it is ready, and how to
 capture the logs from the first line rather than from the moment somebody thinks to look.
 
+Under `--baseline`, nothing starts here: step 4 of `references/baseline-run.md` starts each side in
+turn, the baseline first.
+
 Never treat a start command that returned as a ready application. Wait for the readiness signal the
 profile names, with a stated timeout, and report a timeout as a failure of this run rather than
 retrying silently. A start that exits early for missing configuration stops the run with a question,
@@ -158,6 +162,9 @@ side at a time with the inventory and cleanup of `## Process management` around 
 `references/baseline-run.md`, and are scored there: a case wrong on the baseline and right now
 proves the change, a case right on both is a control, and a case wrong now is a failure that step 4
 takes like any other.
+
+A defect that shows as steps on a screen is recorded per Recording a screen defect in
+`references/ui-checks.md`, with or without `--ui`.
 
 Under `--ui`, `references/ui-checks.md` adds the screen comparison: the widths to check, how to
 compare against the design, what counts as a difference and what does not, and the console errors to
@@ -196,7 +203,8 @@ not a change to the thing under verification.
 
 Stop every process this run started, in the reverse order it started them, using the cleanup command
 from the profile, then clean up the shared stores and what the run created, per Cleaning up in
-`references/runtime-checks.md`: a mail catcher is left as it is. Then confirm the result rather than
+`references/runtime-checks.md`: a mail catcher is left as it is. A saved login state a recording
+used is deleted from the media path, per `references/ui-checks.md`. Then confirm the result rather than
 assuming the command worked. Cleanup is
 part of done, not an optional last step: see `## Process management`.
 
@@ -254,6 +262,9 @@ it, and never emptied. `references/runtime-checks.md` holds all four, under Clea
 **Stop cleanly.** The profile's cleanup command first, then `SIGTERM`, and only then a hard kill.
 Stop only what this run started. Anything else on the machine belongs to the user or to another
 session, and this skill does not get to decide that it is stale.
+
+**Under `--baseline`**, the same inventory and cleanup run around each side, and the baseline's
+worktree is listed and removed like a process, per `references/baseline-run.md`.
 
 **Confirm.** After cleanup, run the inventory again and put the result in the report. "Cleanup ran"
 and "nothing is left" are different claims, and only the second one is worth writing down.

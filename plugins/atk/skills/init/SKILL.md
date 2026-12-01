@@ -92,11 +92,13 @@ The team table is one question covering every role, never one question per role.
 A question the repository can answer is a defect in step 1, not a question. If an answer is not
 available now, or the budget runs out, write `TBD` plus the name of the person who owes it and move
 on; `--audit` picks those up later. Never leave a field blank, and never invent a plausible value.
-Four exceptions, each a field whose absence already has a meaning, per `shared/project-profile.md`:
+Five exceptions, each a field whose absence already has a meaning, per `shared/project-profile.md`:
 the `Run trace` line, written only when the team turns traces off, since a missing line means on;
 the `Reading agent model` and `Review agent model` lines, never asked and written only when a person
 gives one, since a missing line means the harness's own choice; the `App` line, written only for a
-project that builds an app on a device, never as `TBD` on a web project; and a `Template` cell,
+project that builds an app on a device, never as `TBD` on a web project; the `Start needs` and
+`Evidence log` lines, written only when detection finds what they name, since a missing one is
+asked by `atk:verify --baseline` at its start; and a `Template` cell,
 written only for a kind the project has a template for, since an empty cell means the kit's template.
 
 ### 4. Write
@@ -160,7 +162,8 @@ comment leaves it alone.
 Re-run step 1 against an existing profile and report per section: matches, drifted, or missing. A
 drifted entry shows both values and their sources. The audit itself changes nothing and does not
 reorder the file. The output is a list the Tech Lead can act on, not a patch. A missing `Run trace`
-line, and a missing `Reading agent model` or `Review agent model` line, is never reported missing,
+line, a missing `Reading agent model` or `Review agent model` line, and a missing `Start needs` or
+`Evidence log` line, is never reported missing,
 per `shared/project-profile.md`. A `Template` path in the kinds table that no longer exists, or no
 longer passes the check in that file, is reported as drifted, with the path and what failed in
 place of a second value. So is one git does not track, since nobody reviews

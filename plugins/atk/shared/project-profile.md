@@ -276,8 +276,8 @@ choice, a missing `App` line as a project with no app on a device, a web project
 missing `Start needs` or `Evidence log` as one more question `atk:verify --baseline` asks at its
 start, and a `TBD` there would read the same while looking like a question somebody still owes. For the same
 reason a re-run of `atk:init` never asks for `Run trace` again, its first run never asks for either
-model line, and `--audit` never reports any of the first three as missing or drifted: its absence
-is an answer.
+model line, and `--audit` never reports any of the first three as missing or drifted, nor a
+missing `Start needs` or `Evidence log` as missing: its absence is an answer.
 
 ## The precondition rule
 

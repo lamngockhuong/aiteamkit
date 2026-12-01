@@ -228,12 +228,12 @@ real data. Ask the person in the chat, as a question with options, whether to ru
 to verify and against which acceptance criteria, or for a fix the captured reproduction and the
 blast radius as its cases. For a fix whose symptom is runtime output, a log line, a response or a
 screen, the option preselected is `atk:verify --baseline`, with the captured reproduction as the
-cases it runs on the original code and on the fix; for any other change, `atk:implement`'s
+cases it runs on the original code and on the fix, and the commit the fix started from as its ref; for any other change, `atk:implement`'s
 included, no option is preselected. The question is asked every time the loop comes out clean. The run never
 decides on its own that it is not worth asking, whatever the suite covered; that is the person's
 answer to give. It is a `gate` line of the run trace, per `shared/run-trace.md`.
 
-The record says what was asked and what was answered. A no is recorded with the name of who gave
+The record says what was asked, what was answered, and whether it ran. A no is recorded with the name of who gave
 it, and where the person gave a reason, the reason. Work that goes to a reviewer having never been
 run is worth flagging as exactly that, in the record, where the reviewer can see it.
 

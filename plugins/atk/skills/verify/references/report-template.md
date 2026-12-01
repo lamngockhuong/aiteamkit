@@ -40,6 +40,9 @@ what was not verified, and who acts next. A run that escalated says so in its fi
 The prose of every section below follows the same file. What was sent, what came back, and each
 command's output stay verbatim.
 
+Under `--baseline`, one representative verbatim pair from section 3 follows the sentences as a code
+block, baseline then working tree, per `shared/before-after-evidence.md`.
+
 ## 1. What was verified, and against what
 
 The change or feature, and the criteria it was checked against, quoted rather than referenced:
@@ -113,7 +116,7 @@ touched:
 
 ## 4. Screens
 
-**Only under `--ui`.** Per screen: the widths checked, the states checked, the reference compared
+**Under `--ui`, or when a screen defect was recorded.** Per screen: the widths checked, the states checked, the reference compared
 against, the screenshots, and the differences found. Differences judged not to count are listed too,
 with the judgement, per `references/ui-checks.md`.
 

@@ -20,19 +20,19 @@ a skill already asks for; it sits beside it.
 
 One row per changed behaviour: the input, the output on the original code, the output on the
 change, in the same form on both sides. A request is compared with a request, a log line with a log
-line, a screen with a screen. Two halves in two forms, a failing test beside "479 passed", are not a
-pair.
+line, a screen with a screen. Two halves in two forms, a failing test beside a line saying every test passed, are
+not a pair.
 
 | Case | Input | Before | After |
 |------|-------|--------|-------|
-| C1 | `GET /users?email=a@example.com` | `url` and `msg` hold the query, email included | `url` holds the path alone |
+| C1 | `POST /sessions` with `{"user":"a@example.com","password":"pw-1"}` | the logged body holds the password | the logged body holds `[hidden]` |
 
 The table is the summary. Below it, the verbatim output of each case, before then after, in one
 code block per case:
 
 ```
-C1 before: {"level":30,"msg":"GET /users?email=a@example.com","url":"/users?email=a@example.com"}
-C1 after:  {"level":30,"msg":"GET /users","url":"/users"}
+C1 before: {"level":30,"msg":"request","body":{"user":"a@example.com","password":"pw-1"}}
+C1 after:  {"level":30,"msg":"request","body":{"user":"a@example.com","password":"[hidden]"}}
 ```
 
 Only fields unrelated to the case may be dropped, and a long string shortened, and the block says
@@ -77,15 +77,26 @@ was proposed and why it was not produced.
 
 - **Synthetic values.** A case uses values made for it, `a@example.com`, never a real person's.
   A defect that leaks personal data shows the leak with a synthetic value.
-- **Masked before it is written.** Output goes through the mask before it is written anywhere a
-  person reads, the report and the chat included: each value of a kind in The data a record must
-  not carry in `skills/qa/references/test-run.md`, and each value of a shape the scan of
-  `shared/secret-scan.md` finds, is replaced with `<redacted: kind>`, and the run says what it
-  redacted, by kind. A session cookie or a bearer token in a response is masked even on the local
-  stack.
-- **Recording and real data.** On the local stack or a develop environment, recording needs no
-  further question. On any other environment, the run asks first whether its data is real and
-  whether it may be recorded, and records nothing until the person answers.
+- **Masked before it leaves the media path.** What a person or another agent reads, the report, the
+  chat, a posted file, is masked first: each value of a kind in The data a record must not carry in
+  `skills/qa/references/test-run.md`, and each value matching a shape the block of
+  `shared/secret-scan.md` names, is replaced with `<redacted: kind>`, and the run says what it
+  redacted, by kind. The run applies the mask to the text itself, value by value: the scan's own
+  `mask` mode reads a git diff, never a log or a response. A session cookie or a bearer token in a
+  response is masked even on the local stack.
+- **Raw output stays raw, and stays local.** The raw output and the recordings at the media path are
+  not masked, since the extraction script reads them as the system printed them. They are never
+  handed as they are to another person, agent or service; QA gets them through the person who ran
+  the run. A case script reads a token it needs from the environment, never as a literal in the
+  script.
+- **A trace is a network capture.** A Playwright trace holds every request's headers and bodies,
+  session cookies and authorization headers included, so it counts as carrying them unless the
+  person confirms it was scrubbed, per The data a record must not carry. It cannot be confirmed by
+  watching it: a person who watched the video has not seen the trace.
+- **Recording and real data.** On the local stack, or on an environment the test plan's `Kind` cell
+  names `development`, recording needs no further question. On any other environment, the run asks
+  first whether its data is real and whether it may be recorded, and records nothing until the
+  person answers.
 
 ## Where media goes
 
@@ -97,17 +108,28 @@ default.
 1. Before the first file, the run creates `media/.gitignore` holding the single line `*`, with the
    harness's file write, as the run trace does for its own directory in `shared/run-trace.md`. A
    project that commits `docs/derived/` still keeps media out of it.
-2. Then `git check-ignore -v` on the exact path of the file about to be written. Only when it passes
-   is the file written.
+2. Then `git check-ignore -q` on the exact path of the file about to be written, judged by its exit
+   status. Only when it exits 0 is the file written. Not `-v`: it exits 0 on a negation pattern too,
+   for a path that is not ignored.
 3. Where it fails, nothing is written there: the evidence is text, and the report says why.
+
+A file another tool writes, the harness's automation saving a video, a trace or a login state, is
+pointed at the media path where the tool accepts an output directory. Where it does not, the file is
+moved there as soon as it is written, and `git status` after the recording shows nothing new in the
+person's tree.
 
 The report links the path. A recording is never moved beside a committed record, unlike a
 screenshot: its size and what a moving picture can catch keep it at the ignored path. Posting media
-to a pull request or an issue is an action past the consent line of `shared/finalize-steps.md`,
-taken only when the person asks for it.
+to a pull request or an issue is an action past the consent line of `shared/finalize-steps.md`:
+the run may ask, and acts only on the person's yes.
+
+The media directory is deleted before a repository is handed over by copying or archiving its
+working directory, which would carry raw output and recordings that were never masked.
 
 ## Keeping it
 
 The lines the report needs are copied into it when the run ends, after the mask, since a raw log
 left only in a session's scratch space is gone after the next restart. The case script and the
-extraction script go beside the media, at the same ignored path, so QA can run them again.
+extraction script go beside the media, at the same ignored path. They carry no secret, since a
+token comes from the environment, so they may be handed to QA to run again; the raw output and the
+recordings beside them may not, per Data in the evidence above.

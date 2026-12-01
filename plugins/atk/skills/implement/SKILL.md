@@ -220,8 +220,8 @@ was used, naming it as the project's own or as the baseline; what was verified w
 and what each run proved; which CI gate judges each layer touched and whether the local run matched
 it; what could not be verified and why; what the tidy step changed, or that it did not run and why;
 the review findings, which were fixed and which were deliberately kept, and the form each fix to an
-agent rule took with what `shared/review-fix-loop.md` asks such a fix to record; whether
-`atk:verify` ran on the change, and if not, that nobody has yet seen it run; and anything noticed
+agent rule took with what `shared/review-fix-loop.md` asks such a fix to record; the question of
+running `atk:verify` on the change, its answer and who gave it, whether it ran, and if not, that nobody has yet seen it run; and anything noticed
 but deliberately not done, which the finalize sequence offers as issues and marks with the result,
 per step 5 of `shared/finalize-steps.md`.
 

@@ -356,7 +356,7 @@ a line in the local exclude file, the rest of its run directory by the staging r
 `shared/finalize-steps.md`, or for `atk:orchestrate`'s whole run directory by its own ignore file;
 the run trace, held out by an ignore file in its own directory, per the two subsections below; the
 document-mode page of `atk:catchup`, held out as its row above says; the comparables snapshot of `atk:estimate`, held out by an ignore file in its own
-directory, per `skills/estimate/references/comparables-pool.md`; and the delivery report of
+directory, per `skills/estimate/references/comparables-pool.md`; the delivery report of
 `atk:security` with its detail file, held out by an ignore file in their own directory, per
 `skills/security/references/delivery-readiness.md`, since a list of what leaks must not be delivered
 with the leak; and the media directory of a run, held out by an ignore file in its own directory,

@@ -73,7 +73,7 @@ khắc phục; người bàn giao đã đi sáu tháng trước và file bàn gi
 không ai nhớ đã mở đến từ một yêu cầu của khách, và chỉ bản đề xuất điều phối đã chạy nó mới cho
 biết là yêu cầu nào.
 
-**Dẫn xuất.** Không mất gì, trừ progress log, run trace, snapshot việc tương tự và báo cáo kiểm tra trước bàn giao nói ở dưới. Bản ghi triển khai và bản ghi chuyển giao
+**Dẫn xuất.** Không mất gì, trừ progress log, run trace, snapshot việc tương tự, báo cáo kiểm tra trước bàn giao và media của một lượt chạy nói ở dưới. Bản ghi triển khai và bản ghi chuyển giao
 đều là bản sao của thứ nằm trên pull request, bản ghi phản hồi là bản sao của thứ đã gửi lên repo
 của kit, bản tóm tắt của `atk:catchup` chạy lại là có, báo cáo review cũng vậy: chạy lại
 `atk:review`, hoặc `atk:plan --review` nếu thứ được soát là một bản kế hoạch, hoặc `atk:qa --review`
@@ -109,9 +109,11 @@ mục của nó, được xác nhận bằng `git check-ignore -q` trước khi 
 bằng cách copy hay nén thư mục làm việc, vì bản copy sẽ mang nó theo. Thư mục media mà một lượt
 chạy giữ trong `docs/derived/<skill>/<run-id>/media/`, gồm bản quay, output thô và các script đã
 tạo ra chúng, là loại thứ mười bốn: được giữ ngoài git bằng file ignore trong chính thư mục của nó,
-được xác nhận bằng `git check-ignore -v` trước khi ghi từng file, và không lượt chạy nào sau đó
+được xác nhận bằng `git check-ignore -q` trước khi ghi từng file, và không lượt chạy nào sau đó
 đọc, nên xóa nó thì mất bản quay và các script QA dùng để chạy lại, còn những dòng báo cáo cần thì
-đã được chép vào báo cáo khi lượt chạy kết thúc. Có mười một
+đã được chép vào báo cáo khi lượt chạy kết thúc; giống báo cáo kiểm tra trước bàn giao, nó phải bị xóa
+trước khi bàn giao repo bằng cách copy hay nén, vì output thô và bản quay trong đó chưa từng được che.
+Có mười một
 skill đọc một trong mười bốn loại: progress log, run log của `atk:run-cases`, báo cáo review, run
 trace, và snapshot việc tương tự. Bốn skill ghi progress log, trước khi bắt đầu,
 mỗi skill đọc progress log chưa xong mới nhất của mình và đề nghị chạy tiếp, nhưng hỏi người dùng
@@ -150,10 +152,12 @@ quyết định đã biến mất mà không để lại dòng nào nói nó t�
 trong `.gitignore` là các bản sao thôi dồn lại. Không mắt xích nào trong chuỗi skill đứt, vì mọi bản
 gốc vẫn nằm trên pull request hoặc chỉ cách một câu lệnh. Dự án có commit thư mục này thì vẫn để
 progress log, run trace, các trang document mode của `atk:catchup`, các snapshot việc tương tự
-của `atk:estimate` và các báo cáo kiểm tra trước bàn giao của `atk:security` ở ngoài, vì mỗi log là trạng thái làm
+của `atk:estimate`, các báo cáo kiểm tra trước bàn giao của `atk:security` và thư mục media của
+một lượt chạy ở ngoài, vì mỗi log là trạng thái làm
 việc của một người, mỗi trace là bản tường thuật một lượt chạy, mỗi trang là một bản giải thích tạm,
 mỗi snapshot là bản chép tracker của riêng một cây làm việc mà đồng đội sẽ tưởng là mới nhất, mỗi
-báo cáo là danh sách những gì sẽ lộ ra cho khách, và git không bao giờ nhận cả năm, dù dự án làm gì.
+báo cáo là danh sách những gì sẽ lộ ra cho khách, mỗi thư mục media là output chưa ai che, và git
+không bao giờ nhận cả sáu, dù dự án làm gì.
 
 Đừng nối dòng đó sang `docs/records/`, vì hai lý do không liên quan gì tới dung lượng đĩa:
 

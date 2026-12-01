@@ -595,7 +595,7 @@ bằng văn bản thì luôn được viết dù chọn gì. Chỉ đoạn tái 
 bản quay nằm trong một thư mục bị git bỏ qua chứ không nằm cạnh báo cáo đã commit.
 
 `--baseline [ref]` cho thấy một thay đổi đã làm gì, chứ không chỉ cho thấy nó chạy được. Cùng một bộ
-case chạy trước trên một worktree tạm ở `<ref>`, mặc định là merge-base với nhánh chính, rồi chạy
+case chạy trước trên một worktree tạm ở `<ref>`, mặc định là commit mà bản sửa bắt đầu hoặc merge-base với nhánh chính, rồi chạy
 trên working tree, lần lượt từng phía, không bao giờ checkout đè lên cây làm việc của người dùng.
 Mỗi case được báo cáo thành một cặp, kèm các dòng mỗi phía đã in ra, và được chấm: sai trước và đúng
 bây giờ là chứng minh được thay đổi, đúng ở cả hai là case đối chứng. Những gì baseline cần, các file
@@ -803,7 +803,7 @@ client của lần chạy cần, trình duyệt hay thiết bị, lần chạy d
 
 Một case thất bại dưới dạng một chuỗi thao tác trên màn hình có thể được quay lại, video và
 Playwright trace trên trình duyệt hoặc bản quay màn hình trên thiết bị, chỉ cho trạng thái hiện tại,
-vì môi trường đã deploy không chạy được code gốc. Trên mọi môi trường trừ develop, lần chạy hỏi trước
+vì môi trường đã deploy không chạy được code gốc. Trên mọi môi trường trừ development, lần chạy hỏi trước
 dữ liệu ở đó có phải dữ liệu thật không và có được quay không. Bản quay nằm trong một thư mục bị git
 bỏ qua, được người khởi động lần chạy xem và xác nhận trước khi defect trỏ tới nó, và không bao giờ
 được commit.

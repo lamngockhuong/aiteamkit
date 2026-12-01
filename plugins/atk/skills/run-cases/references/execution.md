@@ -195,7 +195,8 @@ far as the stop allows, so the record can say what the run left behind:
    a defect, and say so in the defect.
 3. Sign out and close the client session this run opened: the browser session, or on a device the
    app session, leaving the device and the build as the person brought them, apart from the app
-   data cleared, which the run log lists.
+   data cleared, which the run log lists. Delete a saved login state at the run's media path, and
+   write into the run log that it was deleted.
 4. Write what was left, by identifier and why, into the run log, and carry the same list into the
    record's `In short`, with the environment owner named beside it: a teammate who finds marked data
    next week has to find it in a committed file, and the owner is who decides when it goes.
@@ -233,22 +234,27 @@ When a case fails as a sequence of steps on a screen, the run may also record it
 form in `shared/before-after-evidence.md`: a video and a Playwright trace in a browser, a screen
 recording on a device, proposed with the reason, and text kept whatever else is chosen. Only the
 current state is recorded: a deployed environment cannot run the original code, so there is no
-baseline here.
+baseline here. Which cases are recorded is settled with the scope, before any case runs, so a
+recorded case is recorded on its one run: a case is never run again on a deployed environment only
+to record it, since its writes would land a second time outside the rounds and the clean-up.
 
-- **The question first.** On a develop environment, recording needs no further question. On any
+- **The question first.** On an environment whose `Kind` is `development`, recording needs no
+  further question. On any
   other, staging among them, the run asks the person who started it whether the environment holds
   real data and whether it may be recorded, and records nothing until they answer.
 - **How.** Through the harness's browser or device automation when it can record; otherwise the run
   says so and keeps the screenshot and the text. Login runs before the recording starts, and a saved
   login state is written at the media path and deleted at clean-up.
 - **Where.** `docs/derived/run-cases/<run-id>/media/`, behind its own ignore file and a
-  `git check-ignore -v` on each file, per Where media goes in that shared file, never under
+  `git check-ignore -q` on each file, per Where media goes in that shared file, never under
   `evidence/` and never moved beside the record: a recording's size, and what a moving picture can
   catch, keep it at the ignored path.
-- **Checked like a screenshot.** The person who started the run watches every recording the record
-  would link and confirms it carries none of the kinds above, the device check of
+- **Checked like a screenshot.** The person who started the run watches every video or screen
+  recording the record would link and confirms it carries none of the kinds above, the device check of
   `shared/device-sessions.md` included, before the defect's `Evidence` links its path. One not
-  confirmed is deleted, and the defect says `recording not kept: not confirmed by <person>`.
+  confirmed is deleted, and the defect says `recording not kept: not confirmed by <person>`. A trace
+  is not confirmed by watching: it is a network capture, per The data a record must not carry in
+  `skills/qa/references/test-run.md`, and is linked only marked `unchecked`, or not at all.
 - **A trace holds the session.** A trace from a deployed environment holds the network log of every
   request, session cookies and authorization headers included. Attaching one to an issue is asked
   about with that said, and done only on a yes.
