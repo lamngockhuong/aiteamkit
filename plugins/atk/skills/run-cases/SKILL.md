@@ -119,7 +119,7 @@ refused in one line, since this version drives Android alone. Where the client t
 harness, say so here, before any triage: the run carries on as a dry run on that client, as step 1
 says for none.
 
-Choose and check the environment per `references/environment-safety.md`: the test plan's row, its
+Choose and check the environment per `shared/environment-safety.md`: the test plan's row, its
 `Kind`, the person's confirmation, the refusals for production and for the local stack, the owner
 by name, the reachability check, the lock threshold, where credentials may come from, and on a
 device the build's backend and version. Every stop

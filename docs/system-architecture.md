@@ -142,7 +142,7 @@ records why the choice is the team's and why it is not in the agent file.
 
 ## The `shared/` layer
 
-Twenty-three files hold what skills would otherwise repeat. The first three are cited by all 25:
+Twenty-four files hold what skills would otherwise repeat. The first three are cited by all 25:
 
 - `plugins/atk/shared/team-roles.md`: the role table and the ten rules every skill follows.
 - `plugins/atk/shared/artifact-paths.md`: the default output path per skill, how a language-partitioned docs
@@ -164,7 +164,7 @@ rule 10 of `team-roles.md` asks for:
   agent's CLI, can still be read afterwards, and `atk:tailor --feedback` is the only skill that
   judges what a trace means.
 
-Seventeen are contracts between a named handful of skills rather than kit-wide rules:
+Eighteen are contracts between a named handful of skills rather than kit-wide rules:
 
 - `plugins/atk/shared/review-checklist.md`: where a project keeps its conventions and the order that resolves
   it, the rule record format that `atk:convention` writes and `atk:review` cites by ID, the rule
@@ -324,6 +324,14 @@ Seventeen are contracts between a named handful of skills rather than kit-wide r
   word. Cited by `atk:fix` for section 6c of its report and the runtime sample of its step 0, and
   by `atk:verify` for the paired cases of `--baseline` and for recording a screen defect, and by
   `atk:run-cases` for recording a failing case.
+- `plugins/atk/shared/environment-safety.md`: what a run on a deployed environment may and may not
+  do: where its target comes from, with or without a test plan, the deployed targets it accepts and
+  the refusals of production and of the local stack, a row with no usable `Kind`, the checks on a
+  device client, what the run never does whatever the person asks, the lock threshold, and where
+  credentials may come from and where they never go. Read by `atk:run-cases` for its target and
+  every login, by rule 9 of `team-roles.md` for the one standing read of a credential file, and by
+  row 8 of `project-overrides.md`. It moved out of `atk:run-cases`' references so that a second
+  skill reaching a deployed environment reads the same limits rather than a copy of them.
 
 The last two describe files that do not ship with the kit at all:
 

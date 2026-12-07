@@ -140,7 +140,7 @@ ghi lý do lựa chọn này thuộc về đội và vì sao nó không nằm tr
 
 ## Lớp `shared/`
 
-Hai mươi ba file giữ những gì các skill sẽ phải lặp lại. Ba file đầu được cả 25 skill trích dẫn:
+Hai mươi bốn file giữ những gì các skill sẽ phải lặp lại. Ba file đầu được cả 25 skill trích dẫn:
 
 - `plugins/atk/shared/team-roles.md`: bảng vai trò và mười nguyên tắc mà mọi skill tuân theo.
 - `plugins/atk/shared/artifact-paths.md`: đường dẫn output mặc định theo từng skill, cách một cây docs chia theo
@@ -162,7 +162,7 @@ nguyên tắc 10 của `team-roles.md` đòi hỏi:
   subagent hay trong CLI của agent khác, vẫn đọc lại được về sau, và chỉ `atk:tailor --feedback` mới
   đánh giá một trace có ý nghĩa gì.
 
-Mười bảy file tiếp theo là hợp đồng giữa một nhóm skill có tên cụ thể, không phải nguyên tắc toàn kit:
+Mười tám file tiếp theo là hợp đồng giữa một nhóm skill có tên cụ thể, không phải nguyên tắc toàn kit:
 
 - `plugins/atk/shared/review-checklist.md`: nơi một dự án đặt quy ước của mình và thứ tự tra ra nơi đó, định
   dạng bản ghi quy tắc mà `atk:convention` viết ra và `atk:review` trích dẫn theo ID, luật rằng một
@@ -322,6 +322,16 @@ Mười bảy file tiếp theo là hợp đồng giữa một nhóm skill có t�
   development thì chỉ khi người dùng đồng ý. `atk:fix` trích dẫn file này cho mục 6c của báo cáo và mẫu
   runtime ở bước 0, `atk:verify` trích dẫn cho các case theo cặp của `--baseline`
   và cho việc quay lại lỗi trên màn hình, `atk:run-cases` trích dẫn cho việc quay lại case thất bại.
+- `plugins/atk/shared/environment-safety.md`: một lượt chạy trên môi trường đã deploy được và không
+  được làm gì. File nói môi trường đích lấy từ đâu, khi có hay không có test plan, đích đã deploy nào
+  được chấp nhận, vì sao từ chối production và stack chạy trên máy này, và xử lý dòng không có `Kind`
+  dùng được. File cũng giữ các bước kiểm với client là thiết bị, những việc lượt chạy không bao giờ
+  làm dù người dùng yêu cầu, ngưỡng khoá tài khoản, và credential được lấy từ đâu, không bao giờ được
+  ghi vào đâu. `atk:run-cases` đọc
+  file này cho môi trường đích và mỗi lần đăng nhập, nguyên tắc 9 trong `team-roles.md` đọc nó cho
+  lần đọc thường trực duy nhất một file credential, và hàng 8 của `project-overrides.md` dẫn tới nó.
+  File được chuyển ra khỏi references của `atk:run-cases` để skill thứ hai chạm tới môi trường đã
+  deploy đọc chung các giới hạn đó thay vì một bản sao.
 
 Hai file cuối mô tả những file không đi kèm kit:
 

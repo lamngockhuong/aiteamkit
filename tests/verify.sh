@@ -1504,13 +1504,13 @@ print('OK skill-lifecycle counts, 234 mentions in 127 pairs')"
 python3 -c "
 import subprocess
 files = subprocess.run(['git', 'ls-files', 'plugins/atk/shared/'], capture_output=True, text=True, check=True).stdout.split()
-assert len(files) == 23, 'plugins/atk/shared/ holds %d tracked files, not 23: update CLAUDE.md, both system-architecture documents and this check' % len(files)
-words = {'CLAUDE.md': 'Twenty-three files in ' + chr(96) + 'plugins/atk/shared/' + chr(96),
-         'docs/system-architecture.md': 'Twenty-three files hold',
-         'docs/vi/system-architecture.md': 'Hai mươi ba file giữ'}
+assert len(files) == 24, 'plugins/atk/shared/ holds %d tracked files, not 24: update CLAUDE.md, both system-architecture documents and this check' % len(files)
+words = {'CLAUDE.md': 'Twenty-four files in ' + chr(96) + 'plugins/atk/shared/' + chr(96),
+         'docs/system-architecture.md': 'Twenty-four files hold',
+         'docs/vi/system-architecture.md': 'Hai mươi bốn file giữ'}
 for doc, w in words.items():
     assert w in ' '.join(open(doc).read().split()), '%s no longer says \'%s\': update it, or the words in this check' % (doc, w)
-print('OK shared file count, 23 files named in CLAUDE.md and both system-architecture documents')"
+print('OK shared file count, 24 files named in CLAUDE.md and both system-architecture documents')"
 
 # atk:fix --findings walks the page atk:catchup writes for a review report by its field names, its
 # front matter keys and the count of its finding fields, and records answers in the four kinds

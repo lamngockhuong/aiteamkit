@@ -68,11 +68,18 @@ then fails says so in its defect.
 
 ## Recon the environment
 
+Where the target came from the person's answers because no `Environments` section was found, per
+Where the target comes from in `shared/environment-safety.md`, the run writes
+`No test plan: exit criteria not assessed` in the record where neither plan exists, as
+`skills/qa/references/test-run.md` requires, and offers `atk:qa --master`, then `atk:qa --plan`, in
+the session, as `skills/qa/references/test-run.md` does, since environments are the master test
+plan's to hold and the scope is the feature plan's.
+
 The code says what should be there; only the environment says what is. Before scoring, once per run,
 for the cases this run can reach, which under `--only` are the cases it names:
 
 1. **Log in with every account those cases' `Pre-condition` cells need**, under the lock rule of
-   `references/environment-safety.md`. Record each as usable unattended, gated behind a step a person
+   `shared/environment-safety.md`. Record each as usable unattended, gated behind a step a person
    has to do (a one-time code, a CAPTCHA), or unusable. A one-time code at recon is entered by the
    person who started the run, as in A step a person does in `references/execution.md`.
 2. **Look at the data behind the pages under test**: how many records there are, in which states,
@@ -130,8 +137,9 @@ and `FUNCTION` sections, usually score 2.
 Apply in this order. The first two steps are absolute, and no later step or score reverses them.
 
 1. **`MANUAL`, unconditionally,** when criterion 4 is 0, or criterion 1, 2, 3, or 6 is 0. A case that
-   changes data the run did not create, or submits wrong credentials, is never automated in part, per
-   `references/environment-safety.md`. A case whose result is subjective or cannot be observed has
+   changes data the run did not create is `MANUAL` whole, and one that submits wrong credentials is
+   `MANUAL` whatever account the person offers for it, never automated in part, per
+   `shared/environment-safety.md`. A case whose result is subjective or cannot be observed has
    nothing to automate, and one that leaves the run's client, the browser or the app, or depends on a flow that will not repeat
    cannot be run to a result the run saw.
 2. **`BLOCKED`** when grounding found no page for it, or, per The cases to triage, its steps name a

@@ -114,8 +114,8 @@ Do not invent a role that the team does not have: ask who plays it, or mark the 
    a variable's name reads one of the templates.
    A template by any other name is opened only once the person says it is one, and a project with
    none is asked for the names. There are two standing reads. One is a
-   credential file the person names for an agent-executed run, opened only when `git check-ignore`
-   passes, per `skills/run-cases/references/environment-safety.md`. The other is the `Local only`
+   credential file the person names for an agent-executed run on a deployed environment, opened only
+   when `git check-ignore` passes, per `shared/environment-safety.md`. The other is the `Local only`
    check of an approved `.atk/profile.md`, since approving the profile is the person saying so: it
    may read an environment file to learn where the run points, and prints the host and nothing
    else, so no value reaches the session. Permission to read is not permission to quote.
