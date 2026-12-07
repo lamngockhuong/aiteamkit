@@ -17,6 +17,9 @@ progress log records as `start`, the commit the fix began from, so a defect the 
 introduced is in the baseline. Otherwise it is the merge-base of the working tree with the main
 branch, `git merge-base HEAD <main branch>`. The report names the commit it resolved to.
 
+Under `--env`, the token after `--baseline` is a path to an earlier verification report of the same
+ticket on the same environment, per Under `--env` below, and no ref is resolved.
+
 The obvious way, checking out the old commit, running it, and checking out the change again, writes
 over the person's working tree, which step 1 of `SKILL.md` promises never to do. Everything below
 exists so that the person's tree and their shared data are never touched by the baseline.
@@ -168,3 +171,24 @@ included:
 
 All five outputs go in the report. A process of the person's that step 1 agreed to stop is named in
 the closing message, with who restarts it.
+
+## Under `--env`
+
+A deployed environment cannot run an earlier commit, and this skill never deploys one. So under
+`--env` the before side is not a worktree but an earlier verification report of the same ticket on
+the same environment, written by `atk:verify --env`, usually the reproduction that `atk:fix` started
+from. None of the steps above runs: no worktree is made, nothing is copied, nothing is started.
+
+- **The report given.** `--baseline <path>` names it. A report that is not an `--env` report, or one
+  of another ticket, is refused with the reason; one that ran on another environment is asked about,
+  since two environments compared in one run are out of this skill's scope.
+- **The environment matches.** The run confirms the target as step 1 of
+  `references/deployed-env.md` does, and checks that its name, kind and URL are the earlier report's.
+  It names both builds, the earlier report's and the one the environment shows now; the same build
+  on both sides means the fix is not deployed yet, and the run says so before any case.
+- **The before side is reused, verbatim.** The earlier report's case as run, its evidence and its
+  verbatim lines are the before side, quoted and never re-run. The after side runs the same case as
+  run, the same steps on the same precondition, per steps 2 and 3 of `references/deployed-env.md`.
+- **The pair** is shown per `shared/before-after-evidence.md`, one row per case, with its verdict:
+  reproduced before and not after proves the fix; the same on both sides is a control or a failure,
+  as step 7 above scores it.

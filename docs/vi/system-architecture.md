@@ -324,14 +324,15 @@ Mười tám file tiếp theo là hợp đồng giữa một nhóm skill có tê
   và cho việc quay lại lỗi trên màn hình, `atk:run-cases` trích dẫn cho việc quay lại case thất bại.
 - `plugins/atk/shared/environment-safety.md`: một lượt chạy trên môi trường đã deploy được và không
   được làm gì. File nói môi trường đích lấy từ đâu, khi có hay không có test plan, đích đã deploy nào
-  được chấp nhận, vì sao từ chối production và stack chạy trên máy này, và xử lý dòng không có `Kind`
-  dùng được. File cũng giữ các bước kiểm với client là thiết bị, những việc lượt chạy không bao giờ
-  làm dù người dùng yêu cầu, ngưỡng khoá tài khoản, và credential được lấy từ đâu, không bao giờ được
-  ghi vào đâu. `atk:run-cases` đọc
-  file này cho môi trường đích và mỗi lần đăng nhập, nguyên tắc 9 trong `team-roles.md` đọc nó cho
-  lần đọc thường trực duy nhất một file credential, và hàng 8 của `project-overrides.md` dẫn tới nó.
-  File được chuyển ra khỏi references của `atk:run-cases` để skill thứ hai chạm tới môi trường đã
-  deploy đọc chung các giới hạn đó thay vì một bản sao.
+  được chấp nhận, vì sao từ chối production và stack chạy trên máy này, môi trường chạy vào giờ nào,
+  và lượt chạy làm gì khi môi trường mất giữa chừng. File cũng giữ cách xử lý dòng không có `Kind`
+  dùng được và các bước kiểm với client là thiết bị. Ngoài ra là những việc lượt chạy không bao giờ
+  làm dù người dùng yêu cầu, ngưỡng khoá tài khoản, cách giao một bước chỉ người mới làm được, và
+  credential được lấy từ đâu, không bao giờ được ghi vào đâu. `atk:run-cases` và `atk:verify --env` đọc file này cho
+  môi trường đích và mỗi lần đăng nhập, nguyên tắc 9 trong `team-roles.md` đọc nó cho lần đọc thường
+  trực duy nhất một file credential, và hàng 8 của `project-overrides.md` dẫn tới nó. File được
+  chuyển ra khỏi references của `atk:run-cases` để skill thứ hai chạm tới môi trường đã deploy đọc
+  chung các giới hạn đó thay vì một bản sao.
 
 Hai file cuối mô tả những file không đi kèm kit:
 

@@ -4,10 +4,13 @@ description: >
   Confirm a change works by running the real thing: start the app the way the project starts it,
   exercise it with real requests or an app on an Android device, assert the side effect in the data
   rather than the status code, compare the screen against the design when asked, and stop after
-  three rounds with a named person rather than patching indefinitely. Use when the suite is green
-  and nobody has yet seen the feature work, before handing a ticket to QA, or before a release goes
-  out. Triggers on: "verify", "verify this works", "verify the mobile app change", "/atk:verify".
-argument-hint: "[module|paths|ticket|pr] [--ui] [--baseline [ref]] [--report-only] [--out <path>]"
+  three rounds with a named person rather than patching indefinitely. With `--env`, checks or
+  reproduces one ticket on a deployed development or staging environment, starting nothing and
+  changing nothing. Use when the suite is green and nobody has yet seen the feature work, before
+  handing a ticket to QA, before a release goes out, or to reproduce a reported defect on a shared
+  environment. Triggers on: "verify", "verify this works", "verify the mobile app change",
+  "reproduce this ticket on the dev environment", "check this fix on staging", "/atk:verify".
+argument-hint: "[module|paths|ticket|pr] [--env <name|url>] [--ui] [--baseline [ref|report]] [--report-only] [--out <path>]"
 ---
 
 # Verify on the Running System (`atk:verify`)
@@ -43,7 +46,9 @@ Dev runs this, on the local stack, before the change goes to review, and owns th
 deployed environment is not this skill's target: running the agreed cases there is
 `atk:run-cases`. The reviewer of the change accepts the report, reading it as input rather than as a verdict. Tech Lead is the name the ceiling escalates to, and the person who
 answers when the failure turns out to be a design question. SRE owns the environment when the run
-turns out not to be pointed at a local one. See `shared/team-roles.md`.
+turns out not to be pointed at a local one. Under `--env`, the environment owner, the row's
+`Provided by` or the person the target question named, is the person every stop names. See
+`shared/team-roles.md`.
 
 ## Invocation
 
@@ -56,7 +61,13 @@ turns out not to be pointed at a local one. See `shared/team-roles.md`.
 /atk:verify --baseline [ref] # Run the same cases on <ref> first, then on the working tree, and pair them
 /atk:verify --report-only    # Run and report, change no file but the run trace, even when a fix is obvious
 /atk:verify --out <path>     # Override the default output path
+/atk:verify <ticket> --env <name|url>   # Check or reproduce one ticket on a deployed non-production environment
 ```
+
+`--env` implies `--report-only`: no round of fix and retry runs, since a fix is only visible on the
+environment once the team deploys it. It combines with `--ui`, and with `--baseline`, whose before
+side is then an earlier `--env` report rather than a ref. `references/deployed-env.md` holds the
+procedure, and every step below that it changes points to it.
 
 `.atk/profile.md` is required, and specifically its `Verify` section. The file alone is not enough:
 this skill needs the start command, the readiness signal, where the logs go, the read-only data
@@ -67,6 +78,10 @@ worst evidence this skill can produce.
 Stop when either is missing, and use the matching sentence from `shared/project-profile.md`: the
 first one when there is no profile, the second when the profile is there but its `Verify` section is
 absent or still `TBD`. Change nothing, start nothing.
+
+Under `--env` none of that applies, since nothing is started: the skill is Required-soft, reads the
+Team section and, on a device client, the `App` line, and states in its report when no profile was
+found, per step 1 of `references/deployed-env.md`.
 
 Where the shape names member repositories, the section's `Runs from` field says which repository each
 block belongs to, and every command in that block runs from that repository's path. A block with no
@@ -125,13 +140,20 @@ every store the profile's `Shared stores` line names.
 Under `--baseline`, ask the questions of step 1 of `references/baseline-run.md` here, all of them,
 before anything is built.
 
+Under `--env`, the target, its confirmation and its refusals come from `shared/environment-safety.md`
+through step 1 of `references/deployed-env.md`, with the availability window, the video question and
+the browser and display of a headed run settled in the same turn. The local-only check, the data
+store check and the process inventory are skipped, and the report says why. The case as run and its
+precondition are settled by step 2 of that file before the first request.
+
 ### 2. Start and wait
 
 `references/runtime-checks.md` holds the order: what to start, how to know it is ready, and how to
 capture the logs from the first line rather than from the moment somebody thinks to look.
 
 Under `--baseline`, nothing starts here: step 4 of `references/baseline-run.md` starts each side in
-turn, the baseline first.
+turn, the baseline first. Under `--env`, nothing starts at all: the environment is already running,
+and this skill never deploys.
 
 Never treat a start command that returned as a ready application. Wait for the readiness signal the
 profile names, with a stated timeout, and report a timeout as a failure of this run rather than
@@ -166,6 +188,11 @@ takes like any other.
 A defect that shows as steps on a screen is recorded per Recording a screen defect in
 `references/ui-checks.md`, with or without `--ui`.
 
+Under `--env`, step 3 of `references/deployed-env.md` replaces the stores of the local stack: a data,
+queue or log assertion runs only through read access the person grants for this run, and a case
+without it lists its side effect in Not verified. No fixture is written; a step only a person can take
+waits for that person's signal, per `shared/environment-safety.md`.
+
 Under `--ui`, `references/ui-checks.md` adds the screen comparison: the widths to check, how to
 compare against the design, what counts as a difference and what does not, and the console errors to
 capture while doing it. The same three-round ceiling covers the whole run, not one ceiling per mode.
@@ -197,7 +224,8 @@ everywhere: an owner is a person.
 
 Under `--report-only` no round runs at all. The first failure is reported as found, no source file is
 touched, and `git status` proves it. The report itself is still written: that is the flag's output,
-not a change to the thing under verification.
+not a change to the thing under verification. `--env` implies it, per step 4 of
+`references/deployed-env.md`.
 
 ### 5. Clean up and report
 
@@ -207,6 +235,11 @@ from the profile, then clean up the shared stores and what the run created, per 
 used is deleted from the media path, per `references/ui-checks.md`. Then confirm the result rather than
 assuming the command worked. Cleanup is
 part of done, not an optional last step: see `## Process management`.
+
+Under `--env`, step 5 of `references/deployed-env.md` replaces the cleanup command: what the run
+itself started is stopped by its PID, the client session closed, and the files and data it made
+removed or kept with a reason. The outcome may be `blocked: environment unavailable`, which concludes
+nothing about the product. No run record is written.
 
 Write the report from `references/report-template.md`. It is the same report whether the run passed,
 failed, or escalated. A run that found nothing still records what was exercised and what was not,
@@ -261,7 +294,13 @@ it, and never emptied. `references/runtime-checks.md` holds all four, under Clea
 
 **Stop cleanly.** The profile's cleanup command first, then `SIGTERM`, and only then a hard kill.
 Stop only what this run started. Anything else on the machine belongs to the user or to another
-session, and this skill does not get to decide that it is stale.
+session, and this skill does not get to decide that it is stale. A process is stopped by the PID
+recorded when it started, after `ps` shows that PID still runs that command, never by a pattern: a
+`pkill -f` pattern can match the run's own shell.
+
+**Under `--env`**, no application is started, so the inventory is the statement of what the run did
+start, a browser, a recording script, the local page of a credential form, each with its command and
+PID, and that each was stopped, per step 5 of `references/deployed-env.md`.
 
 **Under `--baseline`**, the same inventory and cleanup run around each side, and the baseline's
 worktree is listed and removed like a process, per `references/baseline-run.md`.
@@ -326,3 +365,21 @@ is the reviewer's act, and the distance between those two is the whole reason th
 - [ ] Under `--baseline`, the person's tree was never checked out over, the local-only check ran in
       the worktree before its side started, the two sides never ran at once, and the report holds
       both commits, each pair with its verbatim lines, at least one control, and the cleanup outputs.
+
+Under `--env`, the items on the `Verify` section, the local-only check, the data store, the shared
+stores, the readiness signal, rounds and the code they changed do not apply, since nothing is started
+and nothing is fixed; the report says so once. In their place:
+
+- [ ] The target came from `shared/environment-safety.md`, was confirmed with its kind, URL, owner
+      and availability window, and no refusal of that file was skipped.
+- [ ] Nothing was started but what the report lists with its PID, and each of those was stopped by
+      that PID.
+- [ ] No round ran, and `git status` shows nothing touched but the report and the run trace.
+- [ ] Every side effect was asserted through read access the person granted, named with who
+      granted it, or is listed in Not verified.
+- [ ] Every step a person took names the person, the step, the backup and the restore line for a
+      write, and the time the run resumed after their signal.
+- [ ] No data the run did not create was changed, no wrong credential was submitted, and no
+      credential was written anywhere.
+- [ ] The outcome is reproduced, not reproduced, or `blocked: environment unavailable`, and no run
+      record was written.

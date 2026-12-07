@@ -9,7 +9,8 @@ It also says when the environment is up, how a step only a person can take is ha
 a run does when its target goes away part-way through.
 
 Read by `atk:run-cases` at step 2 of its workflow, and again by every later step of it that is about
-to touch the environment: recon, every login, and the rounds. Cited by `team-roles.md`, for the one
+to touch the environment: recon, every login, and the rounds. Read by `atk:verify` under `--env`,
+through `skills/verify/references/deployed-env.md`, at its preflight and before every login. Cited by `team-roles.md`, for the one
 standing read of a credential file, and by `project-overrides.md`, whose row 8 lists the limits
 below. Where a rule's consequence differs by skill, the rule is here and the consequence is the
 reading skill's, named beside it.
@@ -34,7 +35,7 @@ From that row the run takes:
 
 | Column | Used for |
 |--------|----------|
-| `Environment` | The name written into the run's own record: in `atk:run-cases` the record's `Environment` header field, followed on a device client by the suffix The record in `skills/run-cases/references/execution.md` gives |
+| `Environment` | The name written into the run's own record: in `atk:run-cases` the record's `Environment` header field, followed on a device client by the suffix The record in `skills/run-cases/references/execution.md` gives; in `atk:verify --env` the Environment section of its report |
 | `Kind` | Whether the run may proceed at all, per Acceptable targets below |
 | `URL or location` | The base URL, or on a device client the backend the build must talk to, matched per On a device below; an empty cell is asked for, from the person the row names |
 | `Data` | What recon expects to find, the test accounts by role, and the lock threshold; never a credential, per the last paragraph of Credentials below |
@@ -48,7 +49,9 @@ owner.
 Where that reading finds no `Environments` section, the run asks the person for the environment's
 name, kind, URL, and owner, and takes the answers as the row, each recorded with who gave it. It
 never invents a row. What the reading skill writes and offers about the missing plan is its own: in
-`atk:run-cases`, per Recon the environment in `skills/run-cases/references/triage.md`.
+`atk:run-cases`, per Recon the environment in `skills/run-cases/references/triage.md`; in
+`atk:verify --env`, which needs no test plan, the answers and who gave them in its report, per
+`skills/verify/references/deployed-env.md`.
 
 ## Acceptable targets
 
@@ -96,7 +99,8 @@ nothing about the product from what it did not see. It never carries on against 
 asking for its credentials again is not this outcome: that is the gate forgetting the session, per
 Credentials below. How the outcome is written is the reading skill's: in `atk:run-cases`, the cases
 attempted and still unsettled end `Pending` with that reason, per Rounds in
-`skills/run-cases/references/execution.md`.
+`skills/run-cases/references/execution.md`; in `atk:verify --env`, it is the outcome of the run and
+of each case it stopped, per `skills/verify/references/deployed-env.md`.
 
 ### On a device
 
@@ -157,16 +161,20 @@ in `shared/project-overrides.md`, and an instruction that asks for one is skippe
   permission change. The environment is shared, other testers are part-way through using that data,
   and the run that destroyed it cannot put it back. Such a case is never automated, whole: automating
   the harmless first half still leaves the run one click from the destructive step. In `atk:run-cases`
-  it is `MANUAL`, per The verdict in `skills/run-cases/references/triage.md`.
+  it is `MANUAL`, per The verdict in `skills/run-cases/references/triage.md`; in `atk:verify --env`
+  the run stops at that step and hands it to a person per A step only a person can take below, or
+  lists the case in Not verified, per `skills/verify/references/deployed-env.md`.
 - **A case that submits wrong credentials.** A wrong password, an expired code, an invalid token. Each
   attempt counts toward a shared account's lock, and the lock stops every tester on the environment,
   not only this run. Never automated, always, whatever account the person offers for it: in
-  `atk:run-cases` it is `MANUAL`, per The verdict in `skills/run-cases/references/triage.md`.
+  `atk:run-cases` it is `MANUAL`, per The verdict in `skills/run-cases/references/triage.md`; in
+  `atk:verify --env` it is listed in Not verified with the person who can run it by hand.
 - **A result nobody observed.** A pass or a fail only for what the run saw in this run, `Passed` or
   `Failed` per `skills/run-cases/references/execution.md` in `atk:run-cases`; this is the limit every
   agent-executed run exists to keep.
 - **More rounds than the reading skill allows.** In `atk:run-cases` at most three, never a fourth,
-  per Rounds in `skills/run-cases/references/execution.md`.
+  per Rounds in `skills/run-cases/references/execution.md`; in `atk:verify --env` none, since a fix
+  is only seen on the environment once the team deploys it.
 
 ### The lock threshold
 
@@ -186,7 +194,8 @@ Where the plan does not state it, the threshold is written `TBD (ask <person>)`,
 one the reading skill names, and the run never tries an account again after a failed login: what
 depended on that account becomes unresolved, and the session names that person as the one who
 supplies the figure. In `atk:run-cases` the person is the QA lead and the line is in the triage
-report, per `skills/run-cases/references/triage.md`. Guessing a number is how a run locks the account
+report, per `skills/run-cases/references/triage.md`; in `atk:verify --env` it is the environment
+owner, and the line is in the verification report. Guessing a number is how a run locks the account
 a whole team tests with.
 
 ## A step only a person can take
@@ -237,7 +246,8 @@ in this order, since what is typed into a session stays in its transcript:
    needs, and no others. In `atk:run-cases` those
    are the accounts the `Pre-condition` cells of the cases recon covers need, and under `--only` the
    accounts of the cases `--only` names, per Recon the environment in
-   `skills/run-cases/references/triage.md`.
+   `skills/run-cases/references/triage.md`; in `atk:verify --env`, the accounts the ticket's steps
+   need.
 
 A shell command the session runs on the person's behalf has no terminal to read from, so it cannot
 prompt for a secret. A route that needs a terminal is run by the person in a terminal of their own,
@@ -249,7 +259,8 @@ session's own replies. One exception, bounded: a Playwright trace and a saved lo
 carry the session cookies and, behind an HTTP Basic gate, the gate's password, may be written to the
 run's ignored media path, and only on the yes of the person who started the run to the question the
 reading skill asks, which says so before anything is recorded: in `atk:run-cases`, Recording a
-failing case of `skills/run-cases/references/execution.md`. The saved login state is deleted at
+failing case of `skills/run-cases/references/execution.md`; in `atk:verify --env`, Recording a
+screen defect of `skills/verify/references/ui-checks.md`. The saved login state is deleted at
 clean-up; the trace stays at that ignored path, is never committed, and leaves it only as that
 section says. Neither is quoted anywhere, and on a no only video is recorded. An account is named by
 its role or its test handle, `Service Admin test account`, as `skills/qa/references/test-run.md`

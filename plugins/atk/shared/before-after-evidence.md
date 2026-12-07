@@ -52,7 +52,9 @@ verbatim lines are what keeps it.
   cheapest evidence that a client sees nothing different.
 - **A row that cannot run** says so, with the reason: a branch the local stack cannot trigger, a
   defect that shows only on a deployed environment, no running stack at all. The gap is stated,
-  never left out.
+  never left out. On a deployed environment the pair is made by `atk:verify --env --baseline`, with
+  an earlier report on that environment as the before side, once the fix is deployed; until then the
+  row says the fix is not yet deployed.
 - **A build or type error** has the compiler's output as its pair: the error before, the clean
   result after.
 
@@ -94,7 +96,8 @@ was proposed and why it was not produced.
   person confirms it was scrubbed, per The data a record must not carry. It cannot be confirmed by
   watching it: a person who watched the video has not seen the trace. On a deployed environment a
   trace and a saved login state are kept only on the person's yes to a question that says so, per
-  `skills/run-cases/references/execution.md`; otherwise the video alone is kept.
+  the one exception in Credentials of `shared/environment-safety.md`; otherwise the video alone is
+  kept.
 - **Recording and real data.** On the local stack, or on an environment the test plan's `Kind` cell
   names `development`, recording needs no further question. On any other environment, the run asks
   first whether its data is real and whether it may be recorded, and records nothing until the

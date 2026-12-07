@@ -129,6 +129,10 @@ result.
   covers a screenshot.
 - **Under `--baseline`.** Both sides are recorded the same way, and the report links the two side by
   side.
+- **Under `--env`.** On a deployed environment, whether video can be recorded is settled at step 1,
+  before the run, and the recording question is asked on any kind but `development`. The delivered
+  video is cut to the reproduction at the points the run's own signals give, and the uncut one stays
+  at the media path until the person confirms the cut, per step 3 of `references/deployed-env.md`.
 - **Where it goes, and who sees it.** The media path of `shared/before-after-evidence.md`, never
   beside the committed record, unlike a screenshot. The report links it. When attaching a trace to a
   pull request or an issue is asked about, the question says a trace holds the network log of every

@@ -326,12 +326,14 @@ Eighteen are contracts between a named handful of skills rather than kit-wide ru
   `atk:run-cases` for recording a failing case.
 - `plugins/atk/shared/environment-safety.md`: what a run on a deployed environment may and may not
   do: where its target comes from, with or without a test plan, the deployed targets it accepts and
-  the refusals of production and of the local stack, a row with no usable `Kind`, the checks on a
-  device client, what the run never does whatever the person asks, the lock threshold, and where
-  credentials may come from and where they never go. Read by `atk:run-cases` for its target and
-  every login, by rule 9 of `team-roles.md` for the one standing read of a credential file, and by
-  row 8 of `project-overrides.md`. It moved out of `atk:run-cases`' references so that a second
-  skill reaching a deployed environment reads the same limits rather than a copy of them.
+  the refusals of production and of the local stack, when the environment is up, a target lost
+  part-way through, a row with no usable `Kind`, the checks on a device client, what the run never
+  does whatever the person asks, the lock threshold, how a step only a person can take is handed
+  over, and where credentials may come from and where they never go. Read by `atk:run-cases` for
+  its target and every login, by `atk:verify --env` for the same, by rule 9 of `team-roles.md` for
+  the one standing read of a credential file, and by row 8 of `project-overrides.md`. It moved out
+  of `atk:run-cases`' references so that a second skill reaching a deployed environment reads the
+  same limits rather than a copy of them.
 
 The last two describe files that do not ship with the kit at all:
 
