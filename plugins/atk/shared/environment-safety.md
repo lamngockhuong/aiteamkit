@@ -5,6 +5,9 @@ target acceptable, what the run refuses whatever the person asks, and how creden
 Referenced from `skills/<name>/SKILL.md` and its references as `shared/environment-safety.md`, which
 is `../../shared/environment-safety.md` relative to a skill file.
 
+It also says when the environment is up, how a step only a person can take is handed over, and what
+a run does when its target goes away part-way through.
+
 Read by `atk:run-cases` at step 2 of its workflow, and again by every later step of it that is about
 to touch the environment: recon, every login, and the rounds. Cited by `team-roles.md`, for the one
 standing read of a credential file, and by `project-overrides.md`, whose row 8 lists the limits
@@ -58,8 +61,8 @@ The run proceeds only when both hold:
    pick, per The device and the app are there below, and the build's variant, read from the device
    the reading skill confirmed or given by the person in answer to this question, and the
    backend it was read to use, per On a device below. The same question asks whether another run or another tester is using the
-   row's test accounts now, for The lock threshold below. The confirmation is asked once per run,
-   before the first request.
+   row's test accounts now, for The lock threshold below, and when the environment is up, per When
+   the environment is up below. The confirmation is asked once per run, before the first request.
 
 It stops, and changes nothing, in each of these cases:
 
@@ -73,6 +76,27 @@ It stops, and changes nothing, in each of these cases:
 A private-network address is not a local one: a development environment often lives on one. The
 question is whether the address is this machine, not whether it is public, which is why the
 emulator's alias for the host loopback is local.
+
+### When the environment is up
+
+A development or staging environment may run on a schedule, switched off at night or at the weekend,
+and nothing on disk may say so. Unless the row's `Data` cell states when it is up, the confirmation
+question above also asks when the environment is up and who runs its schedule. The answer goes into
+the run's own record and its log, with who gave it. A run that cannot finish inside the window says
+so before its first request, not after the environment went away. The answer is never taken as a
+promise: reachability is still checked before the first request and again after every step a person
+takes, per A step only a person can take below.
+
+### A target lost part-way through
+
+Reachability lost after the run started, every page answering `5xx` or no answer at all, stops the
+run with the outcome `blocked: environment unavailable`, which is neither a pass nor a fail. The
+session names the environment owner, and the window where one was given, and the run concludes
+nothing about the product from what it did not see. It never carries on against another row. A gate
+asking for its credentials again is not this outcome: that is the gate forgetting the session, per
+Credentials below. How the outcome is written is the reading skill's: in `atk:run-cases`, the cases
+attempted and still unsettled end `Pending` with that reason, per Rounds in
+`skills/run-cases/references/execution.md`.
 
 ### On a device
 
@@ -165,25 +189,59 @@ supplies the figure. In `atk:run-cases` the person is the QA lead and the line i
 report, per `skills/run-cases/references/triage.md`. Guessing a number is how a run locks the account
 a whole team tests with.
 
+## A step only a person can take
+
+Some steps a run needs it may not take itself: a write to a data store, a feature flag switched, a
+fresh account made by an administrator, a state only a batch sets. Such a step is handed to a person,
+and the hand-off carries all of these:
+
+- **The person, by name.** The person the reading skill names, or the environment owner; never "the
+  team", per rule 1 of `shared/team-roles.md`.
+- **The exact step.** The command to run, or the path through the screens, control by control.
+- **For a write to a data store, a backup and a way back.** A read-before-write query whose output
+  the person keeps, and a restore statement that puts back what that query read, both prepared by the
+  run and both run by the person. The run never runs the write, the backup or the restore itself.
+- **The signal.** The run waits for an explicit word from that person that the step is done and what
+  they saw. Silence, or time passing, is not the signal.
+
+When the signal comes, the run records the time it resumed and what the person reported, and checks
+reachability again, per Acceptable targets above, before its next request. A step nobody does leaves
+what depended on it unresolved, never assumed done. Where a step a person takes happens inside the
+client, a one-time code or a CAPTCHA, the reading skill's own rule for it applies as well: in
+`atk:run-cases`, A step a person does in `skills/run-cases/references/execution.md`.
+
 ## Credentials
 
 The run needs accounts, and often a gate in front of the application, such as HTTP Basic
 authentication, before the application's own login. A gate of that kind sits in front of a browser;
 on a device client, a gate in front of the backend is the reachability check's, below, and a
-sign-in screen inside the app is a login like any other. Credentials come from one of two places, the
-first preferred, since what is typed into a session stays in its transcript:
+sign-in screen inside the app is a login like any other. Credentials come from one of three places,
+in this order, since what is typed into a session stays in its transcript:
 
-1. **Read from a file the project keeps for this purpose**, when the person names one. A file inside
+1. **Typed by the person into a local form that records nothing**, wherever the browser automation
+   shows the person a window. The run opens a page served from this machine in a browser context of
+   its own, apart from the one under test, and takes no screenshot, video, trace or snapshot of it.
+   The person types the values there. A script of the automation reads the fields and hands the
+   values to the client session in the same call, holding them in memory only, and returns nothing
+   that contains them: the values are never read back into the session, the transcript or a file.
+   The context is closed once the values are taken. Where the automation shows no window, this route
+   is not offered.
+2. **Read from a file the project keeps for this purpose**, when the person names one. A file inside
    a repository is opened only when `git check-ignore -q <path>` succeeds; a file the repository
    would commit is not read, and the session says why. A file outside every repository, where
    `git check-ignore` answers that it is not in one, is read. A credential in a committable file is
    already a leak, and reading it would carry it into the run. This is the one standing read of a
    credential file that rule 9 of `shared/team-roles.md` allows, and the rest of that rule still
    holds: what is read is used, never quoted.
-2. **Asked in the session**, for the accounts the run needs, and no others. In `atk:run-cases` those
+3. **Asked in the session**, last, for what neither route above can carry, for the accounts the run
+   needs, and no others. In `atk:run-cases` those
    are the accounts the `Pre-condition` cells of the cases recon covers need, and under `--only` the
    accounts of the cases `--only` names, per Recon the environment in
    `skills/run-cases/references/triage.md`.
+
+A shell command the session runs on the person's behalf has no terminal to read from, so it cannot
+prompt for a secret. A route that needs a terminal is run by the person in a terminal of their own,
+and the session takes only its outcome, never the value.
 
 Wherever a credential came from, it is never written anywhere: not into the triage report or any
 other report the run writes, the run log, the record, a defect, a commit message, an issue, or the
@@ -201,7 +259,17 @@ A gate in front of the application is passed before the first page of the applic
 the reachability check included: a `401` carrying a `WWW-Authenticate` header on the first request is
 the gate, not an environment that is down, so the gate's credentials are asked for, the gate is
 passed, and the check is made behind it. The gate is passed again whenever the client session is
-reset. Where it is passed by putting the credentials in the first URL, the password is
+reset.
+
+Browser automation shows no prompt for such a gate. The gate's credentials go into the browser
+context's own option for HTTP authentication, set before the first navigation, wherever the
+automation offers one. Without it the navigation fails with an error such as
+`net::ERR_INVALID_AUTH_CREDENTIALS` rather than a `401` page. That error, like a `401` carrying
+`WWW-Authenticate`, is the gate: it never makes the target unreachable, and the run never retries
+it with a guess. A wrong gate password leads only to a question to the person who gave it.
+
+Where the automation has no such option and the gate is passed by putting the credentials in the
+first URL, the password is
 percent-encoded (`@` as `%40`, `#` as `%23`, `/` as `%2F`), since an unencoded `@` sends the
 navigation to another host. That URL is never logged and never captured in a screenshot. A `401`, or
 a credential prompt part-way through the run, is the gate forgetting the session, never a defect:

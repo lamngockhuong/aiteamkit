@@ -84,6 +84,12 @@ every other failed login on that account in this run, and the asking stops when 
 reach the threshold; the account's cases end `Pending` with that reason. A question nobody answers
 leaves its cases unresolved, and the run carries on with the rest. A challenge is never a `Failed`.
 
+A step outside the client, the state a `SEMI-2` case reads that only a write to a data store or a
+batch produces, or a fresh account, is handed over per A step only a person can take in
+`shared/environment-safety.md`: the named person, the exact command or path, for a write the
+read-before-write query and the restore statement the run prepared, and the run resumes only on that
+person's signal, after checking the environment is still reachable.
+
 ### A tool call the harness refuses
 
 The harness may refuse a click whose label sounds destructive even where the handler only opens a
@@ -126,9 +132,11 @@ A `5xx` from the very request a case checks, repeated on the re-run from a clean
 obstacle but the result: the case is `Failed`, and its defect carries the status and the body. So is
 a crash of the app in the case's own steps on a device, repeated on a re-run at once from a clean
 state, its defect carrying the steps; a crash seen once leaves the case unresolved for the round. A `5xx`
-on every page, or an environment that stops answering part-way through, is the environment down: the
-rounds stop there, the owner is named as in Acceptable targets of `shared/environment-safety.md`,
-and the run goes to clean-up with every attempted, unsettled case `Pending` for that reason.
+on every page, or an environment that stops answering part-way through, is the environment down, the
+outcome `blocked: environment unavailable` of A target lost part-way through in
+`shared/environment-safety.md`: the rounds stop there, the owner is named as in Acceptable targets of
+that file, and the run goes to clean-up with every attempted, unsettled case `Pending` for that
+reason.
 
 Where the kind is unclear, treat it as retryable and let the next round decide: a case that fails the
 same way twice is evidence, and one called objective on a guess silently leaves the run.
