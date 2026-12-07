@@ -616,7 +616,7 @@ nó hỏi tên, loại, URL, người phụ trách của môi trường và gi�
 khi nhóm đã deploy. Case đã chạy được trích nguyên từ ticket, và điều kiện đầu được dựng từ mã nguồn
 trước tiên. Tác dụng phụ chỉ được khẳng định qua quyền đọc mà người dùng cấp, còn bước chỉ một người
 làm được, như ghi vào cơ sở dữ liệu, phải chờ người đó báo xong. Kết cục là tái hiện được, không tái
-hiện được, hoặc `blocked: environment unavailable`, và đầu ra là báo cáo kiểm chứng, không bao giờ là
+hiện được, `fix not deployed`, hoặc `blocked: environment unavailable`, và đầu ra là báo cáo kiểm chứng, không bao giờ là
 run record. Sau khi bản sửa được deploy, `--env --baseline <báo cáo đó>` cho ra cặp trước và sau.
 
 ---

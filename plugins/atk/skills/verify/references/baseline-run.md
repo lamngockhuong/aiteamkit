@@ -185,7 +185,9 @@ from. None of the steps above runs: no worktree is made, nothing is copied, noth
   of another ticket, is refused with the reason; one that ran on another environment is asked about,
   since two environments compared in one run are out of this skill's scope.
 - **The environment matches.** The run confirms the target as step 1 of
-  `references/deployed-env.md` does, and checks that its name, kind and URL are the earlier report's.
+  `references/deployed-env.md` does, and checks that its name, kind and URL are the earlier report's;
+where the earlier report redacted its host, the person confirms that it is the same environment, and
+the report says the match rests on their word.
   It names both builds, the earlier report's and the one the environment shows now; the same build
   on both sides means the fix is not deployed yet, and the run says so before any case.
 - **The before side is reused, verbatim.** The earlier report's case as run, its evidence and its

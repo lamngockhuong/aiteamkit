@@ -605,8 +605,8 @@ name, kind, URL, owner and when it is up. It starts nothing, writes no fixture a
 fix and retry, since a fix is seen there only once the team deploys it. The case as run is quoted
 from the ticket and its precondition is built from the code first; a side effect is asserted only
 through read access the person grants, and a step only a person can take, a database write among
-them, waits for that person's word. The outcome is reproduced, not reproduced, or
-`blocked: environment unavailable`, and the output is a verification report, never a run record.
+them, waits for that person's word. The outcome is reproduced, not reproduced, `fix not deployed`,
+or `blocked: environment unavailable`, and the output is a verification report, never a run record.
 After the fix is deployed, `--env --baseline <that report>` gives the before-and-after pair.
 
 ---

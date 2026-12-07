@@ -93,8 +93,10 @@ there.
 
 A development or staging environment may run on a schedule, switched off at night or at the weekend,
 and nothing on disk may say so. Unless the row's `Data` cell states when it is up, the confirmation
-question above also asks when the environment is up and who runs its schedule. The answer goes into
-the run's own record and its log, with who gave it. A run that cannot finish inside the window says
+question above also asks when the environment is up and who runs its schedule. The answer is kept
+with who gave it where the reading skill keeps its target: in `atk:run-cases`, the triage report,
+per The triage report in `skills/run-cases/references/triage.md`; in `atk:verify --env`, the
+report's Environment section and its progress log. A run that cannot finish inside the window says
 so before its first request, not after the environment went away. The answer is never taken as a
 promise: reachability is still checked before the first request and again after every step a person
 takes, per A step only a person can take below.

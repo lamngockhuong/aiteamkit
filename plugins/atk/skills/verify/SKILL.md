@@ -247,8 +247,9 @@ part of done, not an optional last step: see `## Process management`.
 
 Under `--env`, step 5 of `references/deployed-env.md` replaces the cleanup command: what the run
 itself started is stopped by its PID, the client session closed, and the files and data it made
-removed or kept with a reason. The outcome may be `blocked: environment unavailable`, which concludes
-nothing about the product. No run record is written.
+removed or kept with a reason. The outcome may be `fix not deployed`, when the environment's build
+lacks the fix being checked, or `blocked: environment unavailable`; neither concludes anything about
+the product. No run record is written.
 
 Write the report from `references/report-template.md`. It is the same report whether the run passed,
 failed, or escalated. A run that found nothing still records what was exercised and what was not,
@@ -390,5 +391,5 @@ and nothing is fixed; the report says so once. In their place:
       write, and the time the run resumed after their signal.
 - [ ] No data the run did not create was changed, no wrong credential was submitted, and no
       credential was written anywhere.
-- [ ] The outcome is reproduced, not reproduced, or `blocked: environment unavailable`, and no run
-      record was written.
+- [ ] The outcome is reproduced, not reproduced, `fix not deployed`, or
+      `blocked: environment unavailable`, and no run record was written.

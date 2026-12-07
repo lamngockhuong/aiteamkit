@@ -8,7 +8,8 @@ skill file.
 
 Cited by `fix`, for section 6c of its report and the runtime sample of step 0 of its investigation,
 and by `verify`, for the paired cases of `--baseline` through `skills/verify/references/baseline-run.md`
-and for recording a screen defect through `skills/verify/references/ui-checks.md`, and by
+and for recording a screen defect through `skills/verify/references/ui-checks.md` and, under
+`--env`, `skills/verify/references/deployed-env.md`, and by
 `run-cases`, for recording a failing case through `skills/run-cases/references/execution.md`.
 
 A red test that turns green proves a cause to a reviewer who reads code. It does not show a person

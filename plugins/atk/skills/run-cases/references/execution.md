@@ -88,7 +88,8 @@ A step outside the client, the state a `SEMI-2` case reads that only a write to 
 batch produces, or a fresh account, is handed over per A step only a person can take in
 `shared/environment-safety.md`: the named person, the exact command or path, for a write the
 read-before-write query and the restore statement the run prepared, and the run resumes only on that
-person's signal, after checking the environment is still reachable.
+person's signal, after checking the environment is still reachable. The restore goes back to the same
+person at Clean-up, or at once when the write failed or touched rows it should not have.
 
 ### A tool call the harness refuses
 
@@ -205,7 +206,9 @@ far as the stop allows, so the record can say what the run left behind:
    app session, leaving the device and the build as the person brought them, apart from the app
    data cleared, which the run log lists. Delete a saved login state at the run's media path, and
    write into the run log that it was deleted.
-4. Write what was left, by identifier and why, into the run log, and carry the same list into the
+4. Hand each restore a person's write left owed back to that person, and write into the run log
+   whether they ran it or kept the change, and why.
+5. Write what was left, by identifier and why, into the run log, and carry the same list into the
    record's `In short`, with the environment owner named beside it: a teammate who finds marked data
    next week has to find it in a committed file, and the owner is who decides when it goes.
 

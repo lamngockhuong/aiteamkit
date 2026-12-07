@@ -213,8 +213,9 @@ names the owner and the window and concludes nothing about the product. A case t
 the environment went away is never written as not reproduced.
 
 **What leaves the run.** The report and its screenshots are committed, and the report is offered as
-a ticket comment, so everything they carry from the environment passes The data a record must not
-carry in `skills/qa/references/test-run.md` first:
+a ticket comment, so everything they carry from the environment, and from the ticket or the defect
+report quoted as The case as run, passes The data a record must not carry in
+`skills/qa/references/test-run.md` first:
 
 - every Sent, Received and Asserted value, with an `Authorization`, `Cookie` or `Set-Cookie` header,
   and any token, always written `<redacted: kind>`;
