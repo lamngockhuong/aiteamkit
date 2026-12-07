@@ -36,5 +36,8 @@
   { "query": "review the security of this release before it goes out", "should_trigger": false },
   { "query": "the order total is wrong on staging, find the cause and fix it", "should_trigger": false },
   { "query": "write the release notes and the deploy checklist for 2.4", "should_trigger": false },
-  { "query": "昨日テスターが手動で実施したテスト結果を記録して", "should_trigger": false }
+  { "query": "昨日テスターが手動で実施したテスト結果を記録して", "should_trigger": false },
+  { "query": "reproduce issue 812 on the dev environment and record a video of it, don't fix anything yet", "should_trigger": false },
+  { "query": "tái hiện ticket 812 trên môi trường dev và quay video lại giúp mình, chưa sửa gì cả", "should_trigger": false },
+  { "query": "チケット812の不具合をdev環境で再現して動画を撮って、まだ直さないで", "should_trigger": false }
 ]

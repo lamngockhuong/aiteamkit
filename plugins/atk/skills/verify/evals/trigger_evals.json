@@ -37,5 +37,12 @@
   { "query": "STG環境でテストケースを実行して", "should_trigger": false },
   { "query": "run the written test cases on the Android app on my phone against the DEV environment", "should_trigger": false },
   { "query": "chạy bộ test case đã viết trên app Android ở máy ảo, với môi trường DEV", "should_trigger": false },
-  { "query": "書いたテストケースをAndroidエミュレータのアプリでSTG環境に対して実行して", "should_trigger": false }
+  { "query": "書いたテストケースをAndroidエミュレータのアプリでSTG環境に対して実行して", "should_trigger": false },
+  { "query": "reproduce issue 812 on the dev environment and record a video of it, don't fix anything yet", "should_trigger": true },
+  { "query": "tái hiện ticket 812 trên môi trường dev và quay video lại giúp mình, chưa sửa gì cả", "should_trigger": true },
+  { "query": "チケット812の不具合をdev環境で再現して動画を撮って、まだ直さないで", "should_trigger": true },
+  { "query": "check that my fix for ticket 812 works on the deployed staging environment before I hand it to QA", "should_trigger": true },
+  { "query": "kiểm tra giúp mình bản sửa cho ticket 812 đã chạy đúng trên môi trường staging đã deploy chưa, trước khi chuyển cho QA", "should_trigger": true },
+  { "query": "チケット812の修正がデプロイ済みのstaging環境で動くか、QAに渡す前に確認して", "should_trigger": true },
+  { "query": "/atk:verify 812 --env dev", "should_trigger": true }
 ]
