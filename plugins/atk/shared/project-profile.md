@@ -286,7 +286,7 @@ or incomplete.
 
 | Group | Skills | Behavior when the profile is missing |
 |-------|--------|--------------------------------------|
-| Required | implement, fix, verify | Stop. Say what is missing and that `/atk:init` creates it. Change nothing. |
+| Required | implement, fix, verify (but `verify --env`) | Stop. Say what is missing and that `/atk:init` creates it. Change nothing. |
 | Required-soft | orchestrate, plan, review, qa, run-cases, security, release, convention, spec | Continue, and state in the artifact that no profile was found, so every command and path in it is a guess. |
 | Not needed | tailor, intake, catchup, estimate, design-doc, breakdown, incident, retro, onboard, handover | Never mention the profile. |
 
@@ -332,6 +332,11 @@ compile check. Saying so in the review is honest; skipping it silently is not.
 
 A skill in the Required group checks for the section it actually uses, not merely for the file.
 `atk:verify` without the Verify section is as blocked as `atk:verify` with no profile at all.
+
+`atk:verify --env` is Required-soft. On a deployed environment it starts nothing, so the Verify
+section's `Start`, `Ready when`, `Logs`, `Prepare`, `Shared stores`, `Cleanup` and `Local only`
+lines have nothing to do; it reads the Team section and, on a device client, the `App` line, and
+without a profile it continues and says so in its report.
 
 ### The sentence to use
 

@@ -142,7 +142,7 @@ records why the choice is the team's and why it is not in the agent file.
 
 ## The `shared/` layer
 
-Twenty-three files hold what skills would otherwise repeat. The first three are cited by all 25:
+Twenty-four files hold what skills would otherwise repeat. The first three are cited by all 25:
 
 - `plugins/atk/shared/team-roles.md`: the role table and the ten rules every skill follows.
 - `plugins/atk/shared/artifact-paths.md`: the default output path per skill, how a language-partitioned docs
@@ -164,7 +164,7 @@ rule 10 of `team-roles.md` asks for:
   agent's CLI, can still be read afterwards, and `atk:tailor --feedback` is the only skill that
   judges what a trace means.
 
-Seventeen are contracts between a named handful of skills rather than kit-wide rules:
+Eighteen are contracts between a named handful of skills rather than kit-wide rules:
 
 - `plugins/atk/shared/review-checklist.md`: where a project keeps its conventions and the order that resolves
   it, the rule record format that `atk:convention` writes and `atk:review` cites by ID, the rule
@@ -203,8 +203,9 @@ Seventeen are contracts between a named handful of skills rather than kit-wide r
   several questions in a single prompt. It draws the line the kit had drawn only one way before: a
   capability the harness itself ships may be named and used, a command belonging to another kit may
   not, because the first is there for everyone who installed atk on that harness and the second is
-  not. Cited by `atk:verify` for device automation, and by `atk:run-cases` for browser automation and
-  device automation, which are neither: each
+  not. Cited by `atk:verify` for device automation, and under `--env` for browser automation, which
+  it degrades without, and by `atk:run-cases` for browser automation and device automation, which are
+  neither: each
   is named by what it does and never by the plugin or server supplying it, and the one the run's
   client needs is the one capability whose absence stops a skill, since for that skill the browser or
   the app on a device is the work and doing it by hand is `atk:qa --record`.
@@ -315,15 +316,28 @@ Seventeen are contracts between a named handful of skills rather than kit-wide r
   read without opening a file rule 9 keeps unread, the order of assertions, a field the hierarchy
   cannot name, the rules for a real device, the status-bar check on screenshots, element
   lists and screen recordings, a system dialog the case does not name, and text on the device read as evidence. It holds the method both device clients use; which way each skill's target rule points
-  stays in that skill. Cited by `atk:verify` and `atk:run-cases` for their device clients.
+  stays in that skill. Cited by `atk:verify` and `atk:run-cases` for their device clients, and by
+  `environment-safety.md` for the checks on a device client.
 - `plugins/atk/shared/before-after-evidence.md`: how a run shows what the system did before a
   change and what it does after it: one row per changed behaviour, the same form on both sides, the
   verbatim output below the table and beside every summary, a control, a row that cannot run stated,
   the form proposed from where the defect shows with text always present, synthetic values and the
   mask, and media at an ignored path, recorded elsewhere than local or development only on the person's
   word. Cited by `atk:fix` for section 6c of its report and the runtime sample of its step 0, and
-  by `atk:verify` for the paired cases of `--baseline` and for recording a screen defect, and by
+  by `atk:verify` for the paired cases of `--baseline`, for recording a screen defect and for the
+  recording question under `--env`, and by
   `atk:run-cases` for recording a failing case.
+- `plugins/atk/shared/environment-safety.md`: what a run on a deployed environment may and may not
+  do: where its target comes from, with or without a test plan, the deployed targets it accepts and
+  the refusals of production and of the local stack, when the environment is up, a target lost
+  part-way through, a row with no usable `Kind`, the checks on a device client, what the run never
+  does whatever the person asks, the lock threshold, how a step only a person can take is handed
+  over, and where credentials may come from and where they never go. Read by `atk:run-cases` for
+  its target and every login, by `atk:verify --env` for the same, by rule 9 of `team-roles.md` for
+  the one standing read of a credential file, by row 8 of `project-overrides.md`, and by
+  `before-after-evidence.md` for the one exception that lets a trace be kept. It moved out
+  of `atk:run-cases`' references so that a second skill reaching a deployed environment reads the
+  same limits rather than a copy of them.
 
 The last two describe files that do not ship with the kit at all:
 

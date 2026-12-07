@@ -140,7 +140,7 @@ ghi lý do lựa chọn này thuộc về đội và vì sao nó không nằm tr
 
 ## Lớp `shared/`
 
-Hai mươi ba file giữ những gì các skill sẽ phải lặp lại. Ba file đầu được cả 25 skill trích dẫn:
+Hai mươi bốn file giữ những gì các skill sẽ phải lặp lại. Ba file đầu được cả 25 skill trích dẫn:
 
 - `plugins/atk/shared/team-roles.md`: bảng vai trò và mười nguyên tắc mà mọi skill tuân theo.
 - `plugins/atk/shared/artifact-paths.md`: đường dẫn output mặc định theo từng skill, cách một cây docs chia theo
@@ -162,7 +162,7 @@ nguyên tắc 10 của `team-roles.md` đòi hỏi:
   subagent hay trong CLI của agent khác, vẫn đọc lại được về sau, và chỉ `atk:tailor --feedback` mới
   đánh giá một trace có ý nghĩa gì.
 
-Mười bảy file tiếp theo là hợp đồng giữa một nhóm skill có tên cụ thể, không phải nguyên tắc toàn kit:
+Mười tám file tiếp theo là hợp đồng giữa một nhóm skill có tên cụ thể, không phải nguyên tắc toàn kit:
 
 - `plugins/atk/shared/review-checklist.md`: nơi một dự án đặt quy ước của mình và thứ tự tra ra nơi đó, định
   dạng bản ghi quy tắc mà `atk:convention` viết ra và `atk:review` trích dẫn theo ID, luật rằng một
@@ -199,7 +199,8 @@ Mười bảy file tiếp theo là hợp đồng giữa một nhóm skill có t�
   gửi được nhiều câu hỏi trong cùng một lần. Nó vạch một ranh giới mà trước đây kit chỉ vạch theo
   một chiều: khả năng do chính harness cung cấp thì được gọi tên và được dùng, còn lệnh thuộc về
   một kit khác thì không, vì thứ nhất có sẵn với mọi đội đã cài atk trên harness đó, còn thứ hai
-  thì không. `atk:verify` trích dẫn file này cho khả năng tự động hoá thiết bị, `atk:run-cases` cho khả năng
+  thì không. `atk:verify` trích dẫn file này cho khả năng tự động hoá thiết bị, và dưới `--env` cho
+  khả năng tự động hoá trình duyệt mà thiếu nó thì skill vẫn chạy phần còn lại, `atk:run-cases` cho khả năng
   tự động hoá trình duyệt và tự động hoá thiết bị, những thứ không thuộc loại nào ở trên: mỗi thứ được gọi theo việc nó làm, không bao giờ theo tên
   plugin hay server cung cấp nó, và thứ mà client của lần chạy cần là khả năng duy nhất mà thiếu nó thì
   một skill phải dừng, vì với skill đó trình duyệt hay app trên thiết bị chính là công việc, còn làm
@@ -313,15 +314,28 @@ Mười bảy file tiếp theo là hợp đồng giữa một nhóm skill có t�
   thanh trạng thái trên ảnh chụp màn hình, danh sách phần tử và bản quay màn hình, một hộp thoại hệ thống mà case không
   nhắc tới, và chữ trên thiết bị được đọc như bằng chứng. File giữ cách làm mà cả hai client
   thiết bị dùng chung; quy tắc đích của mỗi skill hướng về phía nào thì vẫn nằm trong skill đó. `atk:verify`
-  và `atk:run-cases` trích dẫn file này cho client thiết bị của mình.
+  và `atk:run-cases` trích dẫn file này cho client thiết bị của mình, `environment-safety.md` trích dẫn
+  nó cho các bước kiểm với client là thiết bị.
 - `plugins/atk/shared/before-after-evidence.md`: lượt chạy cho thấy hệ thống đã làm gì trước một
   thay đổi và làm gì sau nó: mỗi hành vi bị đổi một hàng, hai phía cùng một dạng, output nguyên văn
   đặt dưới bảng và đi kèm mọi bản tóm tắt, một case đối chứng, hàng không chạy được thì ghi lý do,
   dạng bằng chứng được đề xuất theo nơi lỗi lộ ra và luôn có văn bản, giá trị tổng hợp và bước che
   giá trị, cùng media ở một đường dẫn bị git bỏ qua, còn quay trên môi trường khác local hay
   development thì chỉ khi người dùng đồng ý. `atk:fix` trích dẫn file này cho mục 6c của báo cáo và mẫu
-  runtime ở bước 0, `atk:verify` trích dẫn cho các case theo cặp của `--baseline`
-  và cho việc quay lại lỗi trên màn hình, `atk:run-cases` trích dẫn cho việc quay lại case thất bại.
+  runtime ở bước 0, `atk:verify` trích dẫn cho các case theo cặp của `--baseline`,
+  cho việc quay lại lỗi trên màn hình và cho câu hỏi về việc quay dưới `--env`, `atk:run-cases` trích dẫn cho việc quay lại case thất bại.
+- `plugins/atk/shared/environment-safety.md`: một lượt chạy trên môi trường đã deploy được và không
+  được làm gì. File nói môi trường đích lấy từ đâu, khi có hay không có test plan, đích đã deploy nào
+  được chấp nhận, vì sao từ chối production và stack chạy trên máy này, môi trường chạy vào giờ nào,
+  và lượt chạy làm gì khi môi trường mất giữa chừng. File cũng giữ cách xử lý dòng không có `Kind`
+  dùng được và các bước kiểm với client là thiết bị. Ngoài ra là những việc lượt chạy không bao giờ
+  làm dù người dùng yêu cầu, ngưỡng khoá tài khoản, cách giao một bước chỉ người mới làm được, và
+  credential được lấy từ đâu, không bao giờ được ghi vào đâu. `atk:run-cases` và `atk:verify --env` đọc file này cho
+  môi trường đích và mỗi lần đăng nhập, nguyên tắc 9 trong `team-roles.md` đọc nó cho lần đọc thường
+  trực duy nhất một file credential, hàng 8 của `project-overrides.md` dẫn tới nó, và
+  `before-after-evidence.md` dẫn tới ngoại lệ duy nhất cho phép giữ một bản trace. File được
+  chuyển ra khỏi references của `atk:run-cases` để skill thứ hai chạm tới môi trường đã deploy đọc
+  chung các giới hạn đó thay vì một bản sao.
 
 Hai file cuối mô tả những file không đi kèm kit:
 

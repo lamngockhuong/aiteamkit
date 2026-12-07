@@ -3,7 +3,8 @@
 Loaded by `atk:qa` in steps 4 and 5, under `--master`, and on any run that writes or reads a plan:
 the default run, `--plan`, `--regression`, `--update`, and `--retest`, which read the Regression
 section, and `--record` and `--review`, which read a section through Reading a section, below.
-`atk:run-cases` reads the environments and `atk:release` the defect severity the same way.
+`atk:run-cases` and `atk:verify --env` read the environments and `atk:release` the defect severity
+the same way.
 
 A project has two kinds of test plan, following the master test plan, which ISO/IEC/IEEE 29119
 calls the project test plan, and the level test plans of IEEE 829 and the ISTQB glossary:
@@ -86,7 +87,8 @@ One row per non-functional requirement the project actually states, and none for
 
 `Kind` is one of `production`, `staging`, `development`, or `local`, or the project's own term with one
 of those four beside it, `UAT (staging)`. It exists so that a skill sending real requests can tell
-from the plan whether a row may be touched: `atk:run-cases` refuses `production` and `local`.
+from the plan whether a row may be touched: `atk:run-cases` and `atk:verify --env` refuse `production`
+and `local`.
 
 ## 5. Compatibility
 
@@ -295,8 +297,8 @@ same, and what the reader writes gives its status, as it does for a cases file.
 ## Values a later run matches on
 
 Per rule 6 of `shared/team-roles.md`, these stay spelled exactly as here whatever language the rest of
-a plan is written in, because `atk:qa --record`, `--update`, `--retest`, `atk:run-cases` and
-`atk:release` find them by matching: the path `docs/qa/master-test-plan.md`; the headings
+a plan is written in, because `atk:qa --record`, `--update`, `--retest`, `atk:run-cases`,
+`atk:verify --env` and `atk:release` find them by matching: the path `docs/qa/master-test-plan.md`; the headings
 `Test levels`, `Test types`, `Environments`, `Compatibility`, `Entry and exit criteria`,
 `Defect severity`, `Differences from the master plan`, and `Regression`; the column names of every
 table; the marks `MUST TEST`, `SPOT CHECK` and `NOT AFFECTED`; the lines `None`,

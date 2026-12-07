@@ -544,11 +544,13 @@ progress log under `docs/derived/verify/` records each round, so a resumed run c
 already spent against its ceiling of three.
 
 **Use when.** The suite is green and nobody has yet seen the feature work, before handing a ticket to
-QA, or before a release goes out.
+QA, or before a release goes out. With `--env`, to check or reproduce one ticket on a deployed
+development or staging environment.
 
 **Do not use when.** The profile has no `Verify` section saying how to start the application and how
-to confirm a side effect. The skill stops rather than guess a start command, because a guessed
-command that exits zero reads as proof.
+to confirm a side effect, for a run without `--env`. The skill stops rather than guess a start
+command, because a guessed command that exits zero reads as proof. Or there is an approved cases file
+to execute on a deployed environment and record for the QA lead: that is `atk:run-cases`.
 
 **The habit that matters.** A 200 is not a result. The skill asserts the row, the file, or the
 message the request was supposed to produce. It also stops after three rounds and escalates to a
@@ -594,6 +596,18 @@ log settings, come from two optional profile lines, `Start needs` and `Evidence 
 once at the start rather than in the middle of the run. The local-only check runs inside the
 worktree too, and the report carries both commits and the five cleanup outputs. A screen defect is
 recorded on both sides and the two recordings are linked side by side.
+
+`--env <name|url>` takes one ticket to a deployed environment that is not production, under the same
+safety rules `atk:run-cases` obeys, read from one shared file: production and the local stack
+refused, no change to data the run did not create, no wrong credential submitted, the lock threshold,
+credentials used and never written. It needs no test plan: without one it asks the environment's
+name, kind, URL, owner and when it is up. It starts nothing, writes no fixture and runs no round of
+fix and retry, since a fix is seen there only once the team deploys it. The case as run is quoted
+from the ticket and its precondition is built from the code first; a side effect is asserted only
+through read access the person grants, and a step only a person can take, a database write among
+them, waits for that person's word. The outcome is reproduced, not reproduced, `fix not deployed`,
+or `blocked: environment unavailable`, and the output is a verification report, never a run record.
+After the fix is deployed, `--env --baseline <that report>` gives the before-and-after pair.
 
 ---
 
@@ -767,8 +781,9 @@ emulator with the clear command of the profile's `App` line, and a case whose `P
 another client is skipped. A cases file covering a web app and a mobile app is run once per client,
 each run writing its own record.
 
-**Do not use when.** The target is the local stack: that is `atk:verify`, the developer's check before
-handing work to QA. Or a tester already executed the cases and has the results: that is
+**Do not use when.** The work is one ticket to check or reproduce, locally or on a deployed
+environment, with no cases file and no run record: that is `atk:verify`, with `--env` on a deployed
+one, the developer's check. A local target is refused here for the same reason. Or a tester already executed the cases and has the results: that is
 `atk:qa --record`. The skill refuses production outright, and a test plan row with no named owner
 stops it before the first request.
 

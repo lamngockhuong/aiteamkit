@@ -552,10 +552,13 @@ chứng minh được gì. Trong lúc chạy, một progress log trong `docs/der
 lần chạy tiếp theo tính cả những vòng đã dùng vào giới hạn ba vòng.
 
 **Dùng khi.** Bộ test đã xanh mà chưa ai nhìn thấy tính năng chạy, trước khi chuyển ticket cho QA,
-hoặc trước khi một bản release đi ra.
+hoặc trước khi một bản release đi ra. Với `--env`, để kiểm tra hoặc tái hiện một ticket trên môi
+trường development hay staging đã deploy.
 
 **Không dùng khi.** Profile chưa có mục `Verify` nói cách khởi động ứng dụng và cách xác nhận một tác
-động. Skill dừng thay vì đoán lệnh khởi động, vì một lệnh đoán mà thoát 0 sẽ được đọc như bằng chứng.
+động, với lượt chạy không có `--env`. Skill dừng thay vì đoán lệnh khởi động, vì một lệnh đoán mà thoát
+0 sẽ được đọc như bằng chứng. Hoặc khi có một file test case đã duyệt cần chạy trên môi trường đã
+deploy và ghi record cho QA lead: đó là việc của `atk:run-cases`.
 
 **Thói quen tạo ra khác biệt.** Một mã 200 không phải là kết quả. Skill khẳng định đúng cái dòng dữ
 liệu, cái file, hoặc cái tin nhắn mà request lẽ ra phải sinh ra. Nó cũng dừng sau ba vòng và báo lên
@@ -603,6 +606,18 @@ bị git bỏ qua mà lệnh start đọc và thiết lập log, lấy từ hai 
 `Start needs` và `Evidence log`, hoặc được hỏi một lần lúc bắt đầu thay vì giữa chừng. Lệnh
 `Local only` cũng chạy ngay trong worktree, và báo cáo ghi commit của cả hai phía cùng năm output của
 bước dọn dẹp. Lỗi trên màn hình được quay ở cả hai phía, và hai bản quay được đặt cạnh nhau.
+
+`--env <name|url>` đưa một ticket lên một môi trường đã deploy không phải production, theo đúng các
+quy tắc an toàn mà `atk:run-cases` tuân theo, đọc từ một file dùng chung: từ chối production và stack
+chạy trên máy này, không sửa dữ liệu mà lượt chạy không tạo ra, không gửi credential sai, giữ ngưỡng
+khoá tài khoản, dùng credential nhưng không bao giờ ghi ra. Skill không cần test plan: khi không có,
+nó hỏi tên, loại, URL, người phụ trách của môi trường và giờ môi trường hoạt động. Skill không khởi
+động gì, không ghi fixture và không chạy vòng sửa rồi thử lại, vì bản sửa chỉ hiện trên môi trường đó
+khi nhóm đã deploy. Case đã chạy được trích nguyên từ ticket, và điều kiện đầu được dựng từ mã nguồn
+trước tiên. Tác dụng phụ chỉ được khẳng định qua quyền đọc mà người dùng cấp, còn bước chỉ một người
+làm được, như ghi vào cơ sở dữ liệu, phải chờ người đó báo xong. Kết cục là tái hiện được, không tái
+hiện được, `fix not deployed`, hoặc `blocked: environment unavailable`, và đầu ra là báo cáo kiểm chứng, không bao giờ là
+run record. Sau khi bản sửa được deploy, `--env --baseline <báo cáo đó>` cho ra cặp trước và sau.
 
 ---
 
@@ -778,8 +793,10 @@ app trên emulator bằng lệnh xoá trong dòng `App` của profile, và case 
 khác thì bị bỏ qua. Một file test case phủ cả web app lẫn mobile app được chạy một lần cho mỗi client,
 mỗi lần chạy viết record riêng.
 
-**Không dùng khi.** Môi trường đích là stack local: đó là việc của `atk:verify`, bước lập trình viên tự
-kiểm trước khi bàn giao cho QA. Hoặc tester đã chạy xong và đang cầm kết quả: đó là việc của
+**Không dùng khi.** Việc cần làm là kiểm tra hoặc tái hiện một ticket, trên stack chạy ở máy này hay
+trên môi trường đã deploy, không có file test case và không có run record: đó là việc của
+`atk:verify`, thêm `--env` khi chạy trên môi trường đã deploy, bước lập trình viên tự kiểm. Môi trường
+đích chạy trên máy này bị từ chối ở đây cũng vì lý do đó. Hoặc tester đã chạy xong và đang cầm kết quả: đó là việc của
 `atk:qa --record`. Skill từ chối thẳng production, và một dòng trong test plan không ghi tên người phụ
 trách thì skill dừng ngay trước request đầu tiên.
 

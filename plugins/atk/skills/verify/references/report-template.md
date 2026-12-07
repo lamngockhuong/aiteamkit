@@ -80,6 +80,25 @@ rests on, the repository or the person's confirmation, per The build's backend, 
 run booted is one of the processes above; a port reverse, or the stack listening on the host's LAN
 address for a real device, written by that kind and never the address, is one of the resources.
 
+### Under `--env`
+
+In place of the local-only check, the data store and the processes started:
+
+- **The target.** The test plan's row by name, or the answers given for name, kind, URL and owner
+  and who gave them; the kind, the URL as What leaves the run in step 5 of
+  `references/deployed-env.md` allows it, the owner, and the availability window with who gave it;
+  who confirmed the target; the mode, reproduce or check, and the answer to the trace question.
+- **The build.** What the environment itself shows of its version, and where it was read, or what
+  the person said; on a device client, the build installed on the device, per
+  `shared/environment-safety.md`.
+- **Read access.** What the person granted for this run, a query, a log viewer, a read-only
+  connection, and who granted it; or that none was granted.
+- **Steps a person took.** Each one: the person, the step, for a write the backup query and the
+  restore statement with its values redacted, the signal they gave, the time the run resumed, and
+  whether the restore was run or the change kept, and why.
+- **What the run started.** `nothing started`, or each browser or script with its command and PID.
+- **The profile.** Where none was found, that line, since the run continued without one.
+
 ## 3. Cases
 
 One block per case. Each block holds:
@@ -89,6 +108,15 @@ One block per case. Each block holds:
 - **Asserted**: the side-effect assertion, its shape from `references/runtime-checks.md`, and its
   before and after where the shape is data.
 - **Result**: pass or fail, and for a fail, what the difference was.
+
+Under `--env`, two blocks come before the cases. **The case as run**: the precondition, the steps,
+the current behaviour and the expected one, quoted from the defect report or the ticket, so a reader
+sees what was run before any result. **How the precondition was met**: the query or the path through
+the screens, the account by role, and who ran or granted what. Each case's **Result** is reproduced
+or not reproduced (verified or failed), or `blocked: environment unavailable` with the owner named.
+Every value in The case as run, Sent, Received and Asserted passes What leaves the run in step 5 of
+`references/deployed-env.md` before it is written: an `Authorization`, `Cookie` or `Set-Cookie`
+header and any token as `<redacted: kind>`, and a person's data masked.
 
 A case with no side-effect assertion says so in its own **Asserted** line, with the reason. This is
 the line the whole report is built to make visible: a case whose evidence is a status code is either
@@ -151,7 +179,10 @@ conclusion, no recommendation dressed as a result.
 What could not be checked, and why. A queue with no consumer running, a screen with no design to
 compare against, a case whose data could not be set up, a path that needs an integration this machine
 cannot reach. Where the run had no device client settled at step 1, each acceptance criterion that
-needed the app on the device, listed as not exercised, with that reason.
+needed the app on the device, listed as not exercised, with that reason. Under `--env`, each side
+effect no granted access could read, each case that needed the screen with no browser automation,
+each step that would have changed data the run did not create, and each case that would have
+submitted wrong credentials, each with its reason and the person who can do it.
 
 An empty section here is a strong claim. Write it only when every case in section 1 was actually
 exercised and asserted, and say so in those words.
@@ -174,6 +205,11 @@ On a device: whether an emulator this run booted was shut down, or one the perso
 as it was; the build left installed, by identifier and version; each port reverse removed, with the
 device's list read again after; and what the listing of running emulators and attached devices
 showed after cleanup, beside what it showed at preflight.
+
+Under `--env`: each PID the run stopped, with the `ps` line read before it; the client session
+closed; the saved login state, any credential file the run made, and the uncut video, each deleted
+or why not; and the data the run created through the product, removed by identifier or kept for the
+defect with its reason.
 
 Anything deliberately left running or left in place, why, and how to stop or remove it. A backup
 taken before a preparation is always in this list, with its restore command.

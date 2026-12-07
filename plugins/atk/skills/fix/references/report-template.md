@@ -184,6 +184,7 @@ The form follows the defect:
 |---------------------|--------|-------|
 | Runtime output: a log line, a response, a screen | the baseline side of `atk:verify --baseline` when it ran, otherwise the runtime sample of step 0 in `references/investigate.md` | the same case on the fix |
 | A build or type error | the compiler's output on the original code | its output on the fix |
+| A defect seen only on a deployed environment | the report of `atk:verify --env` that reproduced it | `atk:verify --env --baseline <that report>` once the fix is deployed; until then the row says "fix not yet deployed" |
 | Neither can be obtained | the reason, in the row | the reason, in the row |
 
 A row with no runtime pair says why, "no local stack was running at step 0" or "the branch cannot be

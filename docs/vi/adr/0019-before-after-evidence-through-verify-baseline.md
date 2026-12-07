@@ -61,7 +61,8 @@ cả bốn lỗi hiện ra trong log thật. Design nằm ở
   hợp.
 - Media không bao giờ vào git: bản quay ở lại đường dẫn bị bỏ qua, khác với ảnh chụp mà `atk:verify`
   và `atk:run-cases` giữ cạnh record đã commit.
-- `skills/run-cases/references/environment-safety.md`, vốn quy định credential không bao giờ được ghi
+- `shared/environment-safety.md`, lúc đó còn nằm trong references của `run-cases` cho tới khi ADR 0020
+  chuyển nó sang lớp shared, vốn quy định credential không bao giờ được ghi
   ra đâu, có thêm một ngoại lệ có giới hạn cho trace và file trạng thái đăng nhập đó: chỉ ở thư mục
   media bị git bỏ qua, chỉ khi người dùng đồng ý, và file trạng thái đăng nhập bị xoá khi dọn dẹp.
 - `atk:implement`, dùng chung mục vòng review sạch, từ nay hỏi thay vì chỉ đề nghị, và không chọn

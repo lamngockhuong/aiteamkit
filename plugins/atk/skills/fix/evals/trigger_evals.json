@@ -35,5 +35,8 @@
   { "query": "summarize this epic for me before I start", "should_trigger": false },
   { "query": "log the failed cases from the test run as bugs", "should_trigger": false },
   { "query": "retest the bug, the fix is on staging", "should_trigger": false },
-  { "query": "explain the review posted on this PR finding by finding, I only want to understand it", "should_trigger": false }
+  { "query": "explain the review posted on this PR finding by finding, I only want to understand it", "should_trigger": false },
+  { "query": "reproduce issue 812 on dev and record it, do not fix it yet", "should_trigger": false },
+  { "query": "tái hiện issue 812 trên dev và ghi lại, đừng sửa vội", "should_trigger": false },
+  { "query": "issue 812 をdevで再現して記録だけして、まだ修正しないで", "should_trigger": false }
 ]

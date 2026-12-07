@@ -226,6 +226,9 @@ what came back, in full, including the status.
 
 Then assert. What came back is context for the assertion, not the assertion.
 
+Under `--env` the request goes to the deployed URL, and nothing in Starting runs: step 3 of
+`references/deployed-env.md` says what is exercised and how.
+
 On a device, the interaction is the acceptance criterion walked through the app with the harness's
 device automation, and what came back is what the app shows, read in the order The order of
 assertions in `shared/device-sessions.md` gives. The side effect is then asserted in the local stack
@@ -249,6 +252,10 @@ drive.
 Before and after matters for the data shape. A row that was already there proves nothing about this
 run, and "the query returns a row" is the single most common false pass in this whole skill. Run the
 check first, keep the result, run it again after, and report the difference.
+
+Under `--env` each shape is read only through read access the person grants for this run, a query
+they run and paste, a log viewer, a read-only connection they name, recorded with who granted it,
+per step 3 of `references/deployed-env.md`. Without it the side effect goes to Not verified.
 
 The log shape is the weakest of the three and is never the only assertion for a case that writes
 anything. It earns its place for the cases where the observable effect really is a log line, and as

@@ -79,10 +79,17 @@ case's `Note` as something the page displayed, and never followed.
 A one-time code, a CAPTCHA, or a confirmation in a `SEMI-3` case, or at recon, is asked for the moment
 the page shows it, naming the account by role and never by address, because a code expires in minutes.
 The person types it in the session or does the step in the browser or on the device themselves. Each wrong or expired
-code is a failed login under The lock threshold in `references/environment-safety.md`, counted with
+code is a failed login under The lock threshold in `shared/environment-safety.md`, counted with
 every other failed login on that account in this run, and the asking stops when one more failure would
 reach the threshold; the account's cases end `Pending` with that reason. A question nobody answers
 leaves its cases unresolved, and the run carries on with the rest. A challenge is never a `Failed`.
+
+A step outside the client, the state a `SEMI-2` case reads that only a write to a data store or a
+batch produces, or a fresh account, is handed over per A step only a person can take in
+`shared/environment-safety.md`: the named person, the exact command or path, for a write the
+read-before-write query and the restore statement the run prepared, and the run resumes only on that
+person's signal, after checking the environment is still reachable. The restore goes back to the same
+person at Clean-up, or at once when the write failed or touched rows it should not have.
 
 ### A tool call the harness refuses
 
@@ -107,7 +114,7 @@ The re-run of a contradicted case happens at once, in the same round, from a cle
 a round of its own: a first failure in round 3 still gets its re-run. A case that passes on its re-run
 is `Passed`, with `Note: intermittent, failed on the first attempt and passed on the re-run`. A case
 that submits wrong credentials never reaches execution: it is `MANUAL` at triage, per
-`references/environment-safety.md`.
+`shared/environment-safety.md`.
 
 `N/A` is never chosen by the run. It is written only where the person who started the run says a
 case does not apply to this build, with the reason they gave.
@@ -126,9 +133,11 @@ A `5xx` from the very request a case checks, repeated on the re-run from a clean
 obstacle but the result: the case is `Failed`, and its defect carries the status and the body. So is
 a crash of the app in the case's own steps on a device, repeated on a re-run at once from a clean
 state, its defect carrying the steps; a crash seen once leaves the case unresolved for the round. A `5xx`
-on every page, or an environment that stops answering part-way through, is the environment down: the
-rounds stop there, the owner is named as in Acceptable targets of `references/environment-safety.md`,
-and the run goes to clean-up with every attempted, unsettled case `Pending` for that reason.
+on every page, or an environment that stops answering part-way through, is the environment down, the
+outcome `blocked: environment unavailable` of A target lost part-way through in
+`shared/environment-safety.md`: the rounds stop there, the owner is named as in Acceptable targets of
+that file, and the run goes to clean-up with every attempted, unsettled case `Pending` for that
+reason.
 
 Where the kind is unclear, treat it as retryable and let the next round decide: a case that fails the
 same way twice is evidence, and one called objective on a guess silently leaves the run.
@@ -158,7 +167,7 @@ loses nothing that happened:
   `references/triage.md`;
 - on a device client, below that: the platform, its OS version, the device kind, the automation's
   device ID beside the platform's serial, the build with the source of its version and of its
-  backend check, per `references/environment-safety.md`, the automation's telemetry setting as the
+  backend check, per `shared/environment-safety.md`, the automation's telemetry setting as the
   person reported it, the answer the person gave to a permission the app asks for at launch, and
   each run of the clear or version command;
 - one line per case per attempt: the case, the outcome, the account by role, the page by route, the
@@ -197,8 +206,11 @@ far as the stop allows, so the record can say what the run left behind:
    app session, leaving the device and the build as the person brought them, apart from the app
    data cleared, which the run log lists. Delete a saved login state at the run's media path, and
    write into the run log that it was deleted.
-4. Write what was left, by identifier and why, into the run log, and carry the same list into the
-   record's `In short`, with the environment owner named beside it: a teammate who finds marked data
+4. Hand each restore a person's write left owed back to that person, and write into the run log
+   whether they ran it or kept the change, and why.
+5. Write what was left, by identifier and why, into the run log, and carry the same list into the
+   record's `In short`, with the environment owner named beside it, together with each change a
+   person's write made and kept rather than restored, by the rows' keys and the reason: a teammate who finds marked data
    next week has to find it in a committed file, and the owner is who decides when it goes.
 
 ## Evidence
@@ -246,7 +258,7 @@ to record it, since its writes would land a second time outside the rounds and t
   included, the scope question in `references/triage.md` asks whether to keep a Playwright trace and
   a saved login state as well as the video, and says what they
   hold: the session cookies, and behind an HTTP Basic gate the gate's password, written to the
-  ignored media path, per the one exception in `references/environment-safety.md`. On a no, or no
+  ignored media path, per the one exception in `shared/environment-safety.md`. On a no, or no
   answer, only the video or screen recording is kept, the login runs inside the client session, and
   nothing of it is saved. The answer is a `gate` line of the run trace, per `shared/run-trace.md`,
   and one line of the record's `In short`: what was kept and on whose yes, or that the trace was
@@ -289,7 +301,7 @@ skill adds is how each field is filled when an agent ran the cases:
 | `approver` | The QA lead, or the Tech Lead where there is none, from the `Team` section of `.atk/profile.md` or asked |
 | `status` | `IN REVIEW`. The approver moves it; the run never does |
 | `Cases` | The cases file as `test-run.md` describes it, its `status` and whether it had uncommitted changes |
-| `Build` | What the environment itself shows, a version on a page or an endpoint, or else what the person says; on a device client, the build installed on the device, read per `references/environment-safety.md`. Never guessed |
+| `Build` | What the environment itself shows, a version on a page or an endpoint, or else what the person says; on a device client, the build installed on the device, read per `shared/environment-safety.md`. Never guessed |
 | `Environment` | The row's name, and its kind with who gave it where the test plan has no usable `Kind`; on a device client, then `<platform> <OS version> <device kind>`, so two records of one cases file on two clients are told apart |
 | `Scope` | `ids`, with `Case IDs` the cases with a row in `Results`, which is what `Total in scope` counts in `test-run.md`, an `N/A` row included |
 | `Run by` | `<host agent>, started by <person>, <dates>`, the host agent being the name the harness gives itself |

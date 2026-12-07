@@ -64,7 +64,8 @@ four defects in the real log. The design is
   only and uses synthetic data.
 - Media never enters git: a recording stays at its ignored path, unlike a screenshot, which
   `atk:verify` and `atk:run-cases` keep beside their committed records.
-- `skills/run-cases/references/environment-safety.md`, which says a credential is never written
+- `shared/environment-safety.md`, then in the references of `atk:run-cases` until ADR 0020 moved it
+  to the shared layer, which says a credential is never written
   anywhere, gains one bounded exception for that trace and login state: the ignored media path, on
   that yes, the login state deleted at clean-up.
 - `atk:implement`, which shares the clean-loop section, now asks rather than offers, with no option
