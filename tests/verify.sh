@@ -1490,13 +1490,13 @@ for f in glob.glob('plugins/atk/skills/*/SKILL.md'):
     own = f.split('/')[3]
     for x in re.findall(r'atk:([a-z][a-z-]*[a-z])', open(f).read()):
         if x != own and x in names: mentions += 1; pairs.add((own, x))
-assert (mentions, len(pairs)) == (243, 127), 'skill-lifecycle counts moved to %d mentions, %d pairs: update both documents and this check' % (mentions, len(pairs))
-words = {'docs/flow/skill-lifecycle.md': ('two hundred and forty-three times', 'a hundred and twenty-seven ordered pairs'),
-         'docs/vi/flow/skill-lifecycle.md': ('hai trăm bốn mươi ba lượt', 'một trăm hai mươi bảy cặp')}
+assert (mentions, len(pairs)) == (245, 127), 'skill-lifecycle counts moved to %d mentions, %d pairs: update both documents and this check' % (mentions, len(pairs))
+words = {'docs/flow/skill-lifecycle.md': ('two hundred and forty-five times', 'a hundred and twenty-seven ordered pairs'),
+         'docs/vi/flow/skill-lifecycle.md': ('hai trăm bốn mươi lăm lượt', 'một trăm hai mươi bảy cặp')}
 for doc, phrases in words.items():
     text = ' '.join(open(doc).read().split())
     for w in phrases: assert w in text, '%s no longer says \'%s\': update it, or the words in this check' % (doc, w)
-print('OK skill-lifecycle counts, 243 mentions in 127 pairs')"
+print('OK skill-lifecycle counts, 245 mentions in 127 pairs')"
 
 # The count of files in plugins/atk/shared/ that CLAUDE.md and both system-architecture documents
 # spell out in words. Adding or removing a shared file fails here, and the fix is the three

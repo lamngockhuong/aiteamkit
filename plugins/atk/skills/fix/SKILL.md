@@ -243,7 +243,9 @@ Complete the report step 6 drafted, from `references/report-template.md`, in the
 it to `IN REVIEW`; under `--no-review` or a stop before step 6, write it here. Where `atk:verify
 --baseline` ran on the fix, its pairs, already masked, fill section 6c. A deployed reproduction whose
 fix is not yet deployed leaves its row of section 6c stating that gap, "fix not yet deployed", as
-`shared/before-after-evidence.md` asks of a row that cannot run. The closing message quotes
+`shared/before-after-evidence.md` asks of a row that cannot run; the same gap goes into section 7
+with the person who runs `atk:verify <ticket> --env <name> --baseline <report>` once it is deployed,
+and into section 9 as a line step 5 of `shared/finalize-steps.md` offers as an issue. The closing message quotes
 one verbatim pair from section 6c, per `shared/before-after-evidence.md`. Then hand off to `atk:git` for the branch, the
 commit, and anything that leaves the local repository. `shared/finalize-steps.md` is the contract it
 carries out, and it opens with the reference documents the change owes. The report is the pull

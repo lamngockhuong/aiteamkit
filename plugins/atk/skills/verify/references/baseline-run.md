@@ -17,8 +17,10 @@ progress log records as `start`, the commit the fix began from, so a defect the 
 introduced is in the baseline. Otherwise it is the merge-base of the working tree with the main
 branch, `git merge-base HEAD <main branch>`. The report names the commit it resolved to.
 
-Under `--env`, the token after `--baseline` is a path to an earlier verification report of the same
-ticket on the same environment, per Under `--env` below, and no ref is resolved.
+Under `--env`, neither paragraph above applies: the token after `--baseline` is a path to an earlier
+verification report of the same ticket on the same environment, per Under `--env` below, and no ref
+is resolved. With no path after it, the person is asked which report, with the `--env` reports of
+that ticket listed.
 
 The obvious way, checking out the old commit, running it, and checking out the change again, writes
 over the person's working tree, which step 1 of `SKILL.md` promises never to do. Everything below

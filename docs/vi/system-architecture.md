@@ -314,15 +314,16 @@ Mười tám file tiếp theo là hợp đồng giữa một nhóm skill có tê
   thanh trạng thái trên ảnh chụp màn hình, danh sách phần tử và bản quay màn hình, một hộp thoại hệ thống mà case không
   nhắc tới, và chữ trên thiết bị được đọc như bằng chứng. File giữ cách làm mà cả hai client
   thiết bị dùng chung; quy tắc đích của mỗi skill hướng về phía nào thì vẫn nằm trong skill đó. `atk:verify`
-  và `atk:run-cases` trích dẫn file này cho client thiết bị của mình.
+  và `atk:run-cases` trích dẫn file này cho client thiết bị của mình, `environment-safety.md` trích dẫn
+  nó cho các bước kiểm với client là thiết bị.
 - `plugins/atk/shared/before-after-evidence.md`: lượt chạy cho thấy hệ thống đã làm gì trước một
   thay đổi và làm gì sau nó: mỗi hành vi bị đổi một hàng, hai phía cùng một dạng, output nguyên văn
   đặt dưới bảng và đi kèm mọi bản tóm tắt, một case đối chứng, hàng không chạy được thì ghi lý do,
   dạng bằng chứng được đề xuất theo nơi lỗi lộ ra và luôn có văn bản, giá trị tổng hợp và bước che
   giá trị, cùng media ở một đường dẫn bị git bỏ qua, còn quay trên môi trường khác local hay
   development thì chỉ khi người dùng đồng ý. `atk:fix` trích dẫn file này cho mục 6c của báo cáo và mẫu
-  runtime ở bước 0, `atk:verify` trích dẫn cho các case theo cặp của `--baseline`
-  và cho việc quay lại lỗi trên màn hình, `atk:run-cases` trích dẫn cho việc quay lại case thất bại.
+  runtime ở bước 0, `atk:verify` trích dẫn cho các case theo cặp của `--baseline`,
+  cho việc quay lại lỗi trên màn hình và cho câu hỏi về việc quay dưới `--env`, `atk:run-cases` trích dẫn cho việc quay lại case thất bại.
 - `plugins/atk/shared/environment-safety.md`: một lượt chạy trên môi trường đã deploy được và không
   được làm gì. File nói môi trường đích lấy từ đâu, khi có hay không có test plan, đích đã deploy nào
   được chấp nhận, vì sao từ chối production và stack chạy trên máy này, môi trường chạy vào giờ nào,
@@ -331,7 +332,8 @@ Mười tám file tiếp theo là hợp đồng giữa một nhóm skill có tê
   làm dù người dùng yêu cầu, ngưỡng khoá tài khoản, cách giao một bước chỉ người mới làm được, và
   credential được lấy từ đâu, không bao giờ được ghi vào đâu. `atk:run-cases` và `atk:verify --env` đọc file này cho
   môi trường đích và mỗi lần đăng nhập, nguyên tắc 9 trong `team-roles.md` đọc nó cho lần đọc thường
-  trực duy nhất một file credential, và hàng 8 của `project-overrides.md` dẫn tới nó. File được
+  trực duy nhất một file credential, hàng 8 của `project-overrides.md` dẫn tới nó, và
+  `before-after-evidence.md` dẫn tới ngoại lệ duy nhất cho phép giữ một bản trace. File được
   chuyển ra khỏi references của `atk:run-cases` để skill thứ hai chạm tới môi trường đã deploy đọc
   chung các giới hạn đó thay vì một bản sao.
 

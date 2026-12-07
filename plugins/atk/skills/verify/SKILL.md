@@ -40,7 +40,9 @@ which is `atk:run-cases`; or signing off that a feature is accepted, which is QA
 The boundary with `atk:qa` is worth stating plainly, because both talk about testing. `atk:qa`
 decides what should be checked and writes it down. This skill takes what is already agreed, runs it
 against the running system, and reports what happened. A gap discovered here that nobody had thought
-to check goes back to `atk:qa` as a new case, not into this report as a passing line.
+to check goes back to `atk:qa` as a new case, not into this report as a passing line. Retesting a
+bug QA tracks, once its fix is deployed, and recording the retest on the issue is `atk:qa --retest`;
+this skill checks the developer's own fix, under `--env`, before it is handed to QA.
 
 The boundary with `atk:run-cases` is not the environment but the input and the output: that skill
 executes an approved cases file and writes a run record for the QA lead, and this one checks or
@@ -144,7 +146,8 @@ Take the process inventory here as well, per `## Process management` below, and 
 every store the profile's `Shared stores` line names.
 
 Under `--baseline`, ask the questions of step 1 of `references/baseline-run.md` here, all of them,
-before anything is built.
+before anything is built. Under `--env --baseline` none of them is asked: Under `--env` in that file
+says what is.
 
 Under `--env`, the target, its confirmation and its refusals come from `shared/environment-safety.md`
 through step 1 of `references/deployed-env.md`, with the availability window, the video question and

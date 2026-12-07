@@ -85,15 +85,17 @@ address for a real device, written by that kind and never the address, is one of
 In place of the local-only check, the data store and the processes started:
 
 - **The target.** The test plan's row by name, or the answers given for name, kind, URL and owner
-  and who gave them; the kind, the URL with any credential left out, the owner, and the availability
-  window with who gave it; who confirmed the target.
+  and who gave them; the kind, the URL as What leaves the run in step 5 of
+  `references/deployed-env.md` allows it, the owner, and the availability window with who gave it;
+  who confirmed the target; the mode, reproduce or check, and the answer to the trace question.
 - **The build.** What the environment itself shows of its version, and where it was read, or what
   the person said; on a device client, the build installed on the device, per
   `shared/environment-safety.md`.
 - **Read access.** What the person granted for this run, a query, a log viewer, a read-only
   connection, and who granted it; or that none was granted.
 - **Steps a person took.** Each one: the person, the step, for a write the backup query and the
-  restore statement, the signal they gave, and the time the run resumed.
+  restore statement with its values redacted, the signal they gave, the time the run resumed, and
+  whether the restore was run or the change kept, and why.
 - **What the run started.** `nothing started`, or each browser or script with its command and PID.
 - **The profile.** Where none was found, that line, since the run continued without one.
 
@@ -112,6 +114,9 @@ the current behaviour and the expected one, quoted from the defect report or the
 sees what was run before any result. **How the precondition was met**: the query or the path through
 the screens, the account by role, and who ran or granted what. Each case's **Result** is reproduced
 or not reproduced (verified or failed), or `blocked: environment unavailable` with the owner named.
+Every value in Sent, Received and Asserted passes What leaves the run in step 5 of
+`references/deployed-env.md` before it is written: an `Authorization`, `Cookie` or `Set-Cookie`
+header and any token as `<redacted: kind>`, and a person's data masked.
 
 A case with no side-effect assertion says so in its own **Asserted** line, with the reason. This is
 the line the whole report is built to make visible: a case whose evidence is a status code is either

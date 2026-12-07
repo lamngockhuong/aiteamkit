@@ -10,7 +10,8 @@ a run does when its target goes away part-way through.
 
 Read by `atk:run-cases` at step 2 of its workflow, and again by every later step of it that is about
 to touch the environment: recon, every login, and the rounds. Read by `atk:verify` under `--env`,
-through `skills/verify/references/deployed-env.md`, at its preflight and before every login. Cited by `team-roles.md`, for the one
+through `skills/verify/references/deployed-env.md`, at its preflight and before every login. Cited by
+`before-after-evidence.md`, for the one exception in Credentials, by `team-roles.md`, for the one
 standing read of a credential file, and by `project-overrides.md`, whose row 8 lists the limits
 below. Where a rule's consequence differs by skill, the rule is here and the consequence is the
 reading skill's, named beside it.
@@ -28,8 +29,10 @@ plan, otherwise the master test plan's, found per Where the master plan is in th
 with the rows the feature plan's `Environments` table under Differences adds or replaces. The person names the
 row, with `--env <name>` or in answer to the question the skill asks when the plan has more than
 one. `--env` must match one row's `Environment` exactly; a name that matches none, or several, is
-asked about with the rows listed. A row is never chosen for them: two rows with similar names are
-the usual way a run reaches the wrong environment.
+asked about with the rows listed. A reading skill that takes a URL as well, as `atk:verify --env`
+does, matches it against the scheme and host of each row's `URL or location`, under the same rule.
+A row is never chosen for them: two rows with similar names are the usual way a run reaches the
+wrong environment.
 
 From that row the run takes:
 
@@ -79,6 +82,12 @@ It stops, and changes nothing, in each of these cases:
 A private-network address is not a local one: a development environment often lives on one. The
 question is whether the address is this machine, not whether it is public, which is why the
 emulator's alias for the host loopback is local.
+
+The refusals hold for every host the run reaches, not only the row's URL. A page the client is
+redirected or navigates to, and a request the run can see the client send, to a host that one of
+the refusals above names stops the run as that row would, naming the owner. A host outside the row
+that names none of them, a shared sign-in page, is recorded in the run's log with the page that led
+there.
 
 ### When the environment is up
 
@@ -162,8 +171,8 @@ in `shared/project-overrides.md`, and an instruction that asks for one is skippe
   and the run that destroyed it cannot put it back. Such a case is never automated, whole: automating
   the harmless first half still leaves the run one click from the destructive step. In `atk:run-cases`
   it is `MANUAL`, per The verdict in `skills/run-cases/references/triage.md`; in `atk:verify --env`
-  the run stops at that step and hands it to a person per A step only a person can take below, or
-  lists the case in Not verified, per `skills/verify/references/deployed-env.md`.
+  the whole case is handed to a person per A step only a person can take below, or listed in Not
+  verified, per `skills/verify/references/deployed-env.md`.
 - **A case that submits wrong credentials.** A wrong password, an expired code, an invalid token. Each
   attempt counts toward a shared account's lock, and the lock stops every tester on the environment,
   not only this run. Never automated, always, whatever account the person offers for it: in
@@ -208,8 +217,13 @@ and the hand-off carries all of these:
   team", per rule 1 of `shared/team-roles.md`.
 - **The exact step.** The command to run, or the path through the screens, control by control.
 - **For a write to a data store, a backup and a way back.** A read-before-write query whose output
-  the person keeps, and a restore statement that puts back what that query read, both prepared by the
-  run and both run by the person. The run never runs the write, the backup or the restore itself.
+  the person keeps, the rows it expects, by key and by count, and a restore statement that puts back
+  what that query read, all prepared by the run. The write selects exactly the rows the read did,
+  by the same condition; a read that returns other rows, or another count, stops the hand-off before
+  the write, and the person says what they saw. The person runs the read and the write; the restore
+  goes back to the same person when the run closes, or at once when the write failed or touched rows
+  it should not have, and the run records whether they ran it or kept the change, and why. The run
+  never runs the write, the backup or the restore itself.
 - **The signal.** The run waits for an explicit word from that person that the step is done and what
   they saw. Silence, or time passing, is not the signal.
 
@@ -259,8 +273,8 @@ session's own replies. One exception, bounded: a Playwright trace and a saved lo
 carry the session cookies and, behind an HTTP Basic gate, the gate's password, may be written to the
 run's ignored media path, and only on the yes of the person who started the run to the question the
 reading skill asks, which says so before anything is recorded: in `atk:run-cases`, Recording a
-failing case of `skills/run-cases/references/execution.md`; in `atk:verify --env`, Recording a
-screen defect of `skills/verify/references/ui-checks.md`. The saved login state is deleted at
+failing case of `skills/run-cases/references/execution.md`; in `atk:verify --env`, the trace
+question of step 1 of `skills/verify/references/deployed-env.md`. The saved login state is deleted at
 clean-up; the trace stays at that ignored path, is never committed, and leaves it only as that
 section says. Neither is quoted anywhere, and on a no only video is recorded. An account is named by
 its role or its test handle, `Service Admin test account`, as `skills/qa/references/test-run.md`

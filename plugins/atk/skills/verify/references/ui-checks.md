@@ -130,7 +130,10 @@ result.
 - **Under `--baseline`.** Both sides are recorded the same way, and the report links the two side by
   side.
 - **Under `--env`.** On a deployed environment, whether video can be recorded is settled at step 1,
-  before the run, and the recording question is asked on any kind but `development`. The delivered
+  before the run, and the recording question is asked on any kind but `development`. A trace and a
+  saved login state are written only on the yes to the trace question of step 1 of
+  `references/deployed-env.md`; on a no, the login runs inside the client session and nothing of it
+  is saved. The delivered
   video is cut to the reproduction at the points the run's own signals give, and the uncut one stays
   at the media path until the person confirms the cut, per step 3 of `references/deployed-env.md`.
 - **Where it goes, and who sees it.** The media path of `shared/before-after-evidence.md`, never

@@ -185,8 +185,9 @@ holds, with every section present and `None` where a section is empty:
 
 - the cases file, its `status`, whether it had uncommitted changes, the removed rows skipped, and
   the rows skipped because their `Platform` names another client;
-- the target row by name, its kind and who confirmed it, and the lock threshold or
-  `TBD (ask <QA lead>)`;
+- the target row by name, its kind and who confirmed it, the lock threshold or
+  `TBD (ask <QA lead>)`, and when the environment is up with who gave it, per When the environment
+  is up in `shared/environment-safety.md`;
 - the commit grounding read, and the build the environment shows where it shows one;
 - the count per verdict, overall and per `Page`;
 - recon: each account by role, usable or gated or unusable; the data observed and what it ruled out,

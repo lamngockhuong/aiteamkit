@@ -37,10 +37,13 @@ application ID. It reads none of the Verify section's `Start`, `Ready when`, `Lo
 `Shared stores`, `Cleanup` or `Local only` lines, since each of them is about a stack this machine
 runs.
 
-**The target.** Per Where the target comes from in `shared/environment-safety.md`: the
-`Environments` row of the feature's test plan when a plan exists and `--env` matches one row's
-`Environment` exactly; otherwise `--env` is taken as a URL or a name, and the person is asked the
-environment's name, kind, URL and owner, in one turn per `shared/host-capabilities.md`. The owner is
+**The target.** Per Where the target comes from in `shared/environment-safety.md`. Where the
+feature's test plan has an `Environments` section, `--env` must match one of its rows: a name the
+row's `Environment` exactly, a URL the scheme and host of its `URL or location`. A value that matches
+no row, or several, is asked about with the rows listed, and while the plan has rows the run never
+builds one from answers. Only where no `Environments` section is found is the person asked the
+environment's name, kind, URL and owner, in one turn per `shared/host-capabilities.md`, each answer
+recorded with who gave it. The owner is
 the row's `Provided by`, or the person named in the answer: the person every stop of this run names,
 and the person who supplies a lock threshold nobody wrote down. A row is never chosen for the person.
 
@@ -53,6 +56,18 @@ up and who runs its schedule, per When the environment is up, and with it:
   and the person is told now, before the run, not after it. The fallback is the one Recording a
   screen defect in `references/ui-checks.md` names: the project's own Playwright where it has one,
   asked before anything is installed, or text.
+- **The mode.** Whether the run reproduces a defect or checks a fix, read from the ticket and said
+  back for the person to confirm. When it checks a fix, the build the environment shows is compared
+  with the change: its commit or version against the branch or the pull request, where the
+  environment shows one, and otherwise the person says whether the fix is deployed. A build without
+  the fix ends the run as `fix not deployed` before any case runs, never as a failed case.
+- **Trace and login state.** On a browser client, on any environment, `development` included,
+  whether to keep a Playwright trace and a saved login state beside the video, saying what they
+  hold: the session cookies, every request of the reproduction, and behind an HTTP Basic gate the
+  gate's password, written to the ignored media path, per the one exception in Credentials of the
+  shared file. On a no, or no answer, neither is written: the login runs inside the client session,
+  and only the video, or the text, is kept. The answer is a `gate` line of the run trace and a line
+  of the report's Environment section.
 - **A browser and a display, for a headed run.** A browser build already installed on the machine
   is preferred to installing one, and installing one is asked first. A shell with no display is
   never guessed into one: the person is asked which display to use, or whether the run goes
@@ -90,20 +105,31 @@ it is named in the session as the one who supplies it, and the run asks rather t
 
 **The precondition first, before any question.** Building the state the case starts from is most of
 a reproduction. Read the code that decides that state: the condition that shows the screen, the
-field that holds the flag, the job that sets the status. Then offer the person one of two ways to
-find or build a matching account:
+field that holds the flag, the job that sets the status. Read it at the commit the environment
+runs, with `git show <commit>:<path>`, where the environment shows one; otherwise read the working
+tree, and the report says the precondition was read from `HEAD`, so a not reproduced rests on that.
+Then offer the person one of two ways to find or build a matching account:
 
-- a read-only query that finds an account already in that state, run by the person, or through read
-  access they grant for this run, per step 3 below;
 - a path through the screens that builds the state with the product's own controls, on data the run
-  creates.
+  creates;
+- a read-only query that finds a test account already in that state, among the test accounts the
+  row's `Data` cell or the person names, run by the person, or through read access they grant for
+  this run, per step 3 below. A real person's account is never used: where the query finds only
+  one, the path through the screens is the only offer.
 
-A state only a write to a data store can reach is a step only a person can take, per step 3 below.
+On a test account the run did not create, the step of the case that changes its state, the control
+under test among them, is a change to data the run did not create, and the case is handed to a
+person per step 3 below. A state only a write to a data store can reach is a step only a person can
+take, per step 3 below.
 The report says how the precondition was met, and by whom.
 
 **Accounts.** Only the accounts the ticket's steps need, and no others, through the routes of
 Credentials in the shared file, in its order: the local form that records nothing, a file the person
-names, opened only when `git check-ignore -q` passes, and the session last. The lock count runs
+names, opened only when `git check-ignore -q` passes, and the session last. A credential is never a
+literal argument of a command the session runs, since a command line lands in the transcript and
+the progress log: a request case reads it from the named file inside the command, and the project's
+own Playwright, where it records, is started by the person in a terminal of their own with its
+variables set, the run taking only the outcome. The lock count runs
 across the whole run. Where no threshold is known, it is written `TBD (ask <environment owner>)` and
 the run never tries an account again after a failed login.
 
@@ -129,30 +155,34 @@ path, marked as the case's, and listed for clean-up by identifier.
 
 **What the run never does** is the shared file's list, and this is how `atk:verify` meets each item:
 
-- a step that would change or delete data the run did not create, an edit on an existing record, a
-  delete, a status transition, a permission change, is never automated: the run stops at that step
-  and hands it over per A step only a person can take, or leaves the case in Not verified with the
-  reason;
+- a case with a step that would change or delete data the run did not create, an edit on an
+  existing record, a delete, a status transition, a permission change, is never automated, whole:
+  neither that step nor the steps before it. The whole case is handed to a person per A step only a
+  person can take, the run reading only what its granted access shows and recording what the person
+  reports, or the case goes to Not verified with the reason;
 - a case that submits wrong credentials is never run by the agent: it goes to Not verified, with
   the person who can run it by hand named;
 - nothing is concluded that the run did not see.
 
 **A step only a person can take** follows the section of that name in the shared file: an `UPDATE` on
 the development database, a feature flag, a fresh account. The run prepares the exact command, and
-for a write the read-before-write query and the restore statement; the named person runs all three;
-the run waits for their explicit signal, records the time it resumed and what they reported, and
+for a write the read-before-write query, the rows it expects, and the restore statement; the named
+person runs the read and the write and keeps the read's output; the restore goes back to the same
+person at step 5, or at once when they report that the write failed or touched rows it should not
+have. The run waits for their explicit signal, records the time it resumed and what they reported, and
 checks reachability again before its next request, since an environment on a schedule may have gone
 down meanwhile.
 
 **Recording.** A defect that shows on a screen is recorded per Recording a screen defect in
 `references/ui-checks.md`, and the recording question of `shared/before-after-evidence.md` is asked
 first on any environment whose kind is not `development`. A Playwright trace and a saved login state
-are kept only on the person's yes to the question that says what they hold, per the one exception in
-Credentials of the shared file; otherwise only the video is kept. A recording runs across the pauses
-of a person's step, and the signals of the run give the cut points: the delivered video is cut to
-the reproduction, login and setup left out, and the cut points are written into the report. The uncut
-recording stays at the ignored media path until the person confirms the cut one, and is deleted at
-clean-up.
+are written only on the yes to the trace question of step 1; otherwise only the video is kept. The
+recording starts after login and setup, as Only the reproduction in `references/ui-checks.md` says.
+Where a person's step falls inside the reproduction, the recording runs across its pause, and the
+signals of the run give the cut points: the delivered video is cut to the reproduction, and the cut
+points are written into the report. The uncut recording stays at the ignored media path until the
+person confirms the cut one, and is deleted at clean-up whether the cut was confirmed or not, on any
+stop too.
 
 **A device client** is driven per `shared/device-sessions.md`, one app session for the run, on the
 deployed build the person picked.
@@ -172,19 +202,38 @@ command and PID when it starts, and stopped by that PID after `ps` shows that th
 command. Never by a pattern: `pkill -f` matches its own shell as readily as its target.
 
 **Then, in order:** the client session is closed; a saved login state, any file holding a credential
-the run made, and the uncut video once the cut one is confirmed are deleted; data the run created
-through the product is removed by its identifier, or kept for the defect with the reason, and the
-report lists which.
+the run made, and the uncut video are deleted; data the run created through the product is removed
+by its identifier, or kept for the defect with the reason, and the report lists which; and each
+restore a person's write left owed is handed back to that person, the report saying whether they
+ran it or kept the change, and why.
 
-**Three outcomes.** Per case and for the run: reproduced (or verified); not reproduced (or failed);
-and `blocked: environment unavailable`, per A target lost part-way through in the shared file, which
+**Four outcomes.** Per case and for the run: reproduced (or verified); not reproduced (or failed);
+`fix not deployed`, for the run only, per The mode in step 1; and `blocked: environment unavailable`, per A target lost part-way through in the shared file, which
 names the owner and the window and concludes nothing about the product. A case that never ran because
 the environment went away is never written as not reproduced.
+
+**What leaves the run.** The report and its screenshots are committed, and the report is offered as
+a ticket comment, so everything they carry from the environment passes The data a record must not
+carry in `skills/qa/references/test-run.md` first:
+
+- every Sent, Received and Asserted value, with an `Authorization`, `Cookie` or `Set-Cookie` header,
+  and any token, always written `<redacted: kind>`;
+- a query the run prepares selects the identifier and state columns the assertion needs, never `*`,
+  and what a person pastes back is masked before it is quoted;
+- a restore statement is quoted with its values `<redacted: kind>`; the full statement goes to the
+  person in the session only;
+- each screenshot is shown to the person and confirmed against that list before it is kept beside
+  the report; one not confirmed is deleted, and the report says so;
+- the URL as the committed test plan writes it; where the target came from answers, the report
+  names the environment and its kind, and the host is `<redacted: internal host>`.
+
+The session says what was redacted, by kind.
 
 **The report** is `references/report-template.md`, with the fields Under `--env` in each section
 names, at the path of `## Output` in `SKILL.md`. It is offered as the ticket comment, as without
 `--env`. No run record is written and no `atk:qa --bug` is offered: a defect found here goes to
-`atk:fix`, and a case nobody had thought of goes back to `atk:qa`, per Found on the way.
+`atk:fix`, and a case nobody had thought of goes back to `atk:qa`, per Found on the way in
+`references/report-template.md`.
 
 ## The progress log
 

@@ -316,14 +316,16 @@ Eighteen are contracts between a named handful of skills rather than kit-wide ru
   read without opening a file rule 9 keeps unread, the order of assertions, a field the hierarchy
   cannot name, the rules for a real device, the status-bar check on screenshots, element
   lists and screen recordings, a system dialog the case does not name, and text on the device read as evidence. It holds the method both device clients use; which way each skill's target rule points
-  stays in that skill. Cited by `atk:verify` and `atk:run-cases` for their device clients.
+  stays in that skill. Cited by `atk:verify` and `atk:run-cases` for their device clients, and by
+  `environment-safety.md` for the checks on a device client.
 - `plugins/atk/shared/before-after-evidence.md`: how a run shows what the system did before a
   change and what it does after it: one row per changed behaviour, the same form on both sides, the
   verbatim output below the table and beside every summary, a control, a row that cannot run stated,
   the form proposed from where the defect shows with text always present, synthetic values and the
   mask, and media at an ignored path, recorded elsewhere than local or development only on the person's
   word. Cited by `atk:fix` for section 6c of its report and the runtime sample of its step 0, and
-  by `atk:verify` for the paired cases of `--baseline` and for recording a screen defect, and by
+  by `atk:verify` for the paired cases of `--baseline`, for recording a screen defect and for the
+  recording question under `--env`, and by
   `atk:run-cases` for recording a failing case.
 - `plugins/atk/shared/environment-safety.md`: what a run on a deployed environment may and may not
   do: where its target comes from, with or without a test plan, the deployed targets it accepts and
@@ -332,7 +334,8 @@ Eighteen are contracts between a named handful of skills rather than kit-wide ru
   does whatever the person asks, the lock threshold, how a step only a person can take is handed
   over, and where credentials may come from and where they never go. Read by `atk:run-cases` for
   its target and every login, by `atk:verify --env` for the same, by rule 9 of `team-roles.md` for
-  the one standing read of a credential file, and by row 8 of `project-overrides.md`. It moved out
+  the one standing read of a credential file, by row 8 of `project-overrides.md`, and by
+  `before-after-evidence.md` for the one exception that lets a trace be kept. It moved out
   of `atk:run-cases`' references so that a second skill reaching a deployed environment reads the
   same limits rather than a copy of them.
 
