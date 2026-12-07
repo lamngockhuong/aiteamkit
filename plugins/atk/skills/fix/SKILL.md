@@ -112,6 +112,13 @@ shows is this machine, never one this skill starts, and not under `--investigate
 "before" of section 6c of the report, per step 0 of `references/investigate.md` and
 `shared/before-after-evidence.md`.
 
+Where the symptom shows only on a deployed environment, offer `atk:verify <ticket> --env <name>` as
+the reproduction, asked, never run on this skill's own judgement. It is a direct reproduction with
+its output, and its report is the "before" of section 6c: its path goes into the progress log as the
+reproduction. The offer stands under `--investigate-only` too, since that run changes no file but
+its report and its trace. This skill itself still starts nothing and sends nothing to the
+environment.
+
 The step has a ceiling of three hypotheses per defect, counted across the whole run, a resume
 included, per Progress log in `shared/artifact-paths.md`. Past the third the investigation stops
 and hands over the four things `references/investigate.md` lists under the ceiling, the last of
@@ -221,7 +228,10 @@ finding, in the form that file names, which may differ from the one the finding'
 
 A loop that comes out clean asks the person whether to run `atk:verify`, per the same file, with
 the captured reproduction and the blast radius as its cases, against the running system rather
-than the suite; the report says what was answered, by whom, and whether it ran.
+than the suite; the report says what was answered, by whom, and whether it ran. A defect reproduced
+on a deployed environment is checked there once the fix is deployed, with
+`atk:verify <ticket> --env <name> --baseline <the earlier report>`, which this skill names in its
+report rather than waits for.
 
 `--no-review` skips the call and its draft, not the document check above and not the fact: the
 report says the fix went out unreviewed and names who must review it before merge. Nothing runs here
@@ -231,7 +241,9 @@ under `--investigate-only`, when the intent check stopped the work, or when the 
 
 Complete the report step 6 drafted, from `references/report-template.md`, in the same file, and set
 it to `IN REVIEW`; under `--no-review` or a stop before step 6, write it here. Where `atk:verify
---baseline` ran on the fix, its pairs, already masked, fill section 6c. The closing message quotes
+--baseline` ran on the fix, its pairs, already masked, fill section 6c. A deployed reproduction whose
+fix is not yet deployed leaves its row of section 6c stating that gap, "fix not yet deployed", as
+`shared/before-after-evidence.md` asks of a row that cannot run. The closing message quotes
 one verbatim pair from section 6c, per `shared/before-after-evidence.md`. Then hand off to `atk:git` for the branch, the
 commit, and anything that leaves the local repository. `shared/finalize-steps.md` is the contract it
 carries out, and it opens with the reference documents the change owes. The report is the pull

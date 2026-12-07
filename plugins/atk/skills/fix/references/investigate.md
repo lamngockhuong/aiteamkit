@@ -29,7 +29,9 @@ file beyond the report and the progress log.
 - **Only from a local stack already running.** This skill starts no application: starting, the
   process inventory and the cleanup belong to `atk:verify`. With no local stack running, say so,
   and section 6c carries that as the reason for the row. A sample is never taken from a shared or
-  deployed environment, nor copied from what the reporter pasted.
+  deployed environment by this skill, nor copied from what the reporter pasted. A defect that shows
+  only on a deployed environment is reproduced there by `atk:verify <ticket> --env <name>`, on the
+  person's yes, per step 1 of `SKILL.md`, and that report is the "before".
 - **Local, checked.** Before the first request, the profile's `Local only` command runs and its
   output, the host alone, is kept with the sample. A host that is not this machine, or a profile
   with no such line, means no sample: the row carries the reason. A request that writes is sent only
@@ -105,7 +107,7 @@ Exactly one of these three, and it goes in the report verbatim:
 | Form | What it must contain |
 |------|----------------------|
 | A red test | The test, its name, and its failure output before the fix |
-| A direct reproduction | The command or request, and the output showing the wrong behaviour |
+| A direct reproduction | The command or request, and the output showing the wrong behaviour; for a defect seen only on a deployed environment, the report of `atk:verify --env`, its case as run and its verbatim output |
 | The responsible lines | The quoted lines as `path:line`, plus a specific check showing they produce it |
 
 "It looks like the cache is stale" is a hypothesis. "Line 44 reads the cache before line 51
