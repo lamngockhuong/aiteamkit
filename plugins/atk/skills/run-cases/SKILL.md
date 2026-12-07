@@ -37,8 +37,9 @@ log behind it.
 
 Does NOT handle: writing or updating the cases, or the test plan, which is `atk:qa`; recording a run a
 tester executed by hand, which is `atk:qa --record`; raising the defects on the tracker or retesting a
-fix, which are `atk:qa --bug` and `atk:qa --retest` reading this skill's record; running the local
-stack, which is `atk:verify`, the developer's check before handing work to QA; writing permanent
+fix, which are `atk:qa --bug` and `atk:qa --retest` reading this skill's record; checking or
+reproducing one ticket, locally or on a deployed environment, without a cases file or a run record,
+which is `atk:verify`, with `--env` on a deployed one; writing permanent
 end-to-end test code, web or mobile (`atk:implement`); booting, installing on, or erasing a device,
 which the person does; fixing what it finds (`atk:fix`); or deciding that the build
 passes, which is the QA lead's call on the record.
@@ -46,7 +47,10 @@ passes, which is the QA lead's call on the record.
 The boundary with `atk:qa` is the one worth stating plainly. `atk:qa` never executes a case: it plans,
 writes, and records what testers did. This skill executes, and hands `atk:qa` a record that its
 `--bug` and `--retest` modes read exactly as they read a tester's. The boundary with `atk:verify` is
-the environment: a local target is refused here and is that skill's.
+the cases file and the record, not the environment: this skill runs an approved cases file for the
+QA lead, and `atk:verify` checks or reproduces one ticket for a developer, on the local stack or,
+under `--env`, on a deployed environment, and writes no run record. A local target is refused here
+and is `atk:verify`'s, without `--env`.
 
 ## Roles
 
@@ -87,6 +91,12 @@ Then, before anything else, create this run's trace, `<docs root>/derived/traces
 read the kit's `shared/run-trace.md` and do what it says before the file, at each step, and at the close.
 
 ### 1. Load
+
+An argument that is a ticket, an issue key or an issue URL rather than a cases file stops the run
+before any request: this skill runs cases `atk:qa` wrote, never cases it would have to invent. The
+session names the routes instead: `atk:verify <ticket> --env <name>` to check or reproduce that one
+ticket on a deployed environment, and `atk:qa` to write the cases first when the team wants them run
+here.
 
 Read the cases file, its test plan, `docs/qa/test-plan-<slug>.md`, and the master test plan, found
 per Where the master plan is in `skills/qa/references/test-plan-template.md`, whose sections the feature plan may leave to it, skipping the rows
@@ -228,4 +238,6 @@ ticket into or out of testing is the QA lead's act, never this run's.
 - [ ] Every record the run created was deleted by its identifier or kept with the reason, and the
       client session this run opened is closed; on a device, nothing was booted, installed or
       uninstalled, and data was cleared only on an emulator with the profile's command.
-- [ ] A local target was refused and named as `atk:verify`'s.
+- [ ] A local target was refused and named as `atk:verify`'s, without `--env`.
+- [ ] A ticket or an issue given in place of a cases file stopped the run before any request, naming
+      `atk:verify <ticket> --env <name>` and `atk:qa`.

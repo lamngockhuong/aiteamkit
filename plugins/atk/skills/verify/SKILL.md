@@ -28,23 +28,29 @@ person by name: a failure that survives three fixes is usually a design question
 Handles: starting the application the way `.atk/profile.md` says to start it, waiting for the
 readiness signal, exercising the change with real requests or real interaction, in a browser or in an app on a device it boots, builds and installs when the change touches the profile's `App` line, asserting the side
 effect in data, queue, and logs, comparing screens against the design under `--ui`, retrying at most
-three times, escalating by name past that, and stopping every process it started.
+three times, escalating by name past that, and stopping every process it started. Under `--env`,
+checking or reproducing one ticket on a deployed environment that is not production, starting
+nothing there and writing a verification report rather than a run record.
 
 Does NOT handle: writing the test plan or the test cases, which is `atk:qa`; proving the cause of a defect (`atk:fix`); building the change
 (`atk:implement`), whose layer verification runs the suite rather than the application; approving a
-release (`atk:release`); executing test cases on a deployed environment, which is `atk:run-cases`;
-or signing off that a feature is accepted, which is QA's word and never this skill's.
+release (`atk:release`); executing an approved cases file and recording the run for the QA lead,
+which is `atk:run-cases`; or signing off that a feature is accepted, which is QA's word and never this skill's.
 
 The boundary with `atk:qa` is worth stating plainly, because both talk about testing. `atk:qa`
 decides what should be checked and writes it down. This skill takes what is already agreed, runs it
 against the running system, and reports what happened. A gap discovered here that nobody had thought
 to check goes back to `atk:qa` as a new case, not into this report as a passing line.
 
+The boundary with `atk:run-cases` is not the environment but the input and the output: that skill
+executes an approved cases file and writes a run record for the QA lead, and this one checks or
+reproduces one ticket, locally or under `--env` on a deployed environment, and writes a verification
+report.
+
 ## Roles
 
-Dev runs this, on the local stack, before the change goes to review, and owns the evidence. A
-deployed environment is not this skill's target: running the agreed cases there is
-`atk:run-cases`. The reviewer of the change accepts the report, reading it as input rather than as a verdict. Tech Lead is the name the ceiling escalates to, and the person who
+Dev runs this, on the local stack before the change goes to review, or under `--env` on a deployed
+one to check or reproduce a ticket, and owns the evidence. The reviewer of the change accepts the report, reading it as input rather than as a verdict. Tech Lead is the name the ceiling escalates to, and the person who
 answers when the failure turns out to be a design question. SRE owns the environment when the run
 turns out not to be pointed at a local one. Under `--env`, the environment owner, the row's
 `Provided by` or the person the target question named, is the person every stop names. See

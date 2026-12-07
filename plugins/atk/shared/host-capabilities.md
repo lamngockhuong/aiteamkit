@@ -10,7 +10,7 @@ for parallel reviewers, by `init`, and through it `tailor`, and by `plan --answe
 by `independent-challenge.md` for the agents a challenge spawns, by `review-fix-loop.md` for the
 stated total of a review, by `design-sources.md` for naming
 a connection to a design tool and for how one is read, by `catchup` for how a linked document is
-read in its document mode, by `run-cases` for browser automation and device automation, by `verify` for device automation, by `help` for what it may
+read in its document mode, by `run-cases` for browser automation and device automation, by `verify` for device automation and, under `--env`, browser automation, by `help` for what it may
 name, by `init`, `catchup`, `spec`, `convention`, `security`, `fix`, and `onboard` for reading
 wide through an agent, and by `orchestrate` for agents that write and for the parallel-agents policy
 its concurrency follows. What the tidy step looks for is in `shared/tidy-pass.md`, which is the same list whichever
@@ -137,7 +137,9 @@ the work by hand. Where the harness has no automation for the run's client, the 
 scope question, writes no run record, keeps the triage report, and hands the agreed scope to
 `atk:qa --record` for a tester to execute, saying in the session that the harness offered none. That
 is the exception to "No skill stops for a missing host capability" above, and it stays the only one:
-a skill whose work a browser or a device only improves degrades the usual way.
+a skill whose work a browser or a device only improves degrades the usual way. `atk:verify --env` is
+such a skill: without browser automation its request cases still run, and each case that needs the
+screen goes to Not verified with that reason, per `skills/verify/references/deployed-env.md`.
 
 ## Device automation
 

@@ -203,8 +203,9 @@ Eighteen are contracts between a named handful of skills rather than kit-wide ru
   several questions in a single prompt. It draws the line the kit had drawn only one way before: a
   capability the harness itself ships may be named and used, a command belonging to another kit may
   not, because the first is there for everyone who installed atk on that harness and the second is
-  not. Cited by `atk:verify` for device automation, and by `atk:run-cases` for browser automation and
-  device automation, which are neither: each
+  not. Cited by `atk:verify` for device automation, and under `--env` for browser automation, which
+  it degrades without, and by `atk:run-cases` for browser automation and device automation, which are
+  neither: each
   is named by what it does and never by the plugin or server supplying it, and the one the run's
   client needs is the one capability whose absence stops a skill, since for that skill the browser or
   the app on a device is the work and doing it by hand is `atk:qa --record`.

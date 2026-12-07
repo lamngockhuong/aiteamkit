@@ -199,7 +199,8 @@ Mười tám file tiếp theo là hợp đồng giữa một nhóm skill có tê
   gửi được nhiều câu hỏi trong cùng một lần. Nó vạch một ranh giới mà trước đây kit chỉ vạch theo
   một chiều: khả năng do chính harness cung cấp thì được gọi tên và được dùng, còn lệnh thuộc về
   một kit khác thì không, vì thứ nhất có sẵn với mọi đội đã cài atk trên harness đó, còn thứ hai
-  thì không. `atk:verify` trích dẫn file này cho khả năng tự động hoá thiết bị, `atk:run-cases` cho khả năng
+  thì không. `atk:verify` trích dẫn file này cho khả năng tự động hoá thiết bị, và dưới `--env` cho
+  khả năng tự động hoá trình duyệt mà thiếu nó thì skill vẫn chạy phần còn lại, `atk:run-cases` cho khả năng
   tự động hoá trình duyệt và tự động hoá thiết bị, những thứ không thuộc loại nào ở trên: mỗi thứ được gọi theo việc nó làm, không bao giờ theo tên
   plugin hay server cung cấp nó, và thứ mà client của lần chạy cần là khả năng duy nhất mà thiếu nó thì
   một skill phải dừng, vì với skill đó trình duyệt hay app trên thiết bị chính là công việc, còn làm
