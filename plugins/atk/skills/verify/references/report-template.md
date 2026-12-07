@@ -114,7 +114,7 @@ the current behaviour and the expected one, quoted from the defect report or the
 sees what was run before any result. **How the precondition was met**: the query or the path through
 the screens, the account by role, and who ran or granted what. Each case's **Result** is reproduced
 or not reproduced (verified or failed), or `blocked: environment unavailable` with the owner named.
-Every value in Sent, Received and Asserted passes What leaves the run in step 5 of
+Every value in The case as run, Sent, Received and Asserted passes What leaves the run in step 5 of
 `references/deployed-env.md` before it is written: an `Authorization`, `Cookie` or `Set-Cookie`
 header and any token as `<redacted: kind>`, and a person's data masked.
 

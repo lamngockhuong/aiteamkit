@@ -99,8 +99,8 @@ screen goes to Not verified with that reason, per Browser automation in `shared/
 
 **The case as run.** Criteria come from the ticket, the pull request or the prompt, as at step 1 of
 `SKILL.md`. A reproduction takes from the defect report its precondition, its steps, the current
-behaviour and the expected one, quoted, and writes them into the report as The case as run before any
-result, so a reader sees what was run. Where the report leaves one of them out, the person who filed
+behaviour and the expected one, quoted after they pass What leaves the run in step 5 below, and
+writes them into the report as The case as run before any result, so a reader sees what was run. Where the report leaves one of them out, the person who filed
 it is named in the session as the one who supplies it, and the run asks rather than invents.
 
 **The precondition first, before any question.** Building the state the case starts from is most of

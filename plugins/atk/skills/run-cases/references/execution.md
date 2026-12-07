@@ -209,7 +209,8 @@ far as the stop allows, so the record can say what the run left behind:
 4. Hand each restore a person's write left owed back to that person, and write into the run log
    whether they ran it or kept the change, and why.
 5. Write what was left, by identifier and why, into the run log, and carry the same list into the
-   record's `In short`, with the environment owner named beside it: a teammate who finds marked data
+   record's `In short`, with the environment owner named beside it, together with each change a
+   person's write made and kept rather than restored, by the rows' keys and the reason: a teammate who finds marked data
    next week has to find it in a committed file, and the owner is who decides when it goes.
 
 ## Evidence
