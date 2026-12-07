@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.30](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.29...atk-v0.1.30) (2026-12-07)
+
+
+### Features
+
+* check or reproduce one ticket on a deployed environment with atk:verify --env ([#236](https://github.com/lamngockhuong/aiteamkit/issues/236)) ([0dc6210](https://github.com/lamngockhuong/aiteamkit/commit/0dc6210e3435daea7f86b952f7710c04d9e36fea))
+
 ## [0.1.29](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.28...atk-v0.1.29) (2026-12-01)
 
 
