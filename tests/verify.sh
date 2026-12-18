@@ -1191,8 +1191,10 @@ print('OK security supply-chain scan, %d candidates, reads the index whatever th
 # quotes and details block arrive intact; the read back taken from every page of the pull
 # request's comments, keeping only the posted review's, since the review's own endpoint answers line
 # null; a body opening with its id in bold landed; a comment read back on another line, and GitHub
-# refusing the review, each exit 3; and a spec that does not hold, B1 against a body opening B10 or
-# **B10 among them, exit 2
+# refusing the review, each exit 3; a pull request head that moved since the review, or that could
+# not be read, exit 3 with nothing sent; APPROVE posted under --approve with no BLOCKING comment; and
+# a spec that does not hold, B1 against a body opening B10 or **B10, APPROVE without --approve,
+# --approve with another event and APPROVE over a BLOCKING comment among them, exit 2
 python3 -c "
 import json, os, shutil, stat, subprocess, sys, tempfile
 script = os.path.abspath('plugins/atk/skills/review/scripts/post-review.mjs')
@@ -1208,6 +1210,9 @@ gh = ['#!' + sys.executable, 'import json, os, sys', 'd = os.environ[' + repr('F
       '    p = json.load(open(a[a.index(' + repr('--input') + ') + 1]))',
       '    if os.environ.get(' + repr('FAKE_GH_REFUSE') + '): print(json.dumps({' + repr('message') + ': ' + repr('Unprocessable Entity') + ', ' + repr('errors') + ': [' + repr('Can not request changes on your own pull request') + ']})); sys.stderr.write(' + repr('gh: Unprocessable Entity (HTTP 422)') + ' + chr(10)); sys.exit(1)',
       '    json.dump(p, open(os.path.join(d, ' + repr('payload.json') + '), ' + repr('w') + ')); print(json.dumps({' + repr('id') + ': 7, ' + repr('html_url') + ': ' + repr('https://github.example/r/7') + '}))',
+      'elif len(a) == 2 and a[1].split(' + repr('/') + ')[-2] == ' + repr('pulls') + ':',
+      '    if os.environ.get(' + repr('FAKE_GH_HEAD_FAIL') + '): sys.stderr.write(' + repr('gh: Not Found (HTTP 404)') + ' + chr(10)); sys.exit(1)',
+      '    print(json.dumps({' + repr('head') + ': {' + repr('sha') + ': os.environ[' + repr('FAKE_GH_HEAD') + ']}}))',
       'elif ' + repr('/reviews/') + ' in a[-1]:',
       '    p = json.load(open(os.path.join(d, ' + repr('payload.json') + ')))',
       '    print(json.dumps([{' + repr('path') + ': c[' + repr('path') + '], ' + repr('line') + ': None, ' + repr('original_line') + ': None, ' + repr('body') + ': c[' + repr('body') + ']} for c in p[' + repr('comments') + ']]))',
@@ -1220,7 +1225,8 @@ open(os.path.join(bin_, 'gh'), 'w').write(chr(10).join(gh) + chr(10)); os.chmod(
 def run(spec, *extra, **envx):
     sp = os.path.join(t, 'spec.json'); json.dump(spec, open(sp, 'w'))
     if os.path.exists(os.path.join(fake, 'calls')): os.remove(os.path.join(fake, 'calls'))
-    e = dict(env0, PATH=bin_ + os.pathsep + env0['PATH'], FAKE_GH=fake, **envx)
+    e = dict(env0, PATH=bin_ + os.pathsep + env0['PATH'], FAKE_GH=fake, FAKE_GH_HEAD=spec.get('commit', '') if spec else '')
+    e.update(envx)
     p = subprocess.run(['node', script, sp] + list(extra), cwd=r, capture_output=True, text=True, env=e)
     return p, (json.loads(p.stdout) if p.stdout else None), os.path.exists(os.path.join(fake, 'calls'))
 bad = []
@@ -1245,6 +1251,16 @@ try:
     check(p.returncode == 0 and out['posted'] and out['review_id'] == 7 and all(l['landed'] for l in out['landed']), 'post: %s %s %s' % (p.returncode, out, p.stderr))
     calls = [json.loads(l) for l in open(os.path.join(fake, 'calls'))]
     check(calls[-1] == ['api', '--paginate', 'repos/o/n/pulls/5/comments?per_page=100'], 'read back not from every page of the pull request comments: %s' % calls[-1])
+    check(calls[0] == ['api', 'repos/o/n/pulls/5'] and out['head'] == head, 'the head was not read before posting: %s %s' % (calls[0], out['head']))
+    sent_posts = lambda: [c for c in (json.loads(l) for l in open(os.path.join(fake, 'calls'))) if '--input' in c]
+    p, out, _ = run(spec, '--post', FAKE_GH_HEAD='f' * 40)
+    check(p.returncode == 3 and not out['posted'] and not sent_posts() and out['head'] == 'f' * 40 and 'head moved' in out['error'], 'a moved head did not stop the post: %s %s' % (p.returncode, out))
+    p, out, _ = run(spec, '--post', FAKE_GH_HEAD_FAIL='1')
+    check(p.returncode == 3 and not out['posted'] and not sent_posts() and out['head'] is None, 'an unread head did not stop the post: %s %s' % (p.returncode, out))
+    ok = dict(spec, event='APPROVE', comments=[spec['comments'][1]])
+    p, out, _ = run(ok, '--post', '--approve')
+    approved = json.load(open(os.path.join(fake, 'payload.json')))
+    check(p.returncode == 0 and out['posted'] and approved['event'] == 'APPROVE', 'an approval asked for was not posted: %s %s %s' % (p.returncode, out, p.stderr))
     check(sent['commit_id'] == head and sent['event'] == 'REQUEST_CHANGES' and sent['comments'][0] == {'path': 'a.txt', 'line': 15, 'side': 'RIGHT', 'body': body}, 'payload: %s' % sent)
     p, out, _ = run(spec, '--post', FAKE_GH_SHIFT='1')
     check(p.returncode == 3 and out['posted'] and not any(l['landed'] for l in out['landed']), 'a comment on another line read as landed: %s' % out)
@@ -1255,7 +1271,9 @@ try:
     check(p.returncode == 3 and not out['posted'] and 'own pull request' in out['error'], 'a refused review read as posted: %s' % out)
     one = lambda **kw: dict(spec, **kw)
     c0 = spec['comments'][0]
-    for name, s, extra in (('no spec', None, []), ('APPROVE', one(event='APPROVE'), []), ('unknown commit', one(commit='0' * 40), []),
+    for name, s, extra in (('no spec', None, []), ('APPROVE without --approve', one(event='APPROVE', comments=[spec['comments'][1]]), []),
+                           ('--approve with COMMENT', one(event='COMMENT'), ['--approve']), ('APPROVE over B1', one(event='APPROVE'), ['--approve']),
+                           ('unknown commit', one(commit='0' * 40), []),
                            ('bad id', one(comments=[dict(c0, id='X1')]), []), ('B1 body opening B10', one(comments=[dict(c0, body='B10 other')]), []),
                            ('B1 body opening **B10', one(comments=[dict(c0, body='**B10** other')]), []), ('B1 body opening *B1', one(comments=[dict(c0, body='*B1 other')]), []),
                            ('path leaves', one(comments=[dict(c0, path='../a.txt')]), []), ('extra argument', spec, ['--bogus'])):
@@ -1267,7 +1285,7 @@ try:
 finally:
     shutil.rmtree(t, ignore_errors=True)
 assert not bad, 'failed: ' + '; '.join(bad)
-print('OK review post-review checks every line against the diff, sends nothing when one is outside it, posts one review intact, and reads each comment back')"
+print('OK review post-review checks every line against the diff, sends nothing when one is outside it or the head moved, approves only under --approve with no BLOCKING comment, posts one review intact, and reads each comment back')"
 
 # The git behaviour atk:orchestrate's checks after a job rest on, in plugins/atk/skills/orchestrate/
 # references/worktrees.md: an ignored directory is one listing line, so the run directory is hashed

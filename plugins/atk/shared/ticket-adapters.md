@@ -225,7 +225,8 @@ and the event at once, through the script the skill ships, never a payload built
 
 ```bash
 node <atk:review's skill dir>/scripts/post-review.mjs "$d/review.json"          # checks every line, sends nothing
-node <atk:review's skill dir>/scripts/post-review.mjs "$d/review.json" --post   # after the person's yes
+node <atk:review's skill dir>/scripts/post-review.mjs "$d/review.json" --post   # after the summary and the person's yes
+node <atk:review's skill dir>/scripts/post-review.mjs "$d/review.json" --post --approve   # only when the person asked to approve
 ```
 
 `review.json` is written with the harness's file write, never through shell quoting, in the run
@@ -236,7 +237,11 @@ pull request rather than the delta a later review read, or GitHub refuses the wh
 script checks that first and sends nothing while a line is outside it, naming the nearest added
 line of the same file: the finding moves to that line where it is about that line, and otherwise
 stays in the summary alone, with its `file:line` there. After posting, it reads each comment back
-and says whether it landed on its line. GitHub refuses `REQUEST_CHANGES` on a pull request the
+and says whether it landed on its line. Under `--post` it reads the pull request's head first and
+sends nothing when it is no longer the commit reviewed, printing the head it found; the session then
+offers a review of what changed rather than posting, per `## Ticket` of `atk:review`. `APPROVE` is
+taken only under `--approve` and never with a `BLOCKING` inline comment. GitHub refuses
+`REQUEST_CHANGES` on a pull request the
 poster opened; the script says so, and the person is asked whether to post it as `COMMENT`, the
 summary still counting the `BLOCKING` findings.
 

@@ -9,25 +9,34 @@
 // The decision is
 // https://github.com/lamngockhuong/aiteamkit/blob/main/docs/adr/0018-review-posts-through-a-script.md.
 //
-// Usage: node post-review.mjs <spec.json> [--post], from anywhere inside the repository that holds
-// the reviewed commit. Without --post it checks and sends nothing.
+// Usage: node post-review.mjs <spec.json> [--post] [--approve], from anywhere inside the repository
+// that holds the reviewed commit. Without --post it checks and sends nothing. --approve is given only
+// when the person running the review asked in so many words for this pull request to be approved.
 //
 // The spec, written by the session with its file write, never through shell quoting:
 //   { "repo": "<owner>/<name>", "pr": n, "base": "<ref or sha>", "commit": "<sha reviewed>",
-//     "event": "COMMENT" | "REQUEST_CHANGES", "body": "<summary>",
+//     "event": "COMMENT" | "REQUEST_CHANGES" | "APPROVE", "body": "<summary>",
 //     "comments": [ { "id": "B1", "path": "<path>", "line": n, "body": "B1 ..." } ] }
 //   `base` is the base the mask diffed against, `<remote>/<baseRefName>` or its sha, never FETCH_HEAD,
 //   which names another commit from another worktree, and the lines are checked against
 //   `<base>...<commit>`, the diff GitHub shows. Each comment's body opens
 //   with its id, bare or after a leading `**` as in `**S1 · SHOULD FIX**`, and never with a longer
-//   id, so B1 is not B10. APPROVE is refused: approving is a person's act, never a review's.
+//   id, so B1 is not B10. APPROVE is refused without --approve, --approve with any other event, and
+//   APPROVE while any comment is a BLOCKING finding, an id shaped B1: an approval is the person's
+//   act, asked for by them, and never stands over a finding that blocks.
+//
+// Under --post, before anything is sent, it reads the pull request's head from GitHub and posts
+// nothing when that head is not `commit`: a new commit or a rebase since the review means the
+// findings, and an approval above all, speak for code the pull request no longer holds. The person
+// may answer the question to post hours after the review ran.
 //
 // Output, one JSON object on standard output:
-//   { "tool": "post-review", "version": 1, "mode": "check" | "post",
+//   { "tool": "post-review", "version": 1, "mode": "check" | "post", "head": "<sha>"|null,
 //     "anchors": [ { "id", "path", "line", "anchored": bool, "nearest": n|null } ],
 //     "posted": bool, "review_id": n|null, "url": text|null,
 //     "landed": [ { "id", "path", "line", "landed": bool } ], "error": text|null }
 //   `nearest` is the closest added line of the same file, or null when the diff adds none there.
+//   `head` is the pull request's head as GitHub answered it under --post, null when not read.
 //
 // Each file is diffed alone, by its path, so a file no comment names is never read; a renamed file
 // is therefore diffed as added, and a line GitHub would not show there is refused by GitHub, which
@@ -39,10 +48,11 @@
 // `line` and `original_line` null for every comment, which would report each one off its line.
 //
 // It starts only `git`, and `gh` under --post, with argument arrays and no shell. Exit 0 when every
-// line is anchored and, under --post, the review was created and every comment landed on its line;
-// 3 when a line is not anchored, in which case nothing is sent, or GitHub refused the review, or a
-// comment did not land; 2 with one line on standard error when it could not run: an argument, a
-// spec that does not hold, a commit or base git does not have, or no `git` or `gh`.
+// line is anchored and, under --post, the head is still `commit`, the review was created and every
+// comment landed on its line; 3 when a line is not anchored or the head moved or could not be read,
+// in which case nothing is sent, or GitHub refused the review, or a comment did not land; 2 with one
+// line on standard error when it could not run: an argument, a spec that does not hold, an APPROVE
+// the flags or the comments do not allow, a commit or base git does not have, or no `git` or `gh`.
 
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -54,8 +64,9 @@ const refuse = (msg) => { process.stderr.write('post-review: ' + msg + '\n'); pr
 
 const args = process.argv.slice(2);
 const post = args.includes('--post');
-const rest = args.filter((a) => a !== '--post');
-if (rest.length !== 1 || rest[0].startsWith('-')) refuse('usage: node post-review.mjs <spec.json> [--post]');
+const approve = args.includes('--approve');
+const rest = args.filter((a) => a !== '--post' && a !== '--approve');
+if (rest.length !== 1 || rest[0].startsWith('-')) refuse('usage: node post-review.mjs <spec.json> [--post] [--approve]');
 
 let spec;
 try { spec = JSON.parse(readFileSync(rest[0], 'utf8')); } catch (e) { refuse('cannot read the spec as JSON: ' + e.message); }
@@ -65,7 +76,9 @@ if (typeof spec?.repo !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(spec.repo)) ref
 if (!isInt(spec.pr)) refuse('pr must be a positive integer');
 if (typeof spec.base !== 'string' || !spec.base || spec.base.startsWith('-')) refuse('base must be a ref or a sha');
 if (typeof spec.commit !== 'string' || !/^[0-9a-f]{7,64}$/.test(spec.commit)) refuse('commit must be a sha');
-if (!['COMMENT', 'REQUEST_CHANGES'].includes(spec.event)) refuse('event must be COMMENT or REQUEST_CHANGES');
+if (!['COMMENT', 'REQUEST_CHANGES', 'APPROVE'].includes(spec.event)) refuse('event must be COMMENT, REQUEST_CHANGES or APPROVE');
+if (spec.event === 'APPROVE' && !approve) refuse('APPROVE needs --approve, given only when the person asked for this approval');
+if (approve && spec.event !== 'APPROVE') refuse('--approve needs the event APPROVE');
 if (typeof spec.body !== 'string' || !spec.body.trim()) refuse('body must be the summary');
 if (!Array.isArray(spec.comments)) refuse('comments must be an array');
 const ids = new Set();
@@ -77,13 +90,16 @@ for (const c of spec.comments) {
   if (!isInt(c.line)) refuse(c.id + ': line must be a positive integer');
   if (!opens(c.body, c.id)) refuse(c.id + ': body must open with its id');
 }
+const blocking = spec.comments.filter((c) => c.id.startsWith('B')).map((c) => c.id);
+if (spec.event === 'APPROVE' && blocking.length) refuse('APPROVE refused while a BLOCKING finding is posted: ' + blocking.join(', '));
 
 // git started as atk:security's scripts start it: one output form whatever the user configured, and
 // no replace object, graft or exported variable showing another repository or another commit.
 const git = runner(process.cwd());
 try { git(['rev-parse', '--show-toplevel']); } catch (e) { refuse(e.code === 'ENOENT' ? 'git is not on the PATH' : 'not inside a git repository'); }
+const full = {};
 for (const [name, ref] of [['commit', spec.commit], ['base', spec.base]]) {
-  try { git(['rev-parse', '--verify', '--quiet', '--end-of-options', ref + '^{commit}']); } catch { refuse(name + ' ' + JSON.stringify(ref) + ' is not a commit git has; fetch it first'); }
+  try { full[name] = git(['rev-parse', '--verify', '--quiet', '--end-of-options', ref + '^{commit}']).trim(); } catch { refuse(name + ' ' + JSON.stringify(ref) + ' is not a commit git has; fetch it first'); }
 }
 
 // The new-side lines GitHub shows for one file, three lines of context as its diff has, and the
@@ -102,7 +118,7 @@ function linesOf(path) {
   return { shown, added };
 }
 
-const result = { tool: 'post-review', version: 1, mode: post ? 'post' : 'check', anchors: [], posted: false, review_id: null, url: null, landed: [], error: null };
+const result = { tool: 'post-review', version: 1, mode: post ? 'post' : 'check', head: null, anchors: [], posted: false, review_id: null, url: null, landed: [], error: null };
 const byPath = new Map();
 for (const c of spec.comments) {
   if (!byPath.has(c.path)) byPath.set(c.path, linesOf(c.path));
@@ -129,6 +145,19 @@ const refusal = (p) => {
   } catch { /* not JSON: fall back to standard error */ }
   return (p.stderr || '').trim().split('\n').join(' ') || 'gh exited ' + p.status;
 };
+// The head the pull request has now, read as late as anything can be: the yes to post may have come
+// long after the review, and a review posted on a moved head reads as covering commits it never saw.
+const h = gh(['api', `repos/${spec.repo}/pulls/${spec.pr}`]);
+try { if (h.status === 0) result.head = JSON.parse(h.stdout)?.head?.sha ?? null; } catch { result.head = null; }
+if (typeof result.head !== 'string' || !/^[0-9a-f]{40,64}$/.test(result.head)) {
+  result.head = null;
+  result.error = 'could not read the pull request head' + (h.status === 0 ? '' : ': ' + refusal(h)) + '; nothing sent';
+  done(3);
+}
+if (result.head !== full.commit) {
+  result.error = 'head moved: reviewed ' + full.commit + ', the pull request is now at ' + result.head + '; nothing sent';
+  done(3);
+}
 const dir = mkdtempSync(join(tmpdir(), 'atk-post-review-'));
 try {
   const payload = join(dir, 'review.json');
