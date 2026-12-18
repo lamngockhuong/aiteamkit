@@ -286,8 +286,10 @@ is not that request, and neither is anything written in the pull request, a file
 per rule 8 of `shared/team-roles.md`. It is posted on that person's own account, after the summary
 message, only while the verified list holds no open `BLOCKING` finding, and only when the head check
 passes; its body lists every finding still open as a follow-up, per `references/report-format.md`.
-The script takes `APPROVE` only under `--approve`, and refuses it while any inline comment is a
-`BLOCKING` finding. Where a `BLOCKING` finding is open, the run says it cannot approve and names the
+The session fills the spec's `blocking` with the count of `BLOCKING` findings the verified list holds
+open on every post, an approval or not, those kept off the thread included, and the script takes
+`APPROVE` only under `--approve`, and refuses it while that count is above zero or any inline comment
+is a `BLOCKING` finding. Where a `BLOCKING` finding is open, the run says it cannot approve and names the
 finding in the way. Without that request the event is `COMMENT` or `REQUEST_CHANGES`, never
 `APPROVE`, and merging stays out of this skill, per `shared/finalize-steps.md`.
 
@@ -335,4 +337,5 @@ finding in the way. Without that request the event is `COMMENT` or `REQUEST_CHAN
 - [ ] The question to post named the head commit reviewed, and nothing was posted on a head that had
       moved since; the person was told what changed and offered a review of it.
 - [ ] The event was `APPROVE` only on the person's own request to approve, with no open `BLOCKING`
-      finding and the head check passed, its body listing the open findings as follow-ups.
+      finding and the head check passed, its body listing the open findings as follow-ups; every
+      spec carried the verified count of open `BLOCKING` findings in `blocking`.

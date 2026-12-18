@@ -1192,9 +1192,10 @@ print('OK security supply-chain scan, %d candidates, reads the index whatever th
 # request's comments, keeping only the posted review's, since the review's own endpoint answers line
 # null; a body opening with its id in bold landed; a comment read back on another line, and GitHub
 # refusing the review, each exit 3; a pull request head that moved since the review, or that could
-# not be read, exit 3 with nothing sent; APPROVE posted under --approve with no BLOCKING comment; and
-# a spec that does not hold, B1 against a body opening B10 or **B10, APPROVE without --approve,
-# --approve with another event and APPROVE over a BLOCKING comment among them, exit 2
+# not be read, exit 3 with nothing sent; APPROVE posted under --approve with blocking 0 and no
+# BLOCKING comment; and a spec that does not hold, B1 against a body opening B10 or **B10, APPROVE
+# without --approve, --approve with another event, APPROVE over a BLOCKING comment, APPROVE with a
+# BLOCKING finding kept off the thread, and blocking below the BLOCKING comments among them, exit 2
 python3 -c "
 import json, os, shutil, stat, subprocess, sys, tempfile
 script = os.path.abspath('plugins/atk/skills/review/scripts/post-review.mjs')
@@ -1237,7 +1238,7 @@ try:
     put('a.txt', ['line %d' % i for i in range(1, 31)]); put('b.txt', ['same']); g('add', '-A'); g('commit', '-qm', 'base'); base = g('rev-parse', 'HEAD')
     put('a.txt', ['line %d' % i if i != 15 else 'changed' for i in range(1, 31)] + ['added 31']); g('add', '-A'); g('commit', '-qm', 'head'); head = g('rev-parse', 'HEAD')
     body = 'B1 ' + chr(96) + 'x' + chr(96) + ' ' + chr(34) + 'q' + chr(34) + ' ' + chr(39) + 's' + chr(39) + ' <details><summary>a</summary>' + chr(36) + '(no)</details>'
-    spec = {'repo': 'o/n', 'pr': 5, 'base': base, 'commit': head, 'event': 'REQUEST_CHANGES', 'body': 'atk:review #5 @ x, whole',
+    spec = {'repo': 'o/n', 'pr': 5, 'base': base, 'commit': head, 'event': 'REQUEST_CHANGES', 'blocking': 1, 'body': 'atk:review #5 @ x, whole',
             'comments': [{'id': 'B1', 'path': 'a.txt', 'line': 15, 'body': body}, {'id': 'S1', 'path': 'a.txt', 'line': 12, 'body': 'S1 context line'},
                          {'id': 'N1', 'path': 'a.txt', 'line': 2, 'body': 'N1 far'}, {'id': 'N2', 'path': 'b.txt', 'line': 1, 'body': 'N2 untouched'}]}
     p, out, called = run(spec, '--post')
@@ -1257,7 +1258,7 @@ try:
     check(p.returncode == 3 and not out['posted'] and not sent_posts() and out['head'] == 'f' * 40 and 'head moved' in out['error'], 'a moved head did not stop the post: %s %s' % (p.returncode, out))
     p, out, _ = run(spec, '--post', FAKE_GH_HEAD_FAIL='1')
     check(p.returncode == 3 and not out['posted'] and not sent_posts() and out['head'] is None, 'an unread head did not stop the post: %s %s' % (p.returncode, out))
-    ok = dict(spec, event='APPROVE', comments=[spec['comments'][1]])
+    ok = dict(spec, event='APPROVE', blocking=0, comments=[spec['comments'][1]])
     p, out, _ = run(ok, '--post', '--approve')
     approved = json.load(open(os.path.join(fake, 'payload.json')))
     check(p.returncode == 0 and out['posted'] and approved['event'] == 'APPROVE', 'an approval asked for was not posted: %s %s %s' % (p.returncode, out, p.stderr))
@@ -1271,8 +1272,10 @@ try:
     check(p.returncode == 3 and not out['posted'] and 'own pull request' in out['error'], 'a refused review read as posted: %s' % out)
     one = lambda **kw: dict(spec, **kw)
     c0 = spec['comments'][0]
-    for name, s, extra in (('no spec', None, []), ('APPROVE without --approve', one(event='APPROVE', comments=[spec['comments'][1]]), []),
+    for name, s, extra in (('no spec', None, []), ('APPROVE without --approve', one(event='APPROVE', blocking=0, comments=[spec['comments'][1]]), []),
                            ('--approve with COMMENT', one(event='COMMENT'), ['--approve']), ('APPROVE over B1', one(event='APPROVE'), ['--approve']),
+                           ('APPROVE with a BLOCKING kept off the thread', one(event='APPROVE', blocking=1, comments=[spec['comments'][1]]), ['--approve']),
+                           ('blocking below the BLOCKING comments', one(blocking=0), []), ('no blocking count', {k: v for k, v in spec.items() if k != 'blocking'}, []),
                            ('unknown commit', one(commit='0' * 40), []),
                            ('bad id', one(comments=[dict(c0, id='X1')]), []), ('B1 body opening B10', one(comments=[dict(c0, body='B10 other')]), []),
                            ('B1 body opening **B10', one(comments=[dict(c0, body='**B10** other')]), []), ('B1 body opening *B1', one(comments=[dict(c0, body='*B1 other')]), []),
@@ -1285,7 +1288,7 @@ try:
 finally:
     shutil.rmtree(t, ignore_errors=True)
 assert not bad, 'failed: ' + '; '.join(bad)
-print('OK review post-review checks every line against the diff, sends nothing when one is outside it or the head moved, approves only under --approve with no BLOCKING comment, posts one review intact, and reads each comment back')"
+print('OK review post-review checks every line against the diff, sends nothing when one is outside it or the head moved, approves only under --approve with no BLOCKING finding open, posts one review intact, and reads each comment back')"
 
 # The git behaviour atk:orchestrate's checks after a job rest on, in plugins/atk/skills/orchestrate/
 # references/worktrees.md: an ignored directory is one listing line, so the run directory is hashed

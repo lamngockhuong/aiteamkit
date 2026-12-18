@@ -381,9 +381,12 @@ the old review through.
 
 **An approval.** The event is `APPROVE` only when the person asked in this session for the pull
 request to be approved, per `## Ticket` of `SKILL.md`, never on the yes to the post question alone,
-and only when the verified list holds no open `BLOCKING` finding and the head check passes. The
-script is run with `--approve`, and refuses `APPROVE` while any inline comment is a `BLOCKING`
-finding. The summary opens as any other does, then says who asked for the approval, `Approved at the
+and only when the verified list holds no open `BLOCKING` finding and the head check passes. Every
+spec, an approval's or not, carries in `blocking` the count of `BLOCKING` findings the verified list
+holds open, counted from the list and never from the inline comments: a credential finding and one
+whose line sits outside the diff are in the summary alone and still count. The script is run with
+`--approve`, and refuses `APPROVE` while `blocking` is above zero or any inline comment is a
+`BLOCKING` finding, and refuses any spec whose `blocking` is below its `BLOCKING` comments. The summary opens as any other does, then says who asked for the approval, `Approved at the
 request of <person>.`, and lists under `Follow-ups` every `SHOULD FIX` and `NIT` finding still open,
 one line each with its ID, title and `file:line`, so approving does not read as the findings being
 dropped. The same findings may still go inline within the cap.

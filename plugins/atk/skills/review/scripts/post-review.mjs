@@ -15,15 +15,18 @@
 //
 // The spec, written by the session with its file write, never through shell quoting:
 //   { "repo": "<owner>/<name>", "pr": n, "base": "<ref or sha>", "commit": "<sha reviewed>",
-//     "event": "COMMENT" | "REQUEST_CHANGES" | "APPROVE", "body": "<summary>",
+//     "event": "COMMENT" | "REQUEST_CHANGES" | "APPROVE", "blocking": n, "body": "<summary>",
 //     "comments": [ { "id": "B1", "path": "<path>", "line": n, "body": "B1 ..." } ] }
 //   `base` is the base the mask diffed against, `<remote>/<baseRefName>` or its sha, never FETCH_HEAD,
 //   which names another commit from another worktree, and the lines are checked against
 //   `<base>...<commit>`, the diff GitHub shows. Each comment's body opens
 //   with its id, bare or after a leading `**` as in `**S1 · SHOULD FIX**`, and never with a longer
-//   id, so B1 is not B10. APPROVE is refused without --approve, --approve with any other event, and
-//   APPROVE while any comment is a BLOCKING finding, an id shaped B1: an approval is the person's
-//   act, asked for by them, and never stands over a finding that blocks.
+//   id, so B1 is not B10. `blocking` is the number of BLOCKING findings the verified list holds
+//   open, those kept off the thread included, a credential finding or one whose line is outside the
+//   diff, so it is never below the count of comments with a B id. APPROVE is refused without
+//   --approve, --approve with any other event, and APPROVE while `blocking` is above 0 or any comment
+//   is a BLOCKING finding, an id shaped B1: an approval is the person's act, asked for by them, and
+//   never stands over a finding that blocks, inline or not.
 //
 // Under --post, before anything is sent, it reads the pull request's head from GitHub and posts
 // nothing when that head is not `commit`: a new commit or a rebase since the review means the
@@ -79,6 +82,7 @@ if (typeof spec.commit !== 'string' || !/^[0-9a-f]{7,64}$/.test(spec.commit)) re
 if (!['COMMENT', 'REQUEST_CHANGES', 'APPROVE'].includes(spec.event)) refuse('event must be COMMENT, REQUEST_CHANGES or APPROVE');
 if (spec.event === 'APPROVE' && !approve) refuse('APPROVE needs --approve, given only when the person asked for this approval');
 if (approve && spec.event !== 'APPROVE') refuse('--approve needs the event APPROVE');
+if (!Number.isInteger(spec.blocking) || spec.blocking < 0) refuse('blocking must be the count of open BLOCKING findings, 0 or more');
 if (typeof spec.body !== 'string' || !spec.body.trim()) refuse('body must be the summary');
 if (!Array.isArray(spec.comments)) refuse('comments must be an array');
 const ids = new Set();
@@ -91,7 +95,9 @@ for (const c of spec.comments) {
   if (!opens(c.body, c.id)) refuse(c.id + ': body must open with its id');
 }
 const blocking = spec.comments.filter((c) => c.id.startsWith('B')).map((c) => c.id);
+if (spec.blocking < blocking.length) refuse('blocking is ' + spec.blocking + ' but ' + blocking.length + ' comments are BLOCKING findings');
 if (spec.event === 'APPROVE' && blocking.length) refuse('APPROVE refused while a BLOCKING finding is posted: ' + blocking.join(', '));
+if (spec.event === 'APPROVE' && spec.blocking > 0) refuse('APPROVE refused while ' + spec.blocking + ' BLOCKING finding(s) are open');
 
 // git started as atk:security's scripts start it: one output form whatever the user configured, and
 // no replace object, graft or exported variable showing another repository or another commit.
