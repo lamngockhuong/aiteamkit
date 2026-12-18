@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.30](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.29...atk-v0.1.30) (2026-12-18)
+
+
+### Features
+
+* check or reproduce one ticket on a deployed environment with atk:verify --env ([#236](https://github.com/lamngockhuong/aiteamkit/issues/236)) ([0dc6210](https://github.com/lamngockhuong/aiteamkit/commit/0dc6210e3435daea7f86b952f7710c04d9e36fea))
+
+
+### Bug Fixes
+
+* show the review before the post question, check the head, approve only on request ([#238](https://github.com/lamngockhuong/aiteamkit/issues/238)) ([36a56a6](https://github.com/lamngockhuong/aiteamkit/commit/36a56a65ebe8f61d7bbea38a85cf2d022a6c5129))
+
 ## [0.1.29](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.28...atk-v0.1.29) (2026-12-01)
 
 
