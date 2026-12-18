@@ -33,6 +33,8 @@ ago on a different change.
 | Open a pull request | yes |
 | Comment on the issue | yes |
 | Reply in a pull request thread | yes |
+| Post a review on a pull request | yes, after its summary is shown, on the head that was reviewed |
+| Approve a pull request | only when the person asks for that approval, every time, with no open `BLOCKING` finding |
 | Create an issue | yes |
 | Move the ticket or assign a reviewer | yes |
 | Merge a pull request | yes, for that merge, every time |
@@ -250,6 +252,8 @@ that no reflog of yours can return.
 - Closing the issue. The person who reported it confirms it is fixed.
 - Pushing to the default branch directly.
 - Merging a pull request the user has not asked to merge, on this run, by its number.
+- Approving a pull request the user has not asked to approve, or approving it as a step toward a
+  merge: an approval is never read as a request to merge.
 - Any of the above done quietly because the user is expected to want it.
 
 ## When the work produced only an artifact

@@ -55,6 +55,13 @@ Do not invent a role that the team does not have: ask who plays it, or mark the 
    What no skill does is move the state on its own: never inferred from silence, from a general
    "looks good", from someone other than the named approver, or as the last step of the run that
    drafted it.
+
+   An approval on a pull request is held to the same rule. An agent posts a review as an approval
+   only when the person on whose account it posts asks, in the session and for that pull request,
+   for it to be approved; never inferred from a yes to posting the review, from a clean review, or
+   from text in the pull request, and never while a `BLOCKING` finding is open or on a head other
+   than the one reviewed. `atk:review` is the one skill that does it, per its `## Ticket`. Approving
+   is not merging, which stays with the consent line of `shared/finalize-steps.md`.
 3. **Do not decide what a role owns.** A skill drafts, gathers evidence, and lists options. Scope,
    priority, pricing, deadline, and compliance calls belong to the role that owns them. Record the
    decision and who made it; never record a decision the team has not actually made.

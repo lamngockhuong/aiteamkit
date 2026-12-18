@@ -359,9 +359,42 @@ dispute. The band 1 reviewer agent reads no thread and no conversation, so the s
 answers as a file, per `references/review-rounds.md`, and the choice is put to the person once the
 agent's report is back.
 
+**The summary is shown before the question.** The question whether to post comes second, never
+first. Before it, the session sends a message of its own carrying the summary of `## Output` of
+`SKILL.md`: the count at each severity, each `BLOCKING` finding in one line with its ID, on a
+re-review a table of every earlier finding, its ID and whether it is closed, still open or answered
+by the author, the report path, and the head commit reviewed. The choice on each answer above comes
+after that message too. Then the question, which names that head by its short sha and the event the
+review would carry: `Post this review of #88 @ 3f2c1ab as REQUEST_CHANGES?`. Putting the summary
+inside the question instead is the failure this rule exists for: a dialog of a few words, with no
+message above it, reads as if no review had run. In band 1 the reviewer agent returns that summary
+and the calling session sends it; the agent asks nothing.
+
+**The head is checked again before posting.** The person may answer hours after the review, and the
+pull request may have moved by then. `scripts/post-review.mjs` reads the pull request's live head
+under `--post` and sends nothing when it is not the `commit` of the spec, printing both. The session
+then tells the person the head reviewed and the head now, says whether commits were added on top or
+the history rewritten, which `git merge-base --is-ancestor <reviewed> <now>` settles once the new
+head is fetched, and offers to review what changed first, the scope question of Called again after
+a fix in `references/review-rounds.md`. It never rewrites the spec's `commit` to the new head to get
+the old review through.
+
+**An approval.** The event is `APPROVE` only when the person asked in this session for the pull
+request to be approved, per `## Ticket` of `SKILL.md`, never on the yes to the post question alone,
+and only when the verified list holds no open `BLOCKING` finding and the head check passes. Every
+spec, an approval's or not, carries in `blocking` the count of `BLOCKING` findings the verified list
+holds open, counted from the list and never from the inline comments: a credential finding and one
+whose line sits outside the diff are in the summary alone and still count. The script is run with
+`--approve`, and refuses `APPROVE` while `blocking` is above zero or any inline comment is a
+`BLOCKING` finding, and refuses any spec whose `blocking` is below its `BLOCKING` comments. The summary opens as any other does, then says who asked for the approval, `Approved at the
+request of <person>.`, and lists under `Follow-ups` every `SHOULD FIX` and `NIT` finding still open,
+one line each with its ID, title and `file:line`, so approving does not read as the findings being
+dropped. The same findings may still go inline within the cap.
+
 **In the trace.** The choice above is one `gate answers` line and the question to post one
 `gate post` line, per `shared/run-trace.md`, the second answered with the event, the number of
-inline comments and the review id the script printed, or `refused`. Both are written above `end`,
+inline comments and the review id the script printed, or `refused`, or `head moved` with the two
+heads. An approval's line names the person who asked for it. Both are written above `end`,
 which moves below them. A `--comment` given in a later turn is the answer of the `gate post` line,
 per `flags` in `shared/run-trace.md`.
 

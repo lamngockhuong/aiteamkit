@@ -636,7 +636,12 @@ report has a fixed shape rather than one rebuilt per run, and it carries no scor
 because the reviewer is not the approver. `--out` moves the file, `--comment` posts the findings as
 inline PR comments, with one summary comment that lists every finding the review kept and every open
 question, collapsed, so a reader of the pull request reaches every finding without the report, and
-closes with `/atk:catchup <pr-url> --findings` for one who wants each explained. A
+closes with `/atk:catchup <pr-url> --findings` for one who wants each explained. Nothing is posted
+until the summary has reached the session as a message and the person has said yes to a question
+that names the head reviewed, and nothing is posted when the pull request's head has moved since:
+the review of what changed is offered instead. The review is posted as an approval only when the
+person asks for that approval, with no open blocking finding, its body listing the rest as
+follow-ups; merging stays with `atk:git`. A
 target written `<base>...<branch>` is reviewed against that base rather than one the review
 resolves, which is how a branch stacked on another unpushed branch is reviewed without its
 predecessor's commits.

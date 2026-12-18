@@ -647,7 +647,12 @@ dựng lại một kiểu, và không mang điểm số nào, vì người revie
 chỗ file, cờ `--comment` đăng phát hiện thành comment inline trên PR, kèm một comment tóm tắt liệt
 kê, ở dạng thu gọn, mọi phát hiện mà lượt review giữ lại và mọi câu hỏi mở, nên người đọc pull
 request đọc được mọi phát hiện mà không cần tới báo cáo, và kết thúc bằng dòng
-`/atk:catchup <pr-url> --findings` cho ai muốn nghe giải thích từng phát hiện. Một target viết dạng `<base>...<branch>`
+`/atk:catchup <pr-url> --findings` cho ai muốn nghe giải thích từng phát hiện. Không có gì được đăng
+cho tới khi bản tóm tắt đã tới session thành một tin nhắn và người chạy đã đồng ý với câu hỏi có nêu
+head đã review, và không có gì được đăng khi head của pull request đã đổi kể từ đó: lượt review phần
+thay đổi được đề xuất thay thế. Review chỉ được đăng thành approval khi người chạy yêu cầu chính
+approval đó, không còn phát hiện blocking nào mở, phần thân liệt kê các phát hiện còn lại thành việc
+cần làm tiếp; merge vẫn thuộc về `atk:git`. Một target viết dạng `<base>...<branch>`
 được review so với chính base ấy thay vì base do lượt review tự xác định, nhờ đó một nhánh xếp chồng
 lên một nhánh khác chưa push được review mà không lặp lại các commit của nhánh trước nó.
 
