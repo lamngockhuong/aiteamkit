@@ -1,12 +1,14 @@
 ---
 title: "ADR 0021: atk:review approve theo yêu cầu của người chạy, sau khi kiểm tra head"
-status: DRAFT
+status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-12-18
 updated: 2026-12-18
 ticket: none
 ---
+
+Approved by Lam Ngoc Khuong on 2026-12-18, by instruction to the agent.
 
 # ADR 0021: atk:review approve theo yêu cầu của người chạy, sau khi kiểm tra head
 
