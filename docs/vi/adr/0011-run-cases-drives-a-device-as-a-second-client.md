@@ -1,5 +1,5 @@
 ---
-title: "ADR 0011: atk:run-cases và atk:verify điều khiển một device như client thứ hai"
+title: "ADR 0011: atk:run-cases và atk:verify điều khiển thiết bị như client thứ hai"
 status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
@@ -8,93 +8,100 @@ updated: 2026-10-25
 ticket: none
 ---
 
-# ADR 0011: atk:run-cases và atk:verify điều khiển một device như client thứ hai
+# ADR 0011: atk:run-cases và atk:verify điều khiển thiết bị như client thứ hai
 
 Design: `docs/records/design/261025-2110-run-cases-native-mobile.md`
 
 ## Bối cảnh
 
-`atk:run-cases` chỉ chạy các test case đã được duyệt thông qua browser automation của harness. Bước
-triage của nó cho mọi case cần device điểm 0 ở tiêu chí 6, buộc case đó thành `MANUAL`, nên một team
-test app native iOS hay Android không có lần chạy tự động nào và phải giao mọi case cho
-`atk:qa --record`. `atk:verify` chạy local stack và kiểm một thay đổi qua request hoặc browser, nên
-một thay đổi trên app native chỉ được kiểm qua backend của nó. `shared/host-capabilities.md` coi
-browser automation là capability duy nhất mà khi thiếu sẽ làm một skill dừng lại, và `CLAUDE.md` chỉ
-để process management ở `verify` và `orchestrate`. Các artifact QA vốn đã cho phép nêu device ở mục
-Compatibility của test plan, cột `Environment` của bảng case, và phần header của run record.
+`atk:run-cases` chỉ chạy các test case đã duyệt bằng công cụ tự động hóa trình duyệt của harness. Ở
+bước phân loại, case nào cần thiết bị đều bị 0 điểm ở tiêu chí 6 và buộc phải là `MANUAL`. Vì vậy
+team test app native iOS hay Android không có lần chạy tự động nào, và phải chuyển toàn bộ case sang
+`atk:qa --record`. `atk:verify` chạy local stack và thử thay đổi qua request hoặc trình duyệt, nên
+thay đổi ở app native chỉ được kiểm chứng ở phía backend. `shared/host-capabilities.md` quy định tự
+động hóa trình duyệt là khả năng duy nhất mà thiếu thì skill phải dừng, còn `CLAUDE.md` chỉ cho
+`verify` và `orchestrate` quản lý tiến trình. Các artifact QA thì vốn đã có chỗ ghi thiết bị: mục
+Compatibility của test plan, cột `Environment` của bảng case và phần đầu của run record.
 
-Khi review, Tech Lead đã thêm `atk:verify` vào phạm vi, chọn device thật cho phiên bản đầu, yêu cầu
-thêm cột `Platform` vào template case, và yêu cầu một spike có giới hạn thời gian trước khi triển
-khai.
+Khi review, Tech Lead đưa thêm `atk:verify` vào phạm vi, chọn hỗ trợ thiết bị thật ngay từ phiên bản
+đầu, yêu cầu thêm cột `Platform` vào mẫu case, và yêu cầu làm một spike có giới hạn thời gian trước
+khi viết code.
 
 ## Quyết định
 
-- `atk:run-cases` và `atk:verify` mỗi lần chạy dùng một client: `browser`, là mặc định, hoặc `device`
-  (simulator, emulator hoặc device thật). Không thêm skill mới nào.
-- `shared/host-capabilities.md` có thêm Device automation, được gọi tên theo việc nó làm và được xác
-  định vào lúc dùng. Ngoại lệ dừng lại vẫn là một ngoại lệ của một skill: `atk:run-cases` cần
-  automation mà client của nó cần, và khi thiếu thì dừng sau câu hỏi phạm vi và giao phạm vi đó cho
-  `atk:qa --record`. `atk:verify` xuống cấp theo cách thông thường và báo rằng app chưa được kiểm.
-- Những gì cả hai skill làm trên một device, tức app session, trạng thái sạch, thứ tự các assertion,
-  các quy tắc cho device thật, và bước kiểm status bar trên screenshot, nằm trong một file shared mới,
-  `shared/device-sessions.md`.
-- Với `run-cases`, người chạy mang tới một device đang chạy và đã cài build; lần chạy không bao giờ
-  boot, cài hay xóa sạch một device, và không khởi động thứ gì tồn tại lâu hơn một bước. Với `verify`,
-  vốn đã có process management, lần chạy build thay đổi, cài nó, boot một simulator hay emulator khi
-  chưa có cái nào đang chạy, và chỉ tắt những gì nó đã boot. Không skill nào xóa sạch device thật, và
-  `verify` chỉ cài lên device thật khi người đó đồng ý.
-- Với `run-cases`, target vẫn là dòng môi trường backend: một device trên máy này không phải target
-  local, và một build có backend là production, local hay một dòng khác sẽ bị từ chối. Với `verify`,
-  backend của build phải là máy này.
-- Mục Verify của profile có thêm một dòng `App` tùy chọn, do `atk:init` phát hiện. Template case có
-  thêm cột `Platform` tùy chọn; case dành cho platform khác được bỏ qua, không được chấm điểm.
-- Tiêu chí 2 và 6 của triage được nêu riêng cho từng client. Hình dạng của record không đổi.
-- Một spike có giới hạn thời gian trên Claude Code chạy trước khi triển khai, và sửa lại bảng triage
-  cùng thứ tự các assertion.
-- Device automation không xóa dữ liệu app nào, nên trên emulator hay simulator cả hai skill xóa dữ
-  liệu đó bằng lệnh mà dòng `App` của profile nêu, trên device mà người chạy đã xác nhận, và không bao
-  giờ trên device thật.
-- Trên device, một assertion đọc accessibility hierarchy hoặc màn hình đã tới, không bao giờ đọc log
-  của app hay một request; version của build đến từ màn hình, rồi lệnh version của profile, rồi người
-  chạy; các element của status bar được bỏ khỏi mọi danh sách element được chép vào một record; một
-  trường mà hierarchy không nêu được tên là một finding của triage; và lần chạy ghi device ID của
-  automation cạnh serial của platform.
-- Phiên bản đầu là Android, trên emulator hoặc device thật, được đo trên Claude Code. iOS được hoãn
-  sang issue #155, và việc đo trên Cursor và Codex sang issue #156.
+- Mỗi lần chạy, `atk:run-cases` và `atk:verify` chỉ dùng một client: `browser`, là mặc định, hoặc
+  `device` (simulator, emulator hay thiết bị thật). Không thêm skill mới.
+- `shared/host-capabilities.md` có thêm mục Device automation, gọi khả năng này theo việc nó làm và
+  chỉ xác định công cụ cụ thể lúc dùng. Ngoại lệ phải dừng vẫn chỉ có một, và chỉ áp dụng cho một
+  skill: `atk:run-cases` cần công cụ tự động hóa đúng với client của mình, thiếu thì dừng sau câu
+  hỏi về phạm vi và chuyển phạm vi đó sang `atk:qa --record`. `atk:verify` thì xử lý như thường lệ
+  khi thiếu: vẫn chạy phần còn lại và báo là app chưa được thử.
+- Những gì cả hai skill làm trên thiết bị nằm trong một file shared mới,
+  `shared/device-sessions.md`: phiên app, trạng thái sạch, thứ tự assertion, quy tắc cho thiết bị
+  thật, và bước kiểm tra thanh trạng thái trên ảnh chụp màn hình.
+- Với `run-cases`, người chạy chuẩn bị sẵn thiết bị đang bật và đã cài bản build. Lần chạy không bao
+  giờ khởi động thiết bị, cài app hay xóa trắng thiết bị, và không để lại tiến trình nào sống lâu
+  hơn một bước. Với `verify`, vốn đã biết quản lý tiến trình, lần chạy tự build thay đổi, cài lên
+  thiết bị, khởi động simulator hay emulator nếu chưa có, và chỉ tắt những gì chính nó đã bật. Cả
+  hai không bao giờ xóa trắng thiết bị thật, và `verify` chỉ cài lên thiết bị thật khi người chạy
+  đồng ý.
+- Với `run-cases`, đích vẫn là dòng môi trường backend: thiết bị nằm trên máy này không vì thế mà
+  thành đích local, và bản build trỏ tới backend production, local hay một dòng khác thì bị từ chối.
+  Với `verify`, backend của bản build phải là chính máy này.
+- Mục Verify của profile có thêm dòng `App` tùy chọn, do `atk:init` dò ra. Mẫu case có thêm cột
+  `Platform` tùy chọn; case dành cho nền tảng khác thì bỏ qua, không chấm điểm.
+- Tiêu chí 2 và 6 của bước phân loại được viết riêng cho từng client. Cấu trúc record không đổi.
+- Trước khi viết code, chạy một spike có giới hạn thời gian trên Claude Code, rồi dựa vào kết quả để
+  sửa bảng phân loại và thứ tự assertion.
+- Công cụ tự động hóa thiết bị không xóa dữ liệu app. Vì vậy trên emulator hay simulator, cả hai
+  skill xóa bằng lệnh ghi ở dòng `App` của profile, trên đúng thiết bị người chạy đã xác nhận, và
+  không bao giờ làm vậy trên thiết bị thật.
+- Trên thiết bị, assertion đọc cây accessibility hoặc màn hình vừa mở tới, không bao giờ đọc log của
+  app hay một request. Phiên bản của bản build lấy từ màn hình, không có thì lấy bằng lệnh xem phiên
+  bản trong profile, sau cùng mới hỏi người chạy. Danh sách phần tử chép vào record phải bỏ các phần
+  tử của thanh trạng thái. Trường nào cây accessibility không gọi được tên thì ghi thành một finding
+  của bước phân loại. Lần chạy ghi ID thiết bị do công cụ tự động hóa cấp cạnh số serial của nền
+  tảng.
+- Phiên bản đầu hỗ trợ Android, trên emulator hoặc thiết bị thật, và đo trên Claude Code. iOS hoãn
+  sang issue #155, còn phần đo trên Cursor và Codex hoãn sang issue #156.
 
 ## Hệ quả
 
-- Một case trên device quan sát được qua accessibility hierarchy có thể là `AUTO` hoặc `SEMI-*`, và
-  một thay đổi trên app native có thể được `verify` kiểm với local stack.
-- Các quy tắc production, local, lock, dọn dẹp và screenshot có một bản cho cả hai client, và các quy
-  tắc device có một bản cho cả hai skill.
-- Một lần chạy browser, một lần chạy `verify` không có dòng `App`, và một file case không có cột
-  `Platform` vẫn như cũ.
-- Với `run-cases`, người chạy chuẩn bị device và build, và một build cũ có thể làm kết quả sai; bước
-  kiểm build với cấu hình của repository, hoặc xác nhận của người đó, sẽ bắt được điều này.
-- Device thật kéo theo quy tắc không xóa dữ liệu và rủi ro status bar trên mỗi screenshot.
-- Lần chạy trên device chậm hơn, và việc build và boot của `verify` có thể mất vài phút, nên mỗi phiên
-  sẽ hoãn nhiều case hơn trong cùng các trần.
+- Case trên thiết bị mà quan sát được qua cây accessibility có thể là `AUTO` hoặc `SEMI-*`, và
+  `verify` thử được thay đổi của app native với local stack.
+- Các quy tắc về production, local, khóa tài khoản, dọn dẹp và ảnh chụp màn hình chỉ có một bản cho
+  cả hai client. Quy tắc về thiết bị cũng chỉ có một bản cho cả hai skill.
+- Lần chạy bằng trình duyệt, lần chạy `verify` không có dòng `App`, và file case không có cột
+  `Platform` đều không đổi.
+- Với `run-cases`, người chạy tự chuẩn bị thiết bị và bản build, nên có thể dùng nhầm bản build cũ.
+  Bước đối chiếu bản build với cấu hình của repository, hoặc lời xác nhận của người chạy, sẽ phát
+  hiện ra.
+- Có thiết bị thật thì phải có quy tắc không xóa dữ liệu, và ảnh chụp màn hình nào cũng có rủi ro từ
+  thanh trạng thái.
+- Chạy trên thiết bị chậm hơn, và riêng phần build với khởi động của `verify` có thể mất vài phút.
+  Với cùng các mức giới hạn, mỗi phiên sẽ phải hoãn lại nhiều case hơn.
 - `plugins/atk/shared/` tăng lên hai mươi hai file.
-- Spike đã chạy ngày 2026-10-25 trong giới hạn thời gian một ngày, chỉ trên một Android emulator.
-- `run-cases` giờ chạy một lệnh trên device, lệnh xóa dữ liệu của profile, nên một profile nêu sai
-  lệnh có thể xóa nhầm app; lệnh đó là của team, được review cùng profile.
-- Một team test app iOS chưa có client device cho tới khi issue #155 được hoàn tất.
+- Spike đã chạy ngày 2026-10-25, trong đúng giới hạn một ngày, và chỉ trên một Android emulator.
+- `run-cases` giờ có chạy một lệnh trên thiết bị, là lệnh xóa dữ liệu trong profile. Profile ghi sai
+  lệnh thì có thể xóa nhầm app; lệnh này là của team và được review cùng profile.
+- Team test app iOS chưa có client thiết bị cho tới khi issue #155 hoàn thành.
 
-## Các phương án bị loại
+## Phương án đã loại
 
-- **Một skill mới, `atk:run-mobile-cases`.** Đây là phản xạ mặc định, vì chạy trên mobile có cảm giác
-  là một việc khác. Bị loại vì các quy tắc target, lock, dọn dẹp và screenshot sẽ tồn tại hai lần, và
-  một bản sửa cho một bên sẽ phải làm hai lần; nó cũng tốn mười hai nhóm file của một skill mới cho
-  một skill đọc cùng file case và ghi cùng record.
-- **Giữ các case trên device là manual và cải thiện bước bàn giao.** Rẻ nhất và an toàn nhất, nhưng
-  không đáp ứng phần nào của yêu cầu. Nó vẫn là hành vi trên harness không có device automation.
-- **`run-cases` boot một simulator hay emulator và cài build.** Bị loại vì nó biến `atk:run-cases`
-  thành skill thứ ba có process management, và cần đường dẫn SDK, signing và các file build mà không
-  profile nào giữ.
-- **`verify` giao app cho `run-cases`.** Bị loại vì `run-cases` từ chối local stack, nên nó sẽ cần
-  một build đã deploy của một thay đổi chưa merge, đúng khoảng trống mà `verify` tồn tại để lấp.
-- **`verify` chỉ kiểm backend và để app cho một người.** Hành vi hiện nay; không đáp ứng phần nào của
-  yêu cầu trong review.
-- **Viết quy tắc device vào references của từng skill.** Bị loại vì một quy tắc sẽ nằm ở hai chỗ, đi
-  ngược mục đích của lớp shared.
+- **Làm skill mới, `atk:run-mobile-cases`.** Đây là phản xạ đầu tiên, vì chạy trên mobile có vẻ là
+  một việc khác. Loại vì các quy tắc về đích, khóa tài khoản, dọn dẹp và ảnh chụp màn hình sẽ có hai
+  bản, sửa một chỗ phải sửa cả chỗ kia. Ngoài ra còn tốn mười hai nhóm file cho một skill mới, trong
+  khi skill đó đọc cùng file case và ghi cùng loại record.
+- **Giữ các case trên thiết bị là thủ công và cải thiện bước bàn giao.** Rẻ nhất và an toàn nhất,
+  nhưng không đáp ứng được phần nào của yêu cầu. Harness không có công cụ tự động hóa thiết bị thì
+  vẫn chạy theo cách này.
+- **Cho `run-cases` khởi động simulator hay emulator và cài bản build.** Loại vì `atk:run-cases` sẽ
+  thành skill thứ ba phải quản lý tiến trình, lại cần đường dẫn SDK, chữ ký số và file build mà
+  không profile nào ghi.
+- **Cho `verify` chuyển app sang `run-cases`.** Loại vì `run-cases` từ chối local stack, nên phải có
+  bản build đã deploy của một thay đổi chưa merge, trong khi `verify` sinh ra chính là để lấp khoảng
+  trống này.
+- **Cho `verify` chỉ kiểm tra backend, còn app để người kiểm tra.** Đây là hành vi hiện nay, không
+  đáp ứng phần nào của yêu cầu khi review.
+- **Viết quy tắc về thiết bị vào phần tham chiếu của từng skill.** Loại vì một quy tắc sẽ nằm ở hai
+  nơi, trái với mục đích của lớp shared.

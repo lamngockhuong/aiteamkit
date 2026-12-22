@@ -1,5 +1,5 @@
 ---
-title: "ADR 0010: finding của một review được giải thích từ repository, và được trả lời lần lượt từng cái trong atk:fix"
+title: "ADR 0010: Giải thích finding của review dựa trên repository, và trả lời lần lượt từng finding trong atk:fix"
 status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
@@ -8,104 +8,106 @@ updated: 2026-10-24
 ticket: none
 ---
 
-# ADR 0010: finding của một review được giải thích từ repository, và được trả lời lần lượt từng cái trong atk:fix
+# ADR 0010: Giải thích finding của review dựa trên repository, và trả lời lần lượt từng finding trong atk:fix
 
 Design: `docs/records/design/261023-1609-review-findings-explained-and-answered.md`
 
-Thay thế `docs/adr/0007-plain-explanation-of-a-document-is-a-catchup-mode.md`. Chỉ một quyết định của ADR 0007 thay đổi: với review report, câu "Mọi điều trang nói đều truy
-được về một chỗ trong tài liệu" không còn đúng. Mọi quyết định khác của ADR 0007 vẫn giữ nguyên.
+Thay thế `docs/adr/0007-plain-explanation-of-a-document-is-a-catchup-mode.md`.
+ADR 0007 chỉ đổi một quyết định: riêng với báo cáo review, không còn bắt buộc mọi điều trên trang
+phải truy về được một chỗ trong tài liệu. Các quyết định khác của ADR 0007 vẫn giữ nguyên.
 
 ## Bối cảnh
 
-Ngày 2026-10-22, `atk:review` đăng 35 finding lên pull request của một dự án khách hàng. Người viết
-không hiểu các finding đó. Trong một phiên `atk:fix`, finding nào cũng phải được giải thích rồi mới
-quyết được, theo bốn hướng:
+Ngày 2026-10-22, `atk:review` đăng 35 finding lên pull request của một dự án khách hàng. Tác giả đọc
+mà không hiểu. Sang phiên `atk:fix`, finding nào cũng phải giải thích xong mới quyết được, và lần
+nào cũng cần đủ bốn điều:
 
-- một kịch bản có nhân vật được gọi tên;
-- chuyện đó có xảy ra trong thực tế không;
-- vì sao code lại được viết như vậy;
-- cách sửa được đề xuất thật ra tốn bao nhiêu.
+- một kịch bản có nhân vật cụ thể;
+- thực tế có xảy ra không;
+- vì sao code lại viết như vậy;
+- cách sửa được gợi ý thật ra tốn những gì.
 
-Hướng nào cũng cần tới repository: đoạn code được trích, một quyết định trong plan, đặc tả nghiệp vụ,
-pipeline deploy.
+Cả bốn đều phải tra repository mới trả lời được: đoạn code được dẫn, một quyết định trong plan, đặc
+tả nghiệp vụ, pipeline deploy.
 
-Document mode của `atk:catchup` sẽ không trả lời được hướng nào, vì ADR 0007 giới hạn trang trong
-đúng lời của tài liệu. Mode đó cũng không đọc được một review chỉ có trên pull request. `atk:fix`
-không có đường nào cho nhiều finding cùng lúc, nên phiên đã tự nghĩ ra một cách phân loại và một file
-quyết định nằm ngoài mọi path của kit.
+Chế độ tài liệu của `atk:catchup` không trả lời được điều nào, vì ADR 0007 buộc trang giải thích chỉ
+dùng đúng những gì tài liệu viết. Chế độ này cũng không đọc được một review chỉ nằm trên pull
+request. Còn `atk:fix` chưa có cách xử lý nhiều finding cùng lúc, nên phiên đó phải tự nghĩ ra cách
+phân loại và tự tạo một file quyết định nằm ngoài mọi đường dẫn của kit.
 
 ## Quyết định
 
-- **Phần giải thích.** Với `review-report`, document mode thêm cho mỗi finding một lớp có nhãn,
-  What the repository says: một kịch bản, chuyện đó có xảy ra trong thực tế không, vì sao code như
-  vậy, và cách sửa tốn bao nhiêu, có đánh dấu chỗ khác với report.
-  - Lớp này chỉ đọc một danh sách chỗ cố định: các dòng được trích, một record mà dòng `Decision` của
-    finding nêu tên, plan hay design mà thay đổi nêu tên, các tài liệu tham chiếu mà code được trích
-    phục vụ, một file cấu hình mà finding nêu tên, và định nghĩa của thứ các dòng được trích dùng tới,
-    cách một bước và không xa hơn.
-  - Path của plan hay design lấy từ phần thân pull request chỉ được mở khi nó nằm trong thư mục plan
+- **Phần giải thích.** Với `review-report`, chế độ tài liệu thêm vào mỗi finding một lớp có nhãn
+  riêng, What the repository says, gồm: một kịch bản, thực tế có xảy ra không, vì sao code viết như
+  vậy, và cách sửa tốn những gì. Chỗ nào khác với báo cáo thì đánh dấu.
+  - Lớp này chỉ đọc trong một danh sách cố định: các dòng code được dẫn, record mà dòng `Decision`
+    của finding nêu tên, plan hay design mà thay đổi nêu tên, tài liệu tham chiếu ứng với đoạn code
+    được dẫn, file cấu hình mà finding nêu tên, và định nghĩa của những gì các dòng đó dùng, chỉ lần
+    theo đúng một bước.
+  - Đường dẫn plan hay design lấy từ nội dung pull request chỉ được mở nếu nằm trong thư mục plan
     hay design của repository.
-  - Lớp này được đọc tại commit đã được review, hoặc nói rõ đã đọc commit nào thay vào đó.
-  - Mỗi dòng trích `path:line`, hoặc ghi "the repository does not say". Mọi thứ lớp này in ra đều được
-    che, và finding về credential không có lớp này.
-  - Trang vẫn không thêm finding, mức độ hay phán quyết nào.
-  - Mọi loại record khác giữ quy tắc của ADR 0007, kể cả `security-record`: record đó vốn đã kiểm
-    từng finding với code, và một kịch bản viết cho lỗ hổng chưa sửa có thể đi vào chi tiết sâu hơn
-    chính record.
-- **Review đã đăng.** `/atk:catchup <pr-url> --findings` giải thích review `atk:review` mới nhất được
-  đăng trên pull request. Nó đọc review theo đúng cách `atk:review` đọc một review trước đó, và chỉ
-  tính một bản tóm tắt khi người viết bản đó khớp với một người trong phần Team, hoặc được người đang
-  chạy skill xác nhận. `<pr-url>` không kèm cờ vẫn là brief về diff.
-- **Phân loại.** `/atk:fix <pr-url | review report> --findings` tự gọi phần giải thích, rồi cùng người
-  viết đi qua từng finding một, trả lời các câu hỏi thêm từ cùng những nguồn đó.
-  - Người đó trả lời mỗi finding bằng một trong bốn loại mà `atk:review` đọc lại: fixed, deferred,
-    declined hoặc disputed. Finding chưa ai trả lời được thì được đăng dưới dạng deferred, chỗ hoãn
-    tới là người và câu hỏi mà nó đang chờ. "Skip" được ghi là declined. Một từ nằm ngoài bốn loại sẽ
-    bị review sau đọc thành chưa có câu trả lời.
+  - Lớp này đọc code tại đúng commit đã review; nếu đọc commit khác thì phải nói rõ là commit nào.
+  - Mỗi dòng dẫn `path:line`, hoặc ghi "the repository does not say". Mọi nội dung in ra đều được
+    che giá trị nhạy cảm, và finding về thông tin đăng nhập thì không có lớp này.
+  - Trang giải thích vẫn không thêm finding, mức nghiêm trọng hay kết luận nào.
+  - Mọi loại record khác vẫn theo quy tắc của ADR 0007, kể cả `security-record`: record này vốn đã
+    đối chiếu từng finding với code, và viết kịch bản cho một lỗ hổng chưa sửa có thể lộ nhiều chi
+    tiết hơn chính record.
+- **Review đã đăng.** `/atk:catchup <pr-url> --findings` giải thích review mới nhất mà `atk:review`
+  đã đăng trên pull request. Cách đọc giống hệt cách `atk:review` đọc lại một review cũ, và một bản
+  tổng kết chỉ được tính khi người đăng có tên trong phần Team hoặc được người đang chạy xác nhận.
+  Chỉ đưa `<pr-url>` thì vẫn là bản tóm tắt diff như trước.
+- **Phân loại.** `/atk:fix <pr-url | review report> --findings` tự gọi phần giải thích, rồi cùng tác
+  giả đi qua từng finding một và trả lời câu hỏi thêm, cũng từ những nguồn trên.
+  - Với mỗi finding, tác giả trả lời theo một trong bốn loại mà `atk:review` đọc lại được: fixed,
+    deferred, declined hay disputed. Finding chưa ai trả lời được thì đăng là deferred, kèm người và
+    câu hỏi đang chờ. "Skip" ghi thành declined. Từ nào ngoài bốn loại này sẽ bị lần review sau coi
+    là chưa trả lời.
   - Mỗi câu trả lời là một dòng `gate`.
-  - Câu trả lời trên từng luồng bình luận được soạn nháp riêng, đã che, chỉ chứa câu trả lời, lý do và các path,
-    và chỉ được đăng khi người đó đồng ý. Câu trả lời `fixed` phải chờ tới khi push. Finding về
-    credential không có câu trả lời nào. Bảng đồng ý có thêm dòng tương ứng.
-  - Các finding cần sửa đi vào các bước 1 tới 7 như lỗi của lần chạy này, mỗi dòng `Fix` là một nhận
-    định cần kiểm, và trần giả thuyết được đếm riêng cho từng finding. Các bản sửa được commit lên
-    chính branch của pull request: không có pull request thứ hai, và phần thân do người viết soạn
-    không bao giờ bị thay.
-  - Các câu trả lời nằm trong progress log, trong mục Findings answered của fix report, vốn luôn được
-    ghi khi có cờ này, và trên luồng bình luận. Không thêm loại artifact mới nào.
+  - Mỗi luồng comment có một bản nháp phản hồi, đã che giá trị nhạy cảm, chỉ gồm câu trả lời, lý do
+    và đường dẫn, và chỉ đăng khi được đồng ý. Phản hồi `fixed` phải chờ push xong. Finding về thông
+    tin đăng nhập thì không có phản hồi. Bảng các việc cần xin đồng ý có thêm dòng này.
+  - Các finding cần sửa đi qua bước 1 đến 7 như những lỗi của lần chạy đó. Mỗi dòng `Fix` chỉ là một
+    nhận định phải kiểm tra lại, và giới hạn số giả thuyết tính riêng cho từng finding. Bản sửa được
+    commit ngay trên nhánh của pull request: không mở pull request thứ hai, và không bao giờ thay
+    phần mô tả do tác giả viết.
+  - Câu trả lời được lưu ở progress log, ở mục Findings answered của báo cáo fix (đã dùng cờ này thì
+    luôn có báo cáo), và trên luồng comment. Không thêm loại artifact nào.
 
 ## Hệ quả
 
-- Không có skill mới, nên con số vẫn là 25. `atk:catchup` và `atk:fix` mỗi skill có thêm một cờ.
-  `atk:fix` có thêm một file trong `references/`, và report của nó có thêm một mục.
-- Một trang về review tốn công viết hơn, vì nó đọc repository. Phần đọc được giao cho agent đọc rộng,
-  và danh sách giới hạn phạm vi của nó.
-- Trang chứa những nhận định mà reviewer chưa từng đưa ra. Chúng có nhãn, có trích dẫn và nằm dưới
-  tiêu đề riêng, nên người đọc phân biệt được lời của reviewer với phần lần chạy tự đọc ra.
-- Các câu trả lời quay về với lần `atk:review` sau mà cách đọc của `atk:review` không phải đổi gì, vì
-  chúng thuộc bốn loại của nó.
-- `/atk:catchup <review-report-path>` thay đổi từ bản phát hành này mà không cần cờ, và ghi chú phát hành
-  nói rõ điều đó.
-- Các câu trả lời đã đăng vẫn còn sau khi kit được rollback: các review sau vẫn đọc chúng là câu trả
-  lời.
-- Một finding đang chờ ai đó sẽ hiện ra trong review sau dưới dạng `deferred`, không phải đang chờ;
-  người và câu hỏi nằm trong dòng `Author` của nó, và nhờ vậy `atk:review` không phải đổi.
-- ADR 0007 và design của nó được đánh dấu `SUPERSEDED`, có link hai chiều, trong pull request đưa
-  quyết định này vào.
+- Không có skill mới nên tổng số vẫn là 25. `atk:catchup` và `atk:fix` mỗi skill thêm một cờ.
+  `atk:fix` thêm một file tham chiếu, và báo cáo của skill này thêm một mục.
+- Trang giải thích một review tốn công viết hơn vì phải đọc repository. Phần đọc giao cho agent đọc
+  diện rộng, và danh sách cố định ở trên giới hạn lượng phải đọc.
+- Trên trang có những nhận định mà reviewer chưa từng nói. Chúng có nhãn, có dẫn nguồn và nằm dưới
+  tiêu đề riêng, nên người đọc phân biệt được đâu là lời reviewer, đâu là phần lần chạy tự đọc ra.
+- Lần `atk:review` sau đọc được các câu trả lời mà không phải đổi cách đọc, vì chúng thuộc đúng bốn
+  loại mà `atk:review` nhận.
+- `/atk:catchup <review-report-path>` đổi hành vi từ bản phát hành này dù không thêm cờ nào, và ghi
+  chú phát hành có nói rõ.
+- Rollback kit thì các phản hồi đã đăng vẫn còn đó, và những lần review sau vẫn đọc chúng như câu
+  trả lời.
+- Finding đang chờ ai đó sẽ hiện là `deferred` ở lần review sau, chứ không hiện là đang chờ. Người
+  và câu hỏi nằm ở dòng `Author` của finding, nhờ vậy `atk:review` không phải sửa gì.
+- ADR 0007 và design của nó được đánh dấu `SUPERSEDED`, có link hai chiều, ngay trong pull request
+  đưa quyết định này vào.
 
-## Các phương án bị loại
+## Phương án đã loại
 
-- **Giữ trang trong phạm vi report.** Đây chính là cách đã thất bại. Câu hỏi của người đọc đều nhận
-  lại "the document does not say".
-- **Chỉ đọc repository ở bước phân loại.** Phần giải thích sẽ bị tách ra hai skill, và trang mà Tech
-  Lead đọc để phân xử một tranh chấp sẽ là trang yếu hơn.
-- **Nhận anchor URL của một review là document mode.** Cách này cần một ngoại lệ trong bước nhận diện loại
-  đầu vào, và anchor đó chỉ có trên GitHub. Một cờ thì chạy được trên mọi host mà
-  `shared/ticket-adapters.md` đọc được.
-- **Phân loại là một mode của `atk:review`.** `atk:review` là skill của reviewer, và reviewer không bao
-  giờ là người viết. Skill đó cũng không viết code, nên các finding cần sửa vẫn phải chuyển sang
-  `atk:fix`.
-- **Một skill riêng.** Phải sửa mọi nhóm của `CONV-001`, thêm skill thứ 26, và skill đó lại trích lại
-  phần đọc luồng bình luận, bước kiểm tra ý định, trần giả thuyết và report mà `atk:fix` đã có.
-- **Một file quyết định riêng, dưới `docs/records/` hay `docs/derived/`.** Nó sẽ là bản sao thứ tư của
-  những câu trả lời mà luồng bình luận, progress log và fix report đã giữ, và là một loại mới trong tài liệu về
-  vòng đời artifact.
+- **Vẫn giới hạn trang trong nội dung báo cáo.** Chính cách này đã thất bại: người đọc hỏi gì cũng
+  nhận lại "the document does not say".
+- **Chỉ đọc repository ở bước phân loại.** Phần giải thích bị chia cho hai skill, và trang mà Tech
+  Lead đọc để phân xử tranh chấp lại là trang ít thông tin hơn.
+- **Thấy anchor của review trong URL thì tự chuyển sang chế độ tài liệu.** Phải thêm một ngoại lệ
+  vào bước nhận diện đầu vào, mà anchor này chỉ GitHub mới có. Dùng cờ thì chạy được trên mọi host
+  mà phần kết nối tracker đọc được.
+- **Đưa phần phân loại vào `atk:review` thành một chế độ.** `atk:review` là skill của reviewer, mà
+  reviewer thì không bao giờ là tác giả. Skill này cũng không viết code, nên các finding cần sửa rốt
+  cuộc vẫn phải chuyển sang `atk:fix`.
+- **Làm hẳn một skill riêng.** Phải sửa đủ mọi nhóm file của `CONV-001`, thành skill thứ 26, mà
+  skill này lại phải dẫn lại cách đọc luồng comment, bước kiểm tra ý định, giới hạn giả thuyết và
+  báo cáo mà `atk:fix` đã có.
+- **Một file quyết định riêng, đặt dưới `docs/records/` hay `docs/derived/`.** Đó sẽ là bản sao thứ
+  tư của những câu trả lời đã nằm trên luồng comment, trong progress log và trong báo cáo fix, đồng
+  thời thêm một loại mới vào tài liệu về vòng đời artifact.
