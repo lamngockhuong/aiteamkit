@@ -154,7 +154,9 @@ Each with the name of the person who must answer it.
   five values" documents nothing.
 - Do not name functions, sequences, or policies as the explanation of a rule. Describe the rule: a
   ten-digit number padded from a counter starting at 1, not the name of the sequence that produces
-  it.
+  it. A citation of where a column or a constraint is declared names the migration or the model by
+  the object it declares, `migrations/0042_members.sql#members` or `app/models/member.rb#Member`,
+  never a line, per How a reference document cites the code in `shared/spec-docs.md`.
 - Under `Contract: first` the unit that carries the not-implemented mark is the column, the index, or
   the constraint, per `shared/spec-docs.md`, since the document is one table, and only at `implemented: partial`. The mark goes at the
   start of the row's `Meaning` cell: `Not implemented yet.`, or `Not implemented yet: <what the

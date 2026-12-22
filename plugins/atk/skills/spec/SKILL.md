@@ -132,13 +132,14 @@ to Figma and holds the fallback to exported images and what the read records. Ea
 already exists, compare each row with the screen's code for its label, required mark, limits, and
 transition, to set `implemented` in step 4. The paragraphs on `--sync` below apply to it as well.
 
-Describe what the code does, citing `path:line`. Do not describe intended behaviour taken from a
+Describe what the code does, citing each declaration as `path#name`, never a line, per How a
+reference document cites the code in `shared/spec-docs.md`. Do not describe intended behaviour taken from a
 ticket, a design document, or a Figma file: those say what was going to happen, and the gap between
 them and the code is exactly what this document exists to expose. Where they disagree, that is a
 finding for step 5, not something to smooth over while writing.
 
 `--from` is the one exception, and it has two sources, each cited. What the design decided is taken
-from the design named, citing its section in place of `path:line`. Where a reader of the pull
+from the design named, citing its section in place of a code citation. Where a reader of the pull
 request cannot reach the design's path, by the test in Front matter in `shared/artifact-paths.md`,
 the committed document cannot point there: cite the ticket the design was written for instead. What
 the design leaves to the reference document, which under `Contract: first` is the full shape
@@ -152,9 +153,9 @@ approver reviews both. A ticket cited in place of an unreachable design stands i
 only: what the item says still comes from the design.
 
 For `--sync`, read the diff of the change on the current branch rather than the whole module,
-through the `mask` scan of `shared/secret-scan.md`, and touch only what the diff touched. A sync that rewrites sections the change never reached is an
+through the `mask` scan of `shared/secret-scan.md`, and touch only what the diff touched, apart from converting line citations per step 4. A sync that rewrites sections the change never reached is an
 unreviewable edit wearing a small ticket. On a contract-first document, the sync moves each item the
-diff implements from its design citation to `path:line` and takes off its not-implemented line, per
+diff implements from its design citation to its code citation and takes off its not-implemented line, per
 `shared/spec-docs.md`; on a document at `no`, it first marks every item the diff does not reach, since
 the field stops speaking for all of them. Where the code does something other than what the item
 says, the item keeps its mark and the sync reports the difference in its summary as a disagreement
@@ -163,7 +164,7 @@ write, this is the one place a marked item is compared with its code, which is w
 reports one as drift, and the sync never rewrites a contract to match the code.
 
 A `screen` document is synced the same way under either `Contract` line, with one difference: an
-implemented row keeps its node ID and gains its `path:line` beside it, per The `screen` kind in
+implemented row keeps its node ID and gains its `path#name` beside it, per The `screen` kind in
 `shared/spec-docs.md`, and the sync sets `yes` when the last mark comes off. Where the diff changes
 what an implemented row promises, the sync reads the row, opens a question for the BrSE/BA with both
 versions, and sets `IN REVIEW`; where `design_source` starts with `retired`, it rewrites the row from
@@ -181,6 +182,12 @@ any write, `--sync` included: it is front matter, not a section the sync scope p
 summary names each document it was removed from. A `screen` document adds the four `design_*`
 fields from the read. An update that changes what the document promises sets `status` back to
 `IN REVIEW`; a correction of wording does not.
+
+Any write, `--sync` included, also converts every `path:line` the document still carries into a
+declaration citation, across the whole document, per Moving a document off line citations in
+`shared/spec-docs.md`: from the commit `git blame` names for each citation, checked against the
+sentence that cites it, and never guessed. The conversion leaves `status` as it is, and the summary
+counts the citations converted and lists each one left, with its reason.
 
 Where the docs root is partitioned by language and the document has copies in other language branches, an
 update that changes what it says carries them in the same run, or names each one left behind and
@@ -264,6 +271,9 @@ one issue listing everything.
 
 ## Definition of done
 
+- [ ] Every code citation names a declaration, or a path where none holds the code, and none carries
+      a line number; a `path:line` left from before was converted from the commit that wrote it, or
+      listed in the summary with its reason.
 - [ ] Every statement about behaviour is read from the code and cited, never copied from a ticket or
       a design document; under `--from`, every statement it wrote cites the design, or the ticket where the design
       cannot be reached, or names its author.
@@ -291,5 +301,5 @@ one issue listing everything.
       conventions document and schema index were kept level, or the summary says why not.
 - [ ] `--check` changed no file but the run trace.
 - [ ] `--sync` touched only what the change on the branch touched, apart from the front matter
-      step 4 always writes, and a `ticket` line it removed is named in the summary.
+      and the line citations step 4 always converts, and a `ticket` line it removed is named in the summary.
 - [ ] A finding that the document never settled was reported as an open question, not as drift.

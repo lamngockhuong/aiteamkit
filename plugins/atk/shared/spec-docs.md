@@ -29,6 +29,73 @@ or in a skill.
 The table above is the reference document of a project that writes its code first. A project that
 writes its contract first holds the same document to a different standard, and says which it does.
 
+## How a reference document cites the code
+
+A reference document cites a declaration, never a line. A line number is right in a record of one
+moment, a review, a fix report, a drift report, since that record is read against the commit it
+names. A reference document is read against the code as it is today, and every edit above a cited
+line moves the line under it while the citation stays where it was. In one project that used
+`atk:spec`, about a quarter of 3,929 checkable `path:line` citations in its reference documents
+pointed at the wrong line six days after they were written. A name moves with its declaration.
+
+- `path#name` cites a function, a type, a constant, or a variable declared at file level. A method
+  or a field is `path#Type.name`. A Markdown file is cited by the anchor of a heading,
+  `docs/api/conventions.md#error-codes`.
+- `#name` straight after another citation cites the same file:
+  `internal/member/handler.go#Handler.Create`, `#Handler.Update`.
+- `path` alone cites what no declaration holds: the comment at the head of a file, or code at file
+  level outside any declaration.
+- A run of adjacent declarations that together carry one statement is cited by the first of them.
+- A line number is never written, in any form: no `:12`, no `#L12`, no range.
+
+Some code carries no declaration name of its own:
+
+| Source | Cited as |
+|--------|----------|
+| A SQL migration | `path#<table or object>` the statement creates or alters; `path` alone where the migration touches one object |
+| A SQL function, view, or trigger | `path#<its name>` |
+| A schema file or an ORM model, Prisma, `schema.rb` | `path#Model`, or `path#Model.field` for one field |
+| A route registered inside a function | `path#<that function>` |
+| A route table at file level | `path` alone: the method and path the item already states are how a reader finds the entry |
+| A configuration file, YAML, JSON, TOML | `path#<key path>`, as `config/app.yml#auth.session_ttl` |
+
+A citation names a declaration, while the prose of a template still names public things only, per
+the Rules of each kind's template in `skills/spec/references/`: a citation is an address a reader
+follows, not a statement about the system. So a declaration renamed leaves a stale citation, never
+drift, and `--check` reports it as `stale citation` per `skills/spec/references/drift-check.md`,
+still checking the item by what it says.
+
+### Moving a document off line citations
+
+A document written before this rule carries `path:line`. Every write of a document, `--sync`
+included, converts every `path:line` in it, not only those in the parts the write touches. The
+conversion changes an address and not what the document promises, so it sets no `status` back to
+`IN REVIEW`, and the scope of `--sync` does not protect it, as it does not protect the front matter.
+A run that writes nothing, on unchanged code per A run on unchanged code below, converts nothing,
+and its summary counts the line citations left.
+
+A citation is converted from the moment it was written, not from the commit that last changed the
+document: a later edit may have left other citations as they were, already wrong at that commit.
+
+1. `git blame -L <n>,<n> --porcelain -- <document>` on the document line that holds the citation
+   gives the commit that wrote it.
+2. `git show <that commit>:<path>` gives the code as the citation saw it. The declaration enclosing
+   the cited line is the candidate; a line in the comment at the head of the file, or at file level
+   outside any declaration, gives `path` alone.
+3. The candidate is checked against the sentence that cites it: it does, at that commit, what the
+   sentence says. A line number can have been wrong on the day it was written.
+4. Where it does not, the code at that commit is searched for the declaration that does, and the
+   citation names that one.
+5. Where the file at that commit has no such line, the path is gone, or no declaration does what the
+   sentence says, nothing is guessed: the citation stays as it was, and the run summary lists it,
+   document, line, and reason, for the author.
+
+Then the name is looked for in the working tree. A declaration renamed or moved since is followed to
+its current name and path, the sentence checked against it again, and one that cannot be followed is
+listed in the summary the same way. A document line not yet committed has no commit to blame; its
+citations are read against the working tree, with the same check against the sentence. The summary
+counts the citations converted and lists those left.
+
 ## When the contract comes before the code
 
 The Docs section of `.atk/profile.md` carries one line, `Contract: first` or `Contract: code`, per
@@ -40,7 +107,7 @@ somebody has not answered a question yet. Changing the line is the Tech Lead's c
 |---|---|---|
 | Exists before the code | no | yes, written from a design once it is in review |
 | Answers | what does it do today | what the code is held to |
-| Cites | the code, as `path:line` | the design section a decision came from, or the ticket where the design cannot be reached, per Front matter in `shared/artifact-paths.md`, or the author who proposed a detail the design left open, until the code exists, then the code |
+| Cites | the code, by declaration, per How a reference document cites the code above | the design section a decision came from, or the ticket where the design cannot be reached, per Front matter in `shared/artifact-paths.md`, or the author who proposed a detail the design left open, until the code exists, then the code |
 | When the two disagree | the document is stale | the code differs from an agreed contract |
 | Written by | `atk:spec` | `atk:spec`, from the design first, then from the code as it lands |
 
@@ -82,7 +149,7 @@ against while the backend catches up.
   table, a behaviour rule in a `feature` document, and a component row in a `screen` document. An item the contract changes counts as not
   in code until the change lands, and its line says what changes. An item without the line claims
   the code exists, and is cited to it.
-- `yes`: every item is in the code, cited as `path:line`, and no mark is left. The value is set in
+- `yes`: every item is in the code, cited to it, and no mark is left. The value is set in
   the change that implements the last item, by the same sync that takes the last mark off, so it
   becomes true in the repository when that change merges: a merge is the event the repository
   records, and the document travels in the same pull request as the code.
@@ -113,7 +180,7 @@ document still never takes a behaviour from a Figma file. How the design is read
 of the connection, the fallback to exported images, and what the read records, is in
 `shared/design-sources.md`.
 
-Its items cite the design, by the node ID of each component, in place of `path:line`. That is what
+Its items cite the design, by the node ID of each component, in place of a code citation. That is what
 keeps the kind a reference document rather than a draft: it states what the agreed design shows
 today, named after the screen, updated in place when the design changes, and approved by the
 BrSE/BA, because what a screen asks of its user is a business claim.
@@ -124,7 +191,7 @@ not by the `Contract` line, which is why a missing line or one at `TBD` changes 
 has to answer a question for the field to be true. The values are defined under Whether the code
 exists yet above, with the component row as the unit that carries the mark, and with one difference
 in how an implemented row is cited: it keeps its node ID and cites its code beside it, as
-`path:line`, never in its place, because the node ID is what every later read of the design matches
+`path#name`, never in its place, because the node ID is what every later read of the design matches
 the row on. So `yes` on a screen means every row carries a code citation beside its node ID and no
 mark is left. A row struck through as removed carries neither and does not count once the code no
 longer shows its component: it records a number that is taken, not a component the code has to
@@ -156,7 +223,7 @@ question is about the code, not the design, and never holds the design fingerpri
 change it again and the code is the only place the screen still moves. The BrSE/BA says so by
 setting `design_source` to `retired (was <the link>)`, a decision a skill never takes. From then on
 the document follows the code whatever the `Contract` line says, as a document under
-`Contract: code` does. A sync rewrites an implemented row from the code, citing `path:line` beside
+`Contract: code` does. A sync rewrites an implemented row from the code, citing `path#name` beside
 the node ID, which stays as the row's key; a component the code adds gets a row with no node ID,
 keyed by its `No`, and a component the code removes is struck through as `Removed from the code on YYYY-MM-DD.`
 Nothing reads the design: `--check` has only a code side, the `design_*` fields stay as the last
@@ -314,7 +381,7 @@ names each addition.
   already carries it, the node ID pairing the two, and names the pairing in the
   summary. An item the run cannot pair is asked about, never guessed. A document that already
   holds node IDs anywhere, a `Node` column, or beside
-  `path:line` in a note, is read from there on its first write after this rule, so no row loses its
+  a code citation in a note, is read from there on its first write after this rule, so no row loses its
   key.
 
 The rules below hold under a project shape as under any other. What does not arrive with it is
@@ -352,6 +419,9 @@ every `--check`:
   `Who answers` and the name that signs its answer; and the links a document keeps to the team's own
   tracker, design and documents. A document is copied into tickets, tests and chat, and a real value
   travels with it.
+- **A citation names a declaration, never a line.** Every code citation takes the form of How a
+  reference document cites the code above, whatever the shape writes around it. A `path:line` left
+  from before that rule is converted on the next write, per Moving a document off line citations.
 - **A reference without a key says why.** A column named `*_id` with no foreign key carries the reason
   in its row: another service owns the row, a key would block an archive, the value is a reference
   kept after its row is gone. Without the reason, the next person adds the key or removes the
@@ -378,7 +448,7 @@ sets `status` back to `IN REVIEW`, so a reviewer sees a contract that moved twic
 moved at all.
 
 So before writing from the code, the run asks git whether the code moved: the paths the document
-cites, compared between the commit that last changed the document and the working tree,
+cites, each without its `#name`, compared between the commit that last changed the document and the working tree,
 `git diff --quiet <that commit> -- <paths>`. Where nothing moved, the run changes no line of the
 document, front matter included. What it found that the document does not say, a new open question,
 a rule of Rules that hold under any shape the document breaks, goes into the run summary, naming
@@ -405,7 +475,9 @@ things count, the last because a screen spec is what QA and the BrSE read a scre
   enforces, or where it leads.
 
 Nothing else triggers the obligation. A refactor behind an unchanged contract does not, and neither
-does a change to a comment, a test, or a name the document was never allowed to mention.
+does a change to a comment, a test, or a name the document was never allowed to mention. A
+declaration a citation names, renamed or moved, is not one of the six either: the citation it leaves
+stale is corrected by the next write of the document, and reported by `--check` until then.
 
 Carrying the document means leaving it true, not only touched. Each sentence the change writes holds
 for every branch of the code it describes. Where one branch does not honour it yet, a case the author
