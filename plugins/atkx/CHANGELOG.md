@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.12](https://github.com/lamngockhuong/aiteamkit/compare/atkx-v0.0.11...atkx-v0.0.12) (2026-12-22)
+
+
+### Bug Fixes
+
+* cite declarations rather than lines in atk:spec reference documents ([#239](https://github.com/lamngockhuong/aiteamkit/issues/239)) ([b1dce3b](https://github.com/lamngockhuong/aiteamkit/commit/b1dce3b81170d03bba27cb3a50481f490f34060b))
+
 ## [0.0.11](https://github.com/lamngockhuong/aiteamkit/compare/atkx-v0.0.10...atkx-v0.0.11) (2026-11-30)
 
 
