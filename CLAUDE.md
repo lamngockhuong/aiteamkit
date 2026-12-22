@@ -691,7 +691,9 @@ by the whole team, which is not true of a fix report. The maintainer chose this 
 kit itself never mirrors a record, per `plugins/atk/shared/artifact-paths.md`, so `atk:design-doc`
 writes the English design and the author writes the copy beside it in the same pull request. While
 the design is `DRAFT` or `IN REVIEW`, an edit to one, an answer recorded through `--answer` among
-them, is made to both; from `APPROVED` neither is edited. The mirror check covers this subtree.
+them, is made to both; from `APPROVED` neither is edited, with one exception the maintainer made on
+2026-12-22: the Vietnamese copy may be reworded so it reads naturally, as long as its front matter and
+its facts stay those of the English design. The mirror check covers this subtree.
 
 | File | Purpose |
 |------|---------|

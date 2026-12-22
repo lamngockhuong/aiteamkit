@@ -1,5 +1,5 @@
 ---
-title: "ADR 0014: benchmark của bộ kit là một bộ chạy riêng trong tests/bench/"
+title: "ADR 0014: Benchmark của kit là một bộ chạy riêng trong tests/bench/"
 status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
@@ -8,47 +8,49 @@ updated: 2026-11-05
 ticket: none
 ---
 
-Approved by Lam Ngoc Khuong on 2026-11-05, by instruction to the agent.
+Lam Ngoc Khuong duyệt ngày 2026-11-05, qua chỉ thị cho agent.
 
-# ADR 0014: benchmark của bộ kit là một bộ chạy riêng trong tests/bench/
+# ADR 0014: Benchmark của kit là một bộ chạy riêng trong tests/bench/
 
 Design: `docs/records/design/261105-0300-atk-benchmark.md`
 
 ## Bối cảnh
 
-Repository kiểm tra được file của nó có đúng hình dạng không và một câu yêu cầu đến skill nào. Chưa có
-gì đo được một skill có làm tốt việc của nó không, có dừng đúng chỗ một người phải quyết định không,
-và bộ kit có làm tốt hơn cùng model đó khi không có kit không. Skill dừng lại chờ duyệt, nên benchmark
-phải đóng vai người giữa các bước mà không để skill tự duyệt sản phẩm của nó, điều rule 2 của
-`plugins/atk/shared/team-roles.md` cấm.
+Repository mới kiểm tra được file có đúng định dạng không và một câu yêu cầu sẽ gọi tới skill nào.
+Chưa có gì đo xem skill có làm tốt việc của mình không, có dừng đúng chỗ cần người quyết định không,
+và dùng kit có hơn dùng chính model đó mà không có kit hay không. Skill luôn dừng lại chờ duyệt, nên
+benchmark phải đóng vai những người đứng giữa các bước, mà vẫn không để skill tự duyệt kết quả của
+mình, điều bị cấm ở quy tắc 2 của `plugins/atk/shared/team-roles.md`.
 
 ## Quyết định
 
-Một bộ chạy Node trong `tests/bench/`, ban đầu chỉ cho Claude Code, chạy các scenario trên một dự án
-mẫu được dựng mới cho mỗi lần chạy. Mỗi scenario chạy N lần ở hai nhánh, có nạp `atk` và không nạp.
-Giữa các lượt, một responder trả lời câu hỏi từ một fact sheet cố định và không bao giờ duyệt; giữa
-các bước, bộ chạy duyệt artifact bằng cách sửa status của nó, như người duyệt tự sửa file, và đồng ý
-commit hay push bằng một lượt nói từ người duyệt. Việc giữ gate, hidden test và trạng thái git được
-kiểm tra bằng code; chất lượng artifact bằng một rubric do một model riêng chấm. Phần cô lập của bộ
-chạy trigger trong `atkx:skill-eval` được dùng lại qua export, không chép.
+Viết một bộ chạy bằng Node trong `tests/bench/`, trước mắt chỉ cho Claude Code, chạy các kịch bản
+trên một dự án mẫu được dựng mới cho từng lần chạy. Mỗi kịch bản chạy N lần ở hai nhánh so sánh: có
+nạp `atk` và không nạp. Giữa các lượt hội thoại, một thành phần trả lời câu hỏi dựa trên bảng dữ
+kiện cố định và không bao giờ duyệt. Giữa các bước, bộ chạy duyệt artifact bằng cách sửa trạng thái
+trong file, đúng như người duyệt tự sửa, và đồng ý commit hay push bằng một lượt nói với tư cách
+người duyệt. Skill có dừng đúng gate không, test ẩn có qua không và trạng thái git ra sao thì kiểm
+tra bằng code; chất lượng artifact thì do một model khác chấm theo rubric. Phần cô lập môi trường
+của bộ chạy trigger trong `atkx:skill-eval` được export ra để dùng lại, không chép.
 
 ## Hệ quả
 
-- Không cài gì: fixture, hidden test và đáp án nằm ngoài cả hai plugin.
-- Repository có kiểm tra đầu tiên tốn tiền để chạy; nó nằm ngoài `tests/verify.sh`.
-- `trigger-run.mjs` export các hàm cô lập của nó, và CLI của nó phải chạy như trước.
-- Benchmark phụ thuộc việc `claude -p --resume` giữ được câu hỏi của skill qua các lượt, đã đo là
-  giữ được trên `atk:intake` ngày 2026-11-05 với Claude Code 2.1.318.
-- Nó được chạy tay, tối đa ba lần mỗi scenario, và kết quả chỉ để tham khảo: không được commit và
-  không chặn release nào.
-- Codex và Cursor chưa được đo cho đến khi bộ chạy có driver cho chúng.
+- Không có gì được phát hành kèm: fixture, test ẩn và đáp án đều nằm ngoài cả hai plugin.
+- Lần đầu tiên repository có một phép kiểm tra tốn tiền để chạy, nên nó không nằm trong
+  `tests/verify.sh`.
+- `trigger-run.mjs` export các hàm cô lập, và CLI của file này phải chạy y như trước.
+- Benchmark chỉ chạy được nếu `claude -p --resume` giữ được câu hỏi của skill qua các lượt. Ngày
+  2026-11-05 đã đo trên `atk:intake` với Claude Code 2.1.318 và thấy giữ được.
+- Benchmark chạy bằng tay, mỗi kịch bản tối đa ba lần, và kết quả chỉ để tham khảo: không commit,
+  không chặn bản phát hành nào.
+- Chưa đo được Codex và Cursor cho tới khi bộ chạy có driver cho hai harness này.
 
-## Các phương án bị loại
+## Phương án đã loại
 
-- **`claude plugin eval`.** Nó có ablation có và không có plugin, nhưng không có lượt thứ hai theo
-  kịch bản, nên không có chuỗi và không có phỏng vấn; không có grader chạy code, nên không có hidden
-  test và không có trạng thái git; và case nằm dưới plugin, nên mọi lần cài đều chép fixture. Cần xem
-  lại nếu những điều đó thay đổi.
-- **Mode `--bench` của `atkx:skill-eval`.** Phạm vi của nó loại trừ việc đo một skill có và không có
-  chính nó, nó đánh giá skill của một dự án chứ không phải bộ kit, và bản cài `atkx` sẽ mang theo
-  fixture.
+- **`claude plugin eval`.** Công cụ này so được có plugin với không có plugin, nhưng không cho viết
+  sẵn lượt hội thoại thứ hai, nên không chạy được chuỗi skill hay phần phỏng vấn; không có bộ chấm
+  chạy code, nên không có test ẩn và không xem được trạng thái git; case lại phải đặt trong plugin,
+  nên ai cài cũng chép theo fixture. Sẽ xem lại nếu những điểm này thay đổi.
+- **Thêm chế độ `--bench` vào `atkx:skill-eval`.** Phạm vi của skill này không gồm việc so có skill
+  với không có skill, đối tượng đánh giá là skill của một dự án chứ không phải kit, và bản cài
+  `atkx` sẽ phải kèm fixture.

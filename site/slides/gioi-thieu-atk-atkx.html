@@ -205,7 +205,7 @@ td:first-child { font-weight: 700; white-space: nowrap; }
     <div class="box">
       <div class="num">atk · 25 skill</div>
       <ul>
-        <li>Phủ vòng đời giao hàng: yêu cầu, ước lượng, thiết kế, làm, kiểm thử, phát hành, vận hành.</li>
+        <li>Đi theo trọn vòng đời dự án: yêu cầu, ước lượng, thiết kế, làm, kiểm thử, phát hành, vận hành.</li>
         <li>Mỗi skill là một lệnh: <code>/atk:intake</code>, <code>/atk:review</code>, ...</li>
         <li>Output là Markdown ghi vào <code>docs/</code> của dự án. File Markdown là bản gốc, tracker chỉ giữ link tới nó.</li>
         <li>Cùng một bộ nội dung dùng chung cho Claude Code, Cursor và Codex CLI.</li>
@@ -228,10 +228,10 @@ td:first-child { font-weight: 700; white-space: nowrap; }
   <div class="eyebrow reveal d1">Tiền đề của cả bộ kit</div>
   <h2 class="reveal d2">Bốn nguyên tắc làm việc kiểu team</h2>
   <div class="cards c4 reveal d3">
-    <div class="box"><div class="num">01</div><h3>Người viết khác người duyệt</h3><p>Artifact mang trạng thái phê duyệt. Một người giữ cả hai vai vẫn phải tự duyệt; skill không bao giờ tự chuyển sang <code>APPROVED</code>.</p></div>
+    <div class="box"><div class="num">01</div><h3>Người viết khác người duyệt</h3><p>Artifact nào cũng có trạng thái phê duyệt. Một người giữ cả hai vai vẫn phải tự duyệt; skill không bao giờ tự chuyển sang <code>APPROVED</code>.</p></div>
     <div class="box"><div class="num">02</div><h3>Skill soạn, người quyết</h3><p>Skill soạn thảo và gom bằng chứng. Phạm vi, ưu tiên, deadline, báo giá, go hay no-go thuộc về một vai trò.</p></div>
     <div class="box"><div class="num">03</div><h3>Viết cho người vắng mặt</h3><p>Mọi tài liệu viết sao cho người không dự họp đọc vẫn hiểu và làm theo được, không cần hỏi lại người viết.</p></div>
-    <div class="box"><div class="num">04</div><h3>Câu hỏi có tên người trả lời</h3><p>Câu hỏi còn treo luôn ghi tên người phải trả lời, không bao giờ ghi "cả team".</p></div>
+    <div class="box"><div class="num">04</div><h3>Câu hỏi có tên người trả lời</h3><p>Câu hỏi còn bỏ ngỏ luôn ghi tên người phải trả lời, không bao giờ ghi "cả team".</p></div>
   </div>
 </div></div></section>
 
@@ -321,9 +321,9 @@ td:first-child { font-weight: 700; white-space: nowrap; }
   <div class="eyebrow reveal d1">Pha 3-4 · Thiết kế, chia việc, xếp thứ tự</div>
   <h2 class="reveal d2">Quyết định được ghi lại trước khi viết code</h2>
   <ul class="list reveal d3">
-    <li><span class="sk">design-doc</span><span>Thiết kế kỹ thuật kèm ADR khi đụng schema, hợp đồng công khai, module dùng chung hay nhiều service. <code>--spike</code> tìm hiểu nhanh trong khung thời gian cố định, <code>--challenge</code> cho agent đóng vai từng người duyệt để phản biện trước. <b>TL duyệt.</b></span></li>
-    <li><span class="sk">spec</span><span>Tài liệu tham chiếu luôn khớp với code: hợp đồng API, schema từng bảng, hành vi tính năng, thành phần màn hình đọc từ Figma. Cập nhật tại chỗ và phát hiện chỗ lệch giữa tài liệu và code.</span></li>
-    <li><span class="sk">breakdown</span><span>Epic thành task có chủ, đồ thị phụ thuộc, các nhánh việc làm song song, chia rõ ai sửa file nào, định nghĩa hoàn thành cho từng task.</span></li>
+    <li><span class="sk">design-doc</span><span>Thiết kế kỹ thuật kèm ADR khi đụng schema, contract công khai, module dùng chung hay nhiều service. <code>--spike</code> tìm hiểu nhanh trong khung thời gian cố định, <code>--challenge</code> cho agent đóng vai từng người duyệt để phản biện trước. <b>TL duyệt.</b></span></li>
+    <li><span class="sk">spec</span><span>Tài liệu tham chiếu luôn khớp với code: contract của API, schema từng bảng, hành vi tính năng, thành phần màn hình đọc từ Figma. Cập nhật tại chỗ và phát hiện chỗ lệch giữa tài liệu và code.</span></li>
+    <li><span class="sk">breakdown</span><span>Epic thành task có chủ, đồ thị phụ thuộc, các phần việc làm song song được, chia rõ ai sửa file nào, tiêu chí hoàn thành cho từng task.</span></li>
     <li><span class="sk">convention</span><span>Quy ước thật rút ra từ code, chia ba loại: đã có tool bắt buộc, được kiểm khi review, hoặc mới chỉ là mong muốn. <code>review</code> trích đúng ID quy tắc này.</span></li>
     <li><span class="sk">plan</span><span>Pha và bước; mỗi pha kết thúc bằng thứ review được, xong bước nào thì code vẫn chạy được ở bước đó. <code>--review</code> soát plan người khác viết.</span></li>
   </ul>
@@ -357,7 +357,7 @@ td:first-child { font-weight: 700; white-space: nowrap; }
       <h3><span class="sk">/atk:qa</span></h3>
       <p>Master test plan, test plan theo tính năng, test case truy về tiêu chí nghiệm thu, case biên và case lỗi (negative), ma trận regression kèm lý do chọn.</p>
       <div class="chips" style="display:flex;flex-wrap:wrap;gap:.3em"><span class="sk">--master</span><span class="sk">--plan</span><span class="sk">--cases</span><span class="sk">--regression</span><span class="sk">--record</span><span class="sk">--bug</span><span class="sk">--retest</span><span class="sk">--review</span></div>
-      <div class="who">QA viết · QA Lead hoặc TL duyệt · PM quyết tiêu chí ra</div>
+      <div class="who">QA viết · QA Lead hoặc TL duyệt · PM quyết tiêu chí kết thúc</div>
     </div>
     <div class="box">
       <h3><span class="sk">/atk:run-cases</span></h3>
@@ -379,7 +379,7 @@ td:first-child { font-weight: 700; white-space: nowrap; }
   <div class="cards c3 reveal d3">
     <div class="box">
       <h3><span class="sk">/atk:release</span></h3>
-      <p>Ghi chú phát hành theo từng đối tượng đọc, checklist có người phụ trách từng bước, migration có rollback được không, và đường rollback viết trước khi deploy.</p>
+      <p>Ghi chú phát hành theo từng đối tượng đọc, checklist có người phụ trách từng bước, migration có rollback được không, và cách rollback được viết ra trước khi deploy.</p>
       <div class="who">PM cùng SRE soạn · Stakeholder hoặc PM quyết phát hành</div>
     </div>
     <div class="box">
@@ -389,7 +389,7 @@ td:first-child { font-weight: 700; white-space: nowrap; }
     </div>
     <div class="box">
       <h3><span class="sk">/atk:retro</span></h3>
-      <p>Kiểm lại hành động của retro trước, số liệu sprint lấy từ git và tracker, tối đa ba hành động mới, và báo cáo trạng thái.</p>
+      <p>Kiểm lại những việc retro trước đã hẹn, số liệu sprint lấy từ git và tracker, tối đa ba hành động mới, và báo cáo trạng thái.</p>
       <div class="who">PM hoặc cả đội · cả đội chốt ba hành động</div>
     </div>
   </div>
@@ -412,7 +412,7 @@ td:first-child { font-weight: 700; white-space: nowrap; }
 <!-- 14. Divider Roles -->
 <section class="slide divider" data-sec="3"><div class="paper"><div class="slide-content">
   <div class="big reveal d1">03</div>
-  <h2 class="reveal d2">Vai trò và cửa duyệt</h2>
+  <h2 class="reveal d2">Vai trò và bước duyệt</h2>
   <p class="lead reveal d3">Ai viết, ai chấp nhận, và artifact được giữ như thế nào sau khi merge.</p>
 </div></div></section>
 
@@ -423,7 +423,7 @@ td:first-child { font-weight: 700; white-space: nowrap; }
   <div class="reveal d3">
   <table>
     <tr><th>Vai</th><th>Thường viết</th><th>Thường chấp nhận</th></tr>
-    <tr><td>PM</td><td>release (cùng SRE), retro</td><td>estimate, quyết định phát hành, tiêu chí ra của test plan, rủi ro bảo mật còn lại</td></tr>
+    <tr><td>PM</td><td>release (cùng SRE), retro</td><td>estimate, quyết định phát hành, tiêu chí kết thúc của test plan, rủi ro bảo mật còn lại</td></tr>
     <tr><td>BrSE/BA</td><td>intake, spec loại <code>screen</code></td><td>spec loại <code>feature</code> và <code>screen</code></td></tr>
     <tr><td>TL</td><td>design-doc, convention, breakdown, profile</td><td>profile, design-doc, spec <code>api</code>/<code>db</code>, đề xuất của orchestrate, record security</td></tr>
     <tr><td>Dev</td><td>estimate, plan, implement, fix, verify, git, spec</td><td>phần việc của mình trong breakdown</td></tr>
@@ -441,7 +441,7 @@ td:first-child { font-weight: 700; white-space: nowrap; }
   <h2 class="reveal d2">Ba nhóm, ba cách lưu giữ</h2>
   <div class="states reveal d2"><span class="pill">DRAFT</span><span>→</span><span class="pill">IN REVIEW</span><span>→</span><span class="pill fill">APPROVED</span><span class="small muted">chỉ người duyệt mới chuyển trạng thái</span></div>
   <div class="cards c3 reveal d3">
-    <div class="box"><h3>Tham chiếu</h3><p><code>docs/api/</code>, <code>docs/database/</code>, <code>docs/features/</code>, <code>docs/qa/</code>, <code>docs/standards/</code>, <code>.atk/</code></p><p><b>Cập nhật tại chỗ.</b> Luôn phản ánh dự án hiện tại, dòng nào cũ là dòng đó sai. Đổi hợp đồng thì sửa tài liệu trong cùng PR.</p></div>
+    <div class="box"><h3>Tham chiếu</h3><p><code>docs/api/</code>, <code>docs/database/</code>, <code>docs/features/</code>, <code>docs/qa/</code>, <code>docs/standards/</code>, <code>.atk/</code></p><p><b>Cập nhật tại chỗ.</b> Luôn phản ánh dự án hiện tại, dòng nào đã cũ thì coi như sai. Đổi contract thì sửa tài liệu trong cùng PR.</p></div>
     <div class="box"><h3>Bản ghi</h3><p><code>docs/records/</code>: yêu cầu, ước lượng, thiết kế, fix, test run, release, incident, retro, bàn giao, cùng ADR</p><p><b>Để nguyên.</b> Ghi lại một thời điểm; sửa lại là mất dấu vết duy nhất của lúc đó.</p></div>
     <div class="box"><h3>Dẫn xuất</h3><p><code>docs/derived/</code>: báo cáo review, brief catchup, nhật ký tiến độ, run trace</p><p><b>Xóa được.</b> Chạy lại skill là có lại, hoặc chỉ là trạng thái tạm của một lần chạy.</p></div>
   </div>
@@ -546,7 +546,7 @@ td:first-child { font-weight: 700; white-space: nowrap; }
     <div class="box"><h3>Không tự duyệt</h3><p>Skill không bao giờ tự chuyển artifact của mình sang <code>APPROVED</code>, kể cả với dự án một người.</p></div>
     <div class="box"><h3>Không đánh giá người</h3><p>Không skill nào nhận xét về một cá nhân; retro và incident cấm điều này.</p></div>
     <div class="box"><h3>Đổi hành vi ở dự án</h3><p>Muốn skill làm khác thì dùng <code>tailor</code> ghi override trong dự án, không sửa kit.</p></div>
-    <div class="box"><h3>Không phụ thuộc tracker</h3><p>Làm việc với GitHub Issues, Jira, Backlog, Redmine; Markdown vẫn là nguồn sự thật.</p></div>
+    <div class="box"><h3>Không phụ thuộc tracker</h3><p>Làm việc với GitHub Issues, Jira, Backlog, Redmine; file Markdown vẫn là bản gốc.</p></div>
     <div class="box"><h3>Không ép phương pháp</h3><p>Dùng thuật ngữ Scrum là chính, nhưng vẫn làm việc được với man-day, milestone và phase.</p></div>
   </div>
 </div></div></section>
@@ -556,7 +556,7 @@ td:first-child { font-weight: 700; white-space: nowrap; }
   <div class="eyebrow reveal d1">Bắt đầu ngay hôm nay</div>
   <h1 class="reveal d2">Hai lệnh đầu tiên</h1>
   <div class="term reveal d3" style="max-width:min(80vw,640px)"><span class="c"># 1. Cho kit hiểu dự án, rồi để TL duyệt profile</span><br><span class="p">/atk:init</span><br><span class="c"># 2. Hỏi xem nên chạy gì tiếp</span><br><span class="p">/atk:help</span></div>
-  <p class="lead reveal d4">Đọc thêm: <a href="https://github.com/lamngockhuong/aiteamkit/blob/main/docs/vi/skills-overview.md" target="_blank" rel="noopener"><code>docs/vi/skills-overview.md</code></a> (ý nghĩa từng skill, khi nào dùng và không dùng), <a href="https://github.com/lamngockhuong/aiteamkit/blob/main/docs/vi/flow/project-flow.md" target="_blank" rel="noopener"><code>docs/vi/flow/project-flow.md</code></a> (pha, vai và cửa duyệt).</p>
+  <p class="lead reveal d4">Đọc thêm: <a href="https://github.com/lamngockhuong/aiteamkit/blob/main/docs/vi/skills-overview.md" target="_blank" rel="noopener"><code>docs/vi/skills-overview.md</code></a> (ý nghĩa từng skill, khi nào dùng và không dùng), <a href="https://github.com/lamngockhuong/aiteamkit/blob/main/docs/vi/flow/project-flow.md" target="_blank" rel="noopener"><code>docs/vi/flow/project-flow.md</code></a> (pha, vai và bước duyệt).</p>
   <p class="reveal d4">Trang chủ: <a href="../"><code>atk.khuong.dev</code></a></p>
   <p class="reveal d4">Repo: <a href="https://github.com/lamngockhuong/aiteamkit" target="_blank" rel="noopener"><code>github.com/lamngockhuong/aiteamkit</code></a></p>
   <h2 class="reveal d5" style="margin-top:.3em">Hỏi đáp</h2>
