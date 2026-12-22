@@ -333,7 +333,8 @@ print('OK doc-audit unread-path array matches its origin, %d rows' % len(got))"
 # resolves citations against the repository holding the document. The cases that cannot be committed
 # are built there at run time: a .env and a .ENV, a key beside a .pub, a .sql over a megabyte, a link
 # to the .env, a link and a ../ path out of the repository, and a cited line holding a secret-shaped
-# value. No value of either kind, and no line of a cited file, may reach the output
+# value. No value of either kind, and no line of a cited file, may reach the output. Its names.md
+# cites by name, a declaration, a following #name, a heading's anchor and a configuration key
 python3 -c "
 import json, os, shutil, subprocess, tempfile
 script = os.path.abspath('plugins/atkx/skills/doc-audit/scripts/cite-check.mjs')

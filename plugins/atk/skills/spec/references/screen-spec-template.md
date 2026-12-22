@@ -151,8 +151,9 @@ five are folded into others, and `api` is the kit's own, and each has its reason
 - **The not-implemented mark**, at `implemented: partial` only, opens the row's `description` cell:
   `Not implemented yet.`, or `Not implemented yet: <what the design changed>.` for a component that
   exists in code and is changing. A row without the mark cites the code that renders it, as
-  `path:line` at the end of `description`, beside its node ID and never in its place: the node ID is
-  the key every later run matches on.
+  `path#name` at the end of `description`, naming the component or the function that renders it and
+  never a line, per How a reference document cites the code in `shared/spec-docs.md`, beside its
+  node ID and never in its place: the node ID is the key every later run matches on.
 - Written in the language the team writes artifacts in, per the Team section of `.atk/profile.md`.
   The column headers stay as they are in every language, so a table can be read across projects.
 

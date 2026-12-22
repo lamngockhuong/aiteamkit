@@ -335,6 +335,13 @@ approver which shape, and records the answer in the profile. Run again on code t
 it changes no line and lists what it newly noticed in its summary instead, so a document's version
 moves only when its code does.
 
+A document cites the code by declaration, `internal/member/handler.go#Handler.Create`, a
+configuration key or a heading's anchor, never by line number, since a line number stops being true
+at the next edit above it. Every write converts a `path:line` left from before, across the whole
+document: it reads the code at the commit that wrote that citation, checks the declaration found
+there against the sentence citing it, and lists in its summary any it cannot settle rather than
+guess. `--check` reports a citation whose name has gone as a stale citation, not as drift.
+
 **Use when.** A project has no written contract, a merged change left one behind, or nobody trusts
 the documents any more. `--sync` folds the change on the current branch into the documents it
 touched. In a project whose profile says `Contract: first`, also when the contract has to exist
@@ -1040,6 +1047,7 @@ again by an agent that never saw the first one's reasoning, and the report print
 overturned. Contradictions inside a document and between documents are listed apart from the
 verdicts. Given a directory, a cheap pass that reads no code checks every citation with a script,
 looks for contradictions inside each document, and ranks them, with mirrors and records left out;
+a citation by name, `path#name`, is checked in its file and counts as precise as one by line;
 the person picks which get the full audit, shown a cost range: from the two pilots on a first run,
 and from the project's earlier reports after that. `--cheap` stops after that ranking. `--red-team`
 adds objections from agents reading the document cold, for what no source can settle; `--source`

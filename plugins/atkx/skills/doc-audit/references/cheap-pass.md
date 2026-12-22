@@ -42,9 +42,9 @@ Return one block per document, and nothing else.
 
 | Field | Meaning for the ranking |
 |-------|------------------------|
-| `counts.broken` | Citations that are missing, out of range, or stale: a line that no longer holds the identifier cited beside it. A document whose citations rotted has usually rotted in prose too |
+| `counts.broken` | Citations that are missing, out of range, stale, a line that no longer holds the identifier cited beside it, or `name-missing`, a `path#name` whose name the file no longer holds. A document whose citations rotted has usually rotted in prose too |
 | `counts.directories` | Distinct directories its citations land in. A document spanning many is a summary of many code paths, where the pilots' wrong claims clustered; it is also the sign of where in the cost range a full audit falls |
-| `counts.withLine`, `counts.withoutLine` | Citations with and without a line. Few lines means the reader cannot check a claim quickly, and neither could the author |
+| `counts.withLine`, `counts.withName`, `counts.withoutLine` | Citations with a line, with a name and no line, `path#name` or `#name` after another citation, and with neither. A name, a declaration, a configuration key or a heading's anchor, is as precise as a line and survives edits a line does not, so a reference document that cites by name is not poorly cited. Few precise citations means the reader cannot check a claim quickly, and neither could the author |
 | `counts.outside`, `counts.unread` | Citations that leave the repository or name an unread file; listed in the report, not ranked |
 | `counts.lines` | Length, for the batch size; not a ranking signal, since cost does not follow length |
 | `unclosedFence` | The line of a code fence never closed, or `null`. Everything after it was read as code and no citation was taken from it, so the document's counts are short; named in the report |
@@ -81,7 +81,7 @@ In this order, each signal breaking the ties of the one before:
    cited few files and ranked low on citations alone, while their full audit found 55 wrong claims in
    one document.
 4. **Broken citations** (script): more first.
-5. **Few line citations** (script): a lower share of `withLine` first.
+5. **Few precise citations** (script): a lower share of `withLine` plus `withName` first.
 
 Left out of the ranking and named in the report as left out: the language mirrors, and records,
 `records/` of the docs root and any directory the profile names for records, since a record is an
@@ -100,6 +100,8 @@ The session does what the script does, and the report says the citation check wa
    `references/safety.md` names, matched without case.
 3. For each remaining citation, check that the file exists and that a cited line is within it; where
    an identifier in backticks sits on the citing line, check that it appears within three lines of
-   the cited one.
+   the cited one. A cited name, `path#name`, or `#name` straight after another citation on the same
+   line naming that one's file, is checked in the file: in Markdown as the anchor of a heading, or an
+   anchor the file sets; elsewhere each dot-separated part of the name as a whole word.
 4. Count per document as the table above names the fields, twice, and keep a count only when the
    two passes agree.

@@ -83,7 +83,9 @@ Each with the name of the person who must answer it.
   in, per the Team section of `.atk/profile.md`. The `api` and `db` kinds follow the same setting.
 - No component names from the code, no route file paths, no class names, no internal constants. A
   feature spec that names the component rendering a table stops being true at the next refactor, and
-  nothing will catch it. The name a user sees on the screen is a different thing and is allowed, but
+  nothing will catch it. A citation of the code a rule was read from is an address rather than
+  prose, and names a declaration, never a line, per How a reference document cites the code in
+  `shared/spec-docs.md`. The name a user sees on the screen is a different thing and is allowed, but
   the screen's parts, one row per component, belong to its `screen` document rather than here.
 - Whether a rule is stated here or in a `screen` document is decided by the split in The `screen`
   kind in `shared/spec-docs.md`. A rule stated here is pointed to from each screen that shows it.

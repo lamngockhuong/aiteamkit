@@ -180,7 +180,10 @@ Each with the name of the person who must answer it.
   as a change.
 - Name public things only: paths, query parameter names, status codes, error codes, table and column
   names, enum values. Not handler names, service classes, DTO types, or file paths. Those are how it
-  is implemented today, and this document has to survive the day that changes.
+  is implemented today, and this document has to survive the day that changes. The citation that
+  says where a statement was read is the one exception, and it names a declaration rather than a
+  line, `internal/member/handler.go#Handler.Create`, per How a reference document cites the code in
+  `shared/spec-docs.md`.
 - An endpoint nobody may call yet is still documented, marked with the flag or the role that gates
   it.
 - The `401` and `403` rows, the example body, and every other value the document carries follow

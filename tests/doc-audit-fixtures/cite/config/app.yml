@@ -1,0 +1,2 @@
+auth:
+  session_ttl: 3600

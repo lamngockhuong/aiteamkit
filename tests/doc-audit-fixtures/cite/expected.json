@@ -218,6 +218,85 @@
         "target": "src/app.js",
         "status": "ok"
       }
+    ],
+    "docs/names.md": [
+      {
+        "line": 3,
+        "target": "src/app.js",
+        "from": null,
+        "name": "handleLogin",
+        "status": "ok"
+      },
+      {
+        "line": 3,
+        "target": "src/app.js",
+        "from": null,
+        "name": "handleLogout",
+        "status": "ok"
+      },
+      {
+        "line": 3,
+        "target": "src/app.js",
+        "from": null,
+        "name": "missingName",
+        "status": "name-missing"
+      },
+      {
+        "line": 4,
+        "target": "src/app.js",
+        "from": null,
+        "name": "retry",
+        "status": "ok"
+      },
+      {
+        "line": 5,
+        "target": "docs/guide.md",
+        "from": null,
+        "name": "login-guide",
+        "status": "ok"
+      },
+      {
+        "line": 5,
+        "target": "docs/guide.md",
+        "from": null,
+        "name": "no-heading",
+        "status": "name-missing"
+      },
+      {
+        "line": 7,
+        "target": "config/app.yml",
+        "from": null,
+        "name": "auth.session_ttl",
+        "status": "ok"
+      },
+      {
+        "line": 7,
+        "target": "config/app.yml",
+        "from": null,
+        "name": "auth.gone",
+        "status": "name-missing"
+      },
+      {
+        "line": 8,
+        "target": "src/app.js",
+        "from": 3,
+        "name": null,
+        "status": "ok"
+      },
+      {
+        "line": 8,
+        "target": "src/app.js",
+        "from": 3,
+        "name": null,
+        "status": "ok"
+      },
+      {
+        "line": 9,
+        "target": "docs/guide.md",
+        "from": null,
+        "name": "abc%zz",
+        "status": "name-missing"
+      }
     ]
   },
   "counts": {
@@ -258,6 +337,17 @@
       "outside": 0,
       "unread": 0,
       "lines": 4
+    },
+    "docs/names.md": {
+      "citations": 11,
+      "withLine": 2,
+      "withName": 9,
+      "withoutLine": 0,
+      "directories": 3,
+      "broken": 4,
+      "outside": 0,
+      "unread": 0,
+      "lines": 10
     }
   }
 }

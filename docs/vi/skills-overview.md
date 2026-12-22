@@ -343,6 +343,13 @@ profile.
 Chạy lại khi code chưa đổi kể từ lần ghi trước, skill không sửa dòng nào mà liệt kê những gì mới thấy
 trong phần tóm tắt, nên phiên bản của tài liệu chỉ tăng khi code thật sự thay đổi.
 
+Tài liệu trích code theo khai báo, như `internal/member/handler.go#Handler.Create`, theo key cấu hình
+hoặc anchor của tiêu đề, không bao giờ theo số dòng, vì số dòng hết đúng ngay khi có ai sửa phía
+trên nó. Mỗi lần ghi đều chuyển các `path:line` còn sót trên toàn tài liệu: skill đọc code tại commit
+đã viết trích dẫn đó, đối chiếu khai báo tìm được với câu văn trích nó, và trích dẫn nào không xác
+định được thì liệt kê trong phần tóm tắt chứ không đoán. `--check` báo trích dẫn có tên đã mất là
+trích dẫn cũ, không phải drift.
+
 **Dùng khi.** Dự án chưa có contract nào được viết ra, một thay đổi đã merge bỏ quên tài liệu, hoặc
 không ai còn tin vào tài liệu nữa. Cờ `--sync` gấp thay đổi trên nhánh hiện tại vào đúng những tài
 liệu mà nó đụng tới. Với dự án có profile ghi `Contract: first`, còn dùng khi contract phải có trước
@@ -1060,7 +1067,8 @@ tên người phải trả lời. Mọi kết luận `WRONG` và một mẫu cá
 đọc lại, agent này không thấy lập luận của agent đầu, và báo cáo in số kết luận bị lật. Mâu thuẫn
 trong một tài liệu và giữa các tài liệu được liệt kê riêng, tách khỏi các kết luận. Khi được giao một
 thư mục, một lượt rà rẻ không đọc code sẽ kiểm mọi trích dẫn bằng script, tìm mâu thuẫn trong từng
-tài liệu và xếp hạng chúng, bỏ qua bản dịch và bản ghi; người dùng chọn tài liệu nào được kiểm đầy
+tài liệu và xếp hạng chúng, bỏ qua bản dịch và bản ghi; trích dẫn theo tên, `path#name`, được kiểm
+trong file của nó và tính chính xác ngang trích dẫn theo số dòng; người dùng chọn tài liệu nào được kiểm đầy
 đủ, kèm một khoảng chi phí: lấy từ hai lần chạy thử ở lần chạy đầu, và từ các báo cáo trước của dự
 án về sau. `--cheap` dừng sau bước xếp hạng đó. `--red-team` thêm phản biện từ các agent đọc tài liệu
 mà không biết gì trước, cho phần không nguồn nào quyết định được; `--source` chỉ ra nguồn yêu cầu để

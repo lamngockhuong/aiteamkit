@@ -1,4 +1,4 @@
-// atkx:doc-audit cite-check: every path and path:line a document cites, checked against the
+// atkx:doc-audit cite-check: every path, path:line and path#name a document cites, checked against the
 // repository that holds the document, without an agent.
 //
 // A script because a citation either resolves or it does not, and the answer must be the same on
@@ -18,11 +18,12 @@
 //                                        | "unreadable",
 //                      "unclosedFence": n|null, "unclosedComment": n|null,
 //                      "citations": [ { "line": n, "target": path, "from": n|null, "to": n|null,
+//                                       "name": string|null,
 //                                       "status": "ok" | "missing" | "out-of-range" | "stale"
-//                                                 | "outside" | "unread" | "ambiguous"
-//                                                 | "unreadable",
+//                                                 | "name-missing" | "outside" | "unread"
+//                                                 | "ambiguous" | "unreadable",
 //                                       "directory": bool, "identifierNear": bool|null } ],
-//                      "counts": { "citations": n, "withLine": n, "withoutLine": n,
+//                      "counts": { "citations": n, "withLine": n, "withName": n, "withoutLine": n,
 //                                  "directories": n, "broken": n, "outside": n, "unread": n,
 //                                  "lines": n } } ],
 //     "summary": { "documents": n, "read": n, "citations": n, "broken": n } }
@@ -30,7 +31,7 @@
 // What it never prints: a line of any file. Only paths, line numbers, booleans and counts leave
 // this script, so a secret on a cited line cannot reach the session through it. One exception: a
 // citation that does not resolve is printed as the document wrote it, which is text of the
-// document the person asked to audit, never of a file it cites. `identifierNear` is a boolean for the same reason: the identifier itself is not
+// document the person asked to audit, never of a file it cites; so is a cited name, the part after #. `identifierNear` is a boolean for the same reason: the identifier itself is not
 // printed.
 //
 // What it never opens: a path outside the repository, by `..`, an absolute path or a symbolic link,
@@ -138,15 +139,19 @@ for (const input of inputs) {
 }
 
 // A citation: a Markdown link target, or a span in backticks, or a bare token, that looks like a
-// path with a slash or with a line, optionally followed by :n, :n-m, #Ln or #Ln-Lm. Addresses with a
-// scheme are not citations: they are listed by the agent, never fetched.
+// path with a slash or with a line, optionally followed by :n, :n-m, #Ln or #Ln-Lm, or by #name: a
+// declaration in a code file, Type.name for a method or a field, a key path in a configuration file,
+// a heading's anchor in a Markdown file. A span `#name` straight after another citation on the same
+// line names a declaration in that citation's file. Addresses with a scheme are not citations: they
+// are listed by the agent, never fetched.
 //
 // A span that names no line and ends in no extension a source or document file has is weak: in a
 // document it is as often a MIME type, a route, a date format or a storage prefix as a path. A weak
 // span counts only when it resolves to something in the repository, or names a file that is not
 // read; a missing or outside one is not a citation at all. A strong one that is missing as cited,
 // written relative to some module, is looked up once among the tracked files by its ending, and
-// counts as found when exactly one file ends with it.
+// counts as found when exactly one file ends with it. A name does not make a span strong:
+// `owner/repo#main` and `feat/foo#bar` are a repository and a branch, not files.
 const KNOWN_EXT = new Set(['md', 'mdx', 'txt', 'rst', 'adoc', 'ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'json',
   'yml', 'yaml', 'toml', 'ini', 'xml', 'html', 'css', 'scss', 'vue', 'svelte', 'sql', 'prisma', 'graphql',
   'proto', 'py', 'rb', 'go', 'rs', 'java', 'kt', 'swift', 'php', 'cs', 'c', 'h', 'cpp', 'sh', 'tf', 'csv', 'lock']);
@@ -156,14 +161,18 @@ const SEG = String.raw`[\p{L}\p{N}_@.+%-]+`;
 const pathOf = (seg) => String.raw`(?:\.{1,2}\/|~\/|\/)?${seg}(?:\/${seg})*\/?`;
 const PATH = pathOf(SEG);
 const LINES = String.raw`(?::(\d+)(?:-(\d+))?|#L(\d+)(?:-L(\d+))?)?`;
+// A name starts with a letter, _ or $, so an issue number such as #12 is never one
+const NAMECH = String.raw`[\p{L}\p{N}_$.-]`;
+const NAME = String.raw`(?:#([\p{L}_$]${NAMECH}*))?`;
 // A link target may sit in angle brackets, which allow spaces, and may carry a title after it
 // A title after the target, in double or single quotes or in parentheses, is not part of it
 const TITLE = String.raw`(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?`;
-const LINK = new RegExp(String.raw`\]\((?!\w+:|#)<?((?:${PATH})|[^<>)]+(?=>))>?${LINES}(?:#[^)\s]*)?${TITLE}\)`, 'gu');
+const LINK = new RegExp(String.raw`\]\((?!\w+:|#)<?((?:${PATH})|[^<>)]+(?=>))>?${LINES}(?:#([^)\s]*))?${TITLE}\)`, 'gu');
 // A reference definition, [name]: target, is a link too, resolved as one
 // A footnote, [^1]: text, is not a definition
-const DEF = new RegExp(String.raw`^ {0,3}\[(?!\^)[^\]]+\]:\s*(?!\w+:|#)<?((?:${PATH})|[^<>\s]+(?=>))>?${LINES}(?:#\S*)?${TITLE}\s*$`, 'u');
-const TICK = new RegExp('`(' + PATH + ')' + LINES + '`', 'gu');
+const DEF = new RegExp(String.raw`^ {0,3}\[(?!\^)[^\]]+\]:\s*(?!\w+:|#)<?((?:${PATH})|[^<>\s]+(?=>))>?${LINES}(?:#(\S*))?${TITLE}\s*$`, 'u');
+const TICK = new RegExp('`(' + PATH + ')' + LINES + NAME + '`', 'gu');
+const SAME = new RegExp('`#([\\p{L}_$]' + NAMECH + '*)`', 'gu');
 // A bare path has no delimiter, so in text written without spaces, Japanese or Chinese, it would run
 // on into the words before and after it. Its segments leave those scripts out, and those scripts may
 // stand right before or after it; a link or a span in backticks keeps them, since there the
@@ -171,7 +180,9 @@ const TICK = new RegExp('`(' + PATH + ')' + LINES + '`', 'gu');
 const CJK = String.raw`\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}`;
 const BSEG = String.raw`(?:(?![${CJK}])[\p{L}\p{N}_@.+%-])+`;
 const BPATH = pathOf(BSEG);
-const BARE = new RegExp(String.raw`(?<!(?![${CJK}])[\p{L}\p{N}_\/.:\x60-])(${BPATH}\/${BSEG}\.\w+|${BSEG}\.\w+(?=:\d))${LINES}(?!(?![${CJK}])[\p{L}\p{N}_\/])`, 'gu');
+const BARE = new RegExp(String.raw`(?<!(?![${CJK}])[\p{L}\p{N}_\/.:\x60-])(${BPATH}\/${BSEG}\.\w+|${BSEG}\.\w+(?=:\d))${LINES}${NAME}(?!(?![${CJK}])[\p{L}\p{N}_\/$])`, 'gu');
+// What may stand between two citations for the second, a bare #name, to name the first one's file
+const BETWEEN = /^\s*(?:[,;/]|and|or)?\s*$/;
 const IDENT = /`([A-Za-z_][\w.]*?)(?:\(\))?`/g;
 
 function citationsOf(line) {
@@ -181,17 +192,21 @@ function citationsOf(line) {
       let target = m[1];
       try { target = decodeURIComponent(target); } catch { /* not encoded: keep as written */ }
       const from = m[2] ?? m[4] ?? null, to = m[3] ?? m[5] ?? null;
+      // A link's fragment is any text; #L12C5 and the like address a line, not a name
+      const name = m[6] && /^[\p{L}_$]/u.test(m[6]) && !/^L\d/.test(m[6]) ? m[6] : null;
       // An address with a scheme, and a package name such as @scope/name, cite no file
       if (/^\w+:/.test(target) || target.includes('//') || target.startsWith('@')) continue;
       // In backticks or bare, a span with no slash is a path only with a line and a known extension:
       // `foo.md` alone is a name, often of a file the reader is meant to create, and a host and port
       // or a setting followed by a number is not a file. A name the unread-path table holds, .env
       // among them, is kept, so that it is reported as not read
-      if (!viaLink && !target.includes('/') && (from === null || !knownExt(target)) && !unread(target, null)) continue;
+      if (!viaLink && !target.includes('/') && ((from === null && name === null) || !knownExt(target)) && !unread(target, null)) continue;
       // An absolute link with no file extension is a route of the site, not a file
       if (viaLink && target.startsWith('/') && !strong(target, from)) continue;
-      if (found.some((f) => f.target === target && f.from === from)) continue;
-      found.push({ target, from: from && +from, to: to ? +to : from && +from, viaLink, weak: !viaLink && !strong(target, from) });
+      const at = m.index ?? 0, end = at + m[0].length;
+      const dup = found.find((f) => f.target === target && f.from === (from && +from) && f.name === name);
+      if (dup) { dup.spans.push([at, end]); continue; }
+      found.push({ target, from: from && +from, to: to ? +to : from && +from, name, viaLink, weak: !viaLink && !strong(target, from), spans: [[at, end]] });
     }
   };
   const def = line.match(DEF);
@@ -202,6 +217,18 @@ function citationsOf(line) {
   // relative to somewhere else reads as a missing citation.
   line = line.replace(/\[[^\]]*\]\([^)]*\)/g, (m) => ' '.repeat(m.length));
   take(line.matchAll(TICK), false); take(line.matchAll(BARE), false);
+  // `#name` after a citation: the nearest one ending before it, with nothing but a separator between
+  for (const m of line.matchAll(SAME)) {
+    if (/^L\d/.test(m[1])) continue;
+    let prev = null;
+    for (const f of found) for (const [a, e] of f.spans) if (e <= m.index && (!prev || e > prev.e)) prev = { f, e };
+    if (!prev || !BETWEEN.test(line.slice(prev.e, m.index))) continue;
+    const { target, viaLink, weak } = prev.f;
+    const span = [m.index, m.index + m[0].length];
+    const dup = found.find((f) => f.target === target && f.from === null && f.name === m[1]);
+    if (dup) { dup.spans.push(span); continue; }
+    found.push({ target, from: null, to: null, name: m[1], viaLink, weak, spans: [span] });
+  }
   return found;
 }
 
@@ -297,11 +324,48 @@ function body(abs) {
   return bodies.get(abs);
 }
 
-const BUCKET = { missing: 'broken', 'out-of-range': 'broken', stale: 'broken', outside: 'outside', unread: 'unread' };
+// Whether a cited name is in a file. In Markdown, a heading's anchor as a code host makes it, or an
+// anchor the file sets itself; elsewhere, every dot-separated part of the name as a whole word, which
+// says the name is there and not that it is declared there: that judgment is the agent's
+const slugs = new Map();
+function anchorsOf(abs, lines) {
+  if (!slugs.has(abs)) {
+    const seen = new Map(), set = new Set();
+    let fence = null;
+    for (const raw of lines) {
+      const f = raw.match(/^\s*(`{3,}|~{3,})/)?.[1];
+      if (fence === null && f) { fence = f; continue; }
+      if (fence !== null) { if (f && f[0] === fence[0] && f.length >= fence.length) fence = null; continue; }
+      for (const a of raw.matchAll(/(?:\bid|\bname)=["']([^"']+)["']|\{#([^}\s]+)\}/g)) set.add(a[1] ?? a[2]);
+      const h = raw.match(/^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$/)?.[1];
+      if (h === undefined) continue;
+      const base = h.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').toLowerCase().trim()
+        .replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      set.add(n ? `${base}-${n}` : base);
+    }
+    slugs.set(abs, set);
+  }
+  return slugs.get(abs);
+}
+const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function nameIn(abs, lines, name) {
+  if (/\.(md|mdx|markdown)$/i.test(abs)) {
+    let anchor = name;
+    try { anchor = decodeURIComponent(name); } catch { /* not encoded: keep as written */ }
+    return anchorsOf(abs, lines).has(anchor.toLowerCase());
+  }
+  const text = lines.join('\n');
+  return name.split('.').filter(Boolean).every((part) =>
+    new RegExp(`(?<![\\p{L}\\p{N}_$])${escape(part)}(?![\\p{L}\\p{N}_$])`, 'u').test(text));
+}
+
+const BUCKET = { missing: 'broken', 'out-of-range': 'broken', stale: 'broken', 'name-missing': 'broken', outside: 'outside', unread: 'unread' };
 const out = [];
 for (const abs of docs) {
   const rel = inside(abs) ? relative(repoRoot, abs) : abs;
-  const doc = { path: rel, status: 'read', unclosedFence: null, unclosedComment: null, citations: [], counts: { citations: 0, withLine: 0, withoutLine: 0, directories: 0, broken: 0, outside: 0, unread: 0, lines: 0 } };
+  const doc = { path: rel, status: 'read', unclosedFence: null, unclosedComment: null, citations: [], counts: { citations: 0, withLine: 0, withName: 0, withoutLine: 0, directories: 0, broken: 0, outside: 0, unread: 0, lines: 0 } };
   out.push(doc);
   if (!inside(abs)) { doc.status = 'outside'; doc.path = basename(abs); continue; }
   if (unread(rel, abs)) { doc.status = 'unread'; continue; }
@@ -337,12 +401,17 @@ for (const abs of docs) {
     for (const c of cites) {
       const r = resolveTarget(c.target, dirname(abs), c.viaLink, c.weak);
       if (c.weak && (r.status === 'missing' || r.status === 'outside' || r.status === 'ambiguous')) continue;
-      const entry = { line: i + 1, target: c.target, from: c.from, to: c.to, status: r.status, directory: false, identifierNear: null };
+      const entry = { line: i + 1, target: c.target, from: c.from, to: c.to, name: c.name, status: r.status, directory: false, identifierNear: null };
       if (r.status === 'ok') {
         entry.target = relative(repoRoot, r.abs) || '.';
         entry.directory = statSync(r.abs).isDirectory();
         dirs.add(entry.directory ? entry.target : dirname(entry.target));
         if (c.from !== null && entry.directory) entry.status = 'out-of-range';
+        else if (c.from === null && c.name !== null && !entry.directory) {
+          const cited = body(r.abs);
+          if (!cited) entry.status = 'unreadable';
+          else if (!nameIn(r.abs, cited.lines, c.name)) entry.status = 'name-missing';
+        }
         else if (c.from !== null) {
           const cited = body(r.abs);
           const { lines: b, n } = cited ?? {};
@@ -357,7 +426,7 @@ for (const abs of docs) {
       }
       doc.citations.push(entry);
       doc.counts.citations++;
-      doc.counts[c.from !== null ? 'withLine' : 'withoutLine']++;
+      doc.counts[c.from !== null ? 'withLine' : c.name !== null && !entry.directory ? 'withName' : 'withoutLine']++;
       if (BUCKET[entry.status]) doc.counts[BUCKET[entry.status]]++;
     }
   });

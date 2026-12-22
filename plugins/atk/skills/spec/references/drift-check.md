@@ -85,6 +85,10 @@ own, the schema index. Per document:
   every row a document, and every table and column name its `erDiagram` draws matches the table
   documents character for character. A mismatch is `major`, since the index is what someone reads
   before writing a join.
+- **Line citations.** Each `path:line`, `#L` anchor, or line range left in the document is an item
+  of its own, status `rule breach`, `minor`, per Rules that hold under any shape in
+  `shared/spec-docs.md`. The report gives the document line and says the next write converts it; it
+  converts nothing itself.
 - **A part left out.** A section or table the shape carries that is deleted or left empty, with no
   `N/A` and reason, is `minor`. A part the shape marks optional is not one.
 
@@ -120,6 +124,18 @@ A `screen` document is checked against its design as well as its code, per The `
   document, and the method and path match the call the code makes. A link that resolves nowhere is
   `minor`; a call to another endpoint is drift.
 
+## A citation that no longer resolves
+
+Each code citation in the document, `path#name` or `path` alone, is resolved against the working
+tree: the path exists, and the name is declared in it, as a method or a field under its type, a key
+under its parent in a configuration file, a heading's anchor in a Markdown file. One that does not
+resolve, its path gone or its name no longer declared there, is a `stale citation`, `minor`, listed
+beside the item that carries it. The item keeps the status its claim earns: it is still compared with
+the code, found by what it says, the endpoint, the column, the rule, rather than by where it pointed.
+Where a search of the tree finds the name declared elsewhere, the finding says where, as the likely
+new address; it never rewrites the citation, since this mode changes nothing. A `stale citation` is
+never drift: the address moved, and what the document claims may still hold.
+
 ## Drift is not the same as an unanswered question
 
 The rule is in `shared/spec-docs.md`, because `atk:review` has to answer it identically. Here it
@@ -148,8 +164,9 @@ placed by document and field, and endpoint where there is one.
 
 - Wording. The document says "rejected", the enum value is `denied`, and both mean the same thing.
 - Order. Fields listed in a different sequence than the response builds them.
-- Internal naming. The document must not contain class or handler names in the first place, so a
-  renamed class cannot be drift.
+- Internal naming. The prose must not contain class or handler names in the first place, so a
+  renamed class cannot be drift. A citation that names one is an address, and a rename leaves it a
+  `stale citation`, above, not drift.
 - Something the code does that the document does not mention, when the document never claimed to be
   exhaustive about it. Undocumented is a gap in coverage, and belongs in the report as
   `no implementation` only when the document does claim to list all of them, as an error table does.
