@@ -1,5 +1,5 @@
 ---
-title: "ADR 0002: atkx:skill-eval đặt các phép kiểm tra cần lặp lại trong script Node"
+title: "ADR 0002: atkx:skill-eval viết các phép kiểm tra cần lặp lại thành script Node"
 status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
@@ -8,47 +8,48 @@ updated: 2026-10-01
 ticket: none
 ---
 
-Approved by Lam Ngoc Khuong on 2026-10-01, by instruction to the agent.
+Lam Ngoc Khuong duyệt ngày 2026-10-01, qua chỉ thị cho agent.
 
-# ADR 0002: atkx:skill-eval đặt các phép kiểm tra cần lặp lại trong script Node
+# ADR 0002: atkx:skill-eval viết các phép kiểm tra cần lặp lại thành script Node
 
 Design: `docs/records/design/261001-1510-atkx-skill-eval.md`
 
 ## Bối cảnh
 
-`atkx:skill-eval` đánh giá một skill qua sáu phần: kiểm tra tĩnh kèm cổng an toàn, đối chiếu với quy
-ước riêng của dự án, đo trigger trên Claude Code, soạn nháp case trigger, xem lại một lượt chạy, và
-cho một điểm tổng. Các skill mẫu đi kèm phải nhận cùng một kết luận ở mọi lần chạy, để khi một thay
-đổi trong bộ đánh giá làm nó chấm sai thì phát hiện được ngay.
+`atkx:skill-eval` đánh giá một skill qua các phần: kiểm tra tĩnh kèm gate bảo mật, đối chiếu với quy
+tắc riêng của dự án, đo trigger trên Claude Code, soạn nháp trigger case, xem lại một lần chạy, và
+chấm một điểm tổng hợp. Các skill mẫu đi kèm phải cho cùng kết luận ở mọi lần chạy. Có như vậy, khi
+một thay đổi làm bộ đánh giá chấm sai thì mới phát hiện được.
 
-Mọi skill hiện có trong kit đều chỉ gồm chỉ dẫn. Mã duy nhất kit phân phối là hai hook Node, chọn Node vì
-nó chạy giống nhau trên Linux, macOS và Windows. Phương pháp đo trigger mà repository tin cậy chưa có
-runner nào được giữ lại: mã được dán thẳng vào `docs/trigger-eval-measurement.md`, và mỗi lần đo lại
-phải dựng lại bằng tay.
+Các skill hiện có trong kit đều chỉ gồm hướng dẫn. Code duy nhất mà kit phân phối là hai hook viết
+bằng Node, vì Node chạy giống nhau trên Linux, macOS và Windows. Còn phương pháp đo trigger mà repo
+tin dùng thì chưa có công cụ nào được lưu lại: code được dán vào `docs/trigger-eval-measurement.md`,
+mỗi lần đo lại phải dựng bằng tay.
 
 ## Quyết định
 
-Những phép kiểm tra cần ra cùng kết quả mỗi lần được viết thành script Node trong
-`plugins/atkx/skills/skill-eval/scripts/`: kiểm tra tĩnh và cổng an toàn, runner đo trigger cùng hook
-của nó, và phần tính điểm. Những phép kiểm tra cần phán đoán thì agent làm, mỗi phần theo một tệp
-tham chiếu: quy ước của dự án, soạn nháp case, xem lại một lượt chạy, viết báo cáo. Trên máy không có
-Node, mọi chế độ trừ đo trigger được làm bằng tay theo các tệp tham chiếu đó, và báo cáo ghi rõ điều
-này.
+Phép kiểm tra nào cần cho cùng kết quả ở mọi lần chạy thì viết thành script Node trong
+`plugins/atkx/skills/skill-eval/scripts/`: kiểm tra tĩnh và gate bảo mật, công cụ đo trigger cùng
+hook của công cụ này, và phần tính điểm. Phép kiểm tra nào cần phán đoán thì vẫn do agent làm, mỗi
+phần theo một file tham chiếu: quy ước của dự án, soạn nháp case, xem lại một lần chạy, viết báo
+cáo. Máy không có Node vẫn dùng được mọi chế độ trừ đo trigger, bằng cách làm tay theo các file tham
+chiếu đó, và báo cáo ghi rõ như vậy.
 
 ## Hệ quả
 
-- Kết luận cho các skill mẫu trở thành một lệnh người bảo trì chạy được, nằm cùng các lệnh kiểm chứng
-  khác của repository.
-- `skill-eval` là skill đầu tiên trong cả hai kit có thư mục `scripts/`. `CLAUDE.md` cho phép điều này
-  với `atkx`, chỉ bằng Node, và chỉ cho những phép kiểm tra cần lặp lại.
-- Runner đo trigger nằm trong skill, nên `docs/trigger-eval-measurement.md` trỏ sang đó thay vì giữ
-  một bản mã riêng.
-- Bốn script được duy trì cạnh các tệp tham chiếu, bằng runtime mà kit vốn đã yêu cầu.
+- Kết luận về các skill mẫu là một lệnh mà maintainer chạy được, liệt kê cùng các lệnh kiểm tra khác
+  của repo.
+- `skill-eval` là skill đầu tiên trong cả hai kit có thư mục `scripts/`. `CLAUDE.md` cho phép điều
+  này với `atkx`, chỉ dùng Node, và chỉ cho các phép kiểm tra cần lặp lại.
+- Công cụ đo trigger nằm trong skill, nên `docs/trigger-eval-measurement.md` trỏ tới đó thay vì giữ
+  một bản riêng.
+- Phải bảo trì thêm bốn script bên cạnh các file tham chiếu, nhưng vẫn dùng runtime mà kit vốn đã
+  yêu cầu.
 
-## Các phương án bị loại
+## Phương án đã loại
 
-- **Chỉ dùng chỉ dẫn, như mọi skill khác.** Khi agent tự làm, việc che giá trị bí mật, đối chiếu tên
-  host và đếm kết quả của sáu mươi phiên con sẽ khác nhau giữa các lần chạy. Kết luận cho skill mẫu
-  khi đó đúng hay sai là nhờ may, và mọi phiên con đều chiếm chỗ trong ngữ cảnh của agent.
-- **Script Python.** Lặp lại được như Node, nhưng là runtime thứ hai mà kit không cần ở chỗ nào khác,
-  và Windows mặc định không có.
+- **Chỉ dùng hướng dẫn, như mọi skill khác.** Nếu để agent tự che giá trị bí mật, đối chiếu tên host
+  và đếm kết quả của sáu mươi phiên thì mỗi lần chạy sẽ ra một khác. Kết luận về skill mẫu khi đó có
+  đúng cũng chỉ là may, và toàn bộ các phiên con đều chiếm chỗ trong ngữ cảnh của agent.
+- **Script Python.** Lặp lại được như Node, nhưng kit phải có thêm runtime thứ hai không dùng vào
+  việc gì khác, mà Windows mặc định lại không có.

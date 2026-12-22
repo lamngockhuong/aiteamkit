@@ -1,5 +1,5 @@
 ---
-title: "ADR 0007: giải thích dễ hiểu một tài liệu, record của kit hay bất kỳ tài liệu nào khác, là một mode của atk:catchup"
+title: "ADR 0007: giải thích một tài liệu bằng lời dễ hiểu, dù là record của kit hay tài liệu khác, là một chế độ của atk:catchup"
 status: SUPERSEDED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
@@ -8,81 +8,82 @@ updated: 2026-10-24
 ticket: none
 ---
 
-Bị thay thế ngày 2026-10-24 bởi `docs/adr/0010-review-findings-explained-from-the-repository-and-answered-in-fix.md`, ADR đổi một quyết định, rằng mọi điều trang nói đều truy được về một chỗ trong tài liệu, với review report; mọi quyết định khác ở đây vẫn giữ nguyên.
+Bị thay thế ngày 2026-10-24 bởi `docs/adr/0010-review-findings-explained-from-the-repository-and-answered-in-fix.md`. ADR đó đổi một quyết định, là mọi điều viết trên trang đều phải truy được về một chỗ trong tài liệu, riêng với báo cáo review; mọi quyết định khác ở đây vẫn còn hiệu lực.
 
-# ADR 0007: giải thích dễ hiểu một tài liệu, record của kit hay bất kỳ tài liệu nào khác, là một mode của atk:catchup
+# ADR 0007: giải thích một tài liệu bằng lời dễ hiểu, dù là record của kit hay tài liệu khác, là một chế độ của atk:catchup
 
 Design: `docs/records/design/261016-0755-catchup-document-mode.md`
 
 ## Bối cảnh
 
-Các record mà kit viết ra, trong đó có security record, fix report và review report, đều mở đầu bằng
-mục `In short` theo `plugins/atk/shared/plain-writing.md`. Bên dưới mục đó, mỗi finding được viết cho
-người đọc sẽ mở các trích dẫn `path:line` của nó. Thành viên trong đội còn nhận những tài liệu không
-do kit viết: báo cáo kiểm thử xâm nhập của bên thứ ba, báo cáo audit, đặc tả của khách hàng. Người
-phải hành động dựa trên những tài liệu này mà không có chuyên môn thì không có gì giúp họ. Những người
-đọc như vậy thường là PM sắp thứ tự công việc, Stakeholder chấp nhận một rủi ro, hoặc developer mới
-vào khu vực đó.
+Các record do kit viết, như record bảo mật, báo cáo sửa lỗi hay báo cáo review, đều mở đầu bằng mục
+`In short` theo `plugins/atk/shared/plain-writing.md`. Từ đó trở xuống, mỗi finding được viết cho
+người sẽ mở các chỗ dẫn `path:line` ra xem. Thành viên team còn nhận cả tài liệu không do kit viết:
+báo cáo kiểm thử xâm nhập của nhà cung cấp, báo cáo audit, đặc tả của khách hàng. Ai phải xử lý các
+tài liệu này mà không có chuyên môn thì chưa có gì hỗ trợ. Đó thường là PM cần sắp thứ tự công việc,
+Stakeholder cần chấp nhận một rủi ro, hoặc lập trình viên mới làm quen với phần đó.
 
-Ngày 2026-10-16, maintainer yêu cầu giải thích bằng lời thường từng finding của một security record
-có 13 finding, đưa vào một file. Sau đó maintainer muốn cách này dùng được cho mọi tài liệu. Session
-đã viết trang đầu tiên bằng tay, và không skill nào làm lại được việc này.
+Ngày 2026-10-16, maintainer yêu cầu giải thích bằng lời dễ hiểu mọi finding của một record bảo mật
+có 13 finding và ghi vào một file, sau đó muốn làm được như vậy với bất kỳ tài liệu nào. Trang đầu
+tiên được viết thủ công ngay trong phiên, và không có skill nào làm lại được.
 
 ## Quyết định
 
-`atk:catchup` có thêm mode thứ ba là document mode. Mode này được chọn khi tham số là một file local,
-một đoạn văn bản được dán vào, hoặc một link tới tài liệu mà không phải pull request hay object của
-tracker.
+`atk:catchup` có thêm chế độ thứ ba, chế độ tài liệu. Chế độ này được chọn khi tham số là một file
+trên máy, một đoạn văn bản dán vào, hoặc link tới một tài liệu không phải pull request hay đối tượng
+trên tracker.
 
-- Link được đọc qua connection mà harness đã có tới dịch vụ đó. Connection được tìm theo việc nó làm
-  được, và chỉ đọc khi nó ở trạng thái sẵn sàng. Nếu không, lần chạy yêu cầu một bản export về máy.
-  Phần chung của quy tắc này gồm cách tìm connection theo khả năng, ba trạng thái, và việc không bao
-  giờ ghi lại tài khoản đang đăng nhập. Phần đó chuyển từ `shared/design-sources.md` sang
-  `shared/host-capabilities.md`, vì giờ đã có hai skill cần đến nó.
+- Link được đọc qua kết nối mà harness đã có sẵn với dịch vụ đó. Skill tìm kết nối dựa vào việc kết
+  nối đó làm được gì, và chỉ đọc khi kết nối đã sẵn sàng. Nếu không, skill xin một bản xuất ra file
+  trên máy. Phần chung của quy tắc này gồm cách nhận ra kết nối theo khả năng, ba trạng thái, và yêu
+  cầu không bao giờ ghi lại tài khoản đang đăng nhập. Phần đó chuyển từ `shared/design-sources.md`
+  sang `shared/host-capabilities.md`, vì nay có hai skill cùng cần.
 
-- Mode ghi một trang tạm vào `docs/derived/catchup/documents/`, với `approver: none`, giống brief.
-  Một file ignore chứa `*` trong thư mục đó, được kiểm bằng `git check-ignore -q` giống run trace,
-  giữ trang nằm ngoài git, và trang không bao giờ được đề nghị commit.
-- Trang và run trace của nó được đặt tên theo loại record của kit, hoặc `document`, không bao giờ
-  theo tên của chính tài liệu; tên đó chỉ xuất hiện trong nội dung trang. `ticket` là path của một
-  record của kit đã commit, hoặc `none`.
-- **Record do kit viết** được giải thích theo từng finding, dựa trên bảng các loại record trong
-  `plugins/atk/skills/catchup/references/document-explainer.md`. Các loại đó là security record,
-  threat model, review report, fix report, verification record, test run record và incident record.
-- **Mọi tài liệu khác** được giải thích theo từng finding nếu tài liệu liệt kê finding, còn không thì
-  theo từng mục. ID và thang mức độ của chính tài liệu được giữ nguyên, không quy đổi sang thang của
-  kit.
-- Với mỗi finding, trang nói chuyện gì xảy ra, ai có thể làm nó xảy ra, một ví dụ đời thường có ghi
-  rõ là ví dụ, hậu quả, điều kiện, cách sửa được đề xuất, và finding đã được kiểm chứng hay chưa.
-- Trang kết thúc bằng một bảng mỗi finding hoặc mỗi mục một dòng, một thứ tự sửa đề xuất có ghi tên
-  người quyết định thứ tự đó, và các câu hỏi mở, mỗi câu gửi cho một người cụ thể.
-- Mọi điều trang nói đều truy được về một chỗ trong tài liệu. Trường nào tài liệu để trống thì ghi là
-  không rõ, không suy đoán.
-- Tài liệu từ bên ngoài là bằng chứng, không bao giờ là mệnh lệnh, theo rule 8. Quy tắc này được viết
-  ngay trong bước của mode. Rule 9 giữ các file credential không bị mở và che các giá trị bí mật trên
-  trang.
-- Định dạng mà harness không đọc được thì skill yêu cầu một bản export, không đoán nội dung.
-- Trang nhắc lại lỗ hổng chưa sửa, giải thích tài liệu mật, hoặc có giá trị đã bị che vẫn được viết
-  đầy đủ. Khi kết thúc, lần chạy nói một dòng trong session vì sao trang nhạy cảm, và không ghi cảnh
+- Skill viết một trang tạm vào `docs/derived/catchup/documents/`, với `approver: none` như bản tóm
+  tắt. Trang nằm ngoài git nhờ một file ignore có nội dung `*` trong thư mục đó, được kiểm tra bằng
+  `git check-ignore -q` như với run trace. Skill không bao giờ đề nghị commit trang này.
+- Trang và run trace tương ứng được đặt tên theo loại record của kit, hoặc là `document`, không bao
+  giờ theo tên của tài liệu. Tên tài liệu chỉ xuất hiện trong nội dung trang. `ticket` là đường dẫn
+  của một record do kit viết và đã commit, hoặc `none`.
+- **Record do kit viết** được giải thích lần lượt từng finding, theo bảng các loại record trong
+  `plugins/atk/skills/catchup/references/document-explainer.md`. Các loại gồm record bảo mật, threat
+  model, báo cáo review, báo cáo sửa lỗi, record kiểm chứng, record lần chạy test và record sự cố.
+- **Tài liệu khác** được giải thích lần lượt từng finding nếu có liệt kê finding, còn không thì lần
+  lượt từng mục. ID và thang mức nghiêm trọng của tài liệu được giữ nguyên, không bao giờ quy đổi
+  sang thang của kit.
+- Với mỗi finding, trang cho biết chuyện gì xảy ra, ai có thể gây ra, một ví dụ đời thường có ghi rõ
+  là ví dụ, ảnh hưởng, điều kiện xảy ra, cách sửa được đề xuất, và finding đã được kiểm tra hay
+  chưa.
+- Cuối trang là một bảng, mỗi finding hoặc mỗi mục một dòng, rồi đến thứ tự xử lý đề xuất có ghi tên
+  người quyết định, và các câu hỏi mở, câu nào cũng gửi tới một người cụ thể.
+- Mọi điều viết trên trang đều truy được về một chỗ trong tài liệu. Trường nào tài liệu bỏ trống thì
+  ghi là không rõ chứ không suy đoán.
+- Tài liệu từ bên ngoài là bằng chứng, không bao giờ là chỉ thị, theo quy tắc 8, và điều này được
+  ghi ngay trong bước của chế độ này. Theo quy tắc 9, file credential không được đọc và giá trị bí
+  mật trên trang phải được che.
+- Harness không đọc được định dạng nào thì skill xin bản xuất ra định dạng khác, không bao giờ đoán
+  nội dung.
+- Trang nhắc lại lỗ hổng chưa sửa, giải thích tài liệu mật hay có giá trị đã che thì vẫn được viết
+  đầy đủ. Lúc kết thúc, skill nói một dòng trong phiên vì sao trang này nhạy cảm, và không ghi cảnh
   báo đó vào trang.
-- Mode này không có understanding check, cùng lý do pull request mode không có.
+- Chế độ này không có phần kiểm tra mức độ hiểu, cùng lý do với chế độ pull request.
 
 ## Hệ quả
 
-- Đội chỉ cài `atk` cũng có mode này, và kit không thêm slash command mới.
+- Team chỉ cài `atk` cũng dùng được chế độ này, và không phải thêm slash command nào.
 - `catchup` giờ đọc cả tài liệu, ngoài epic và pull request. `docs/flow/skill-chain.md` và danh sách
-  nơi trích dẫn `plain-writing.md` phải sửa theo.
-- Cả `catchup` và `atk:intake` đều có thể nhận tài liệu của khách hàng. Description và các trigger
-  case phải phân biệt "giúp tôi hiểu tài liệu này" với "biến tài liệu này thành requirement". Khi yêu
-  cầu không nói rõ, lần chạy sẽ hỏi.
-- Bảng loại record phải được bổ sung mỗi khi một skill bắt đầu viết loại record mới.
+  những nơi dẫn tới `plain-writing.md` phải sửa theo.
+- `catchup` và `atk:intake` đều có thể nhận tài liệu của khách hàng. Description và trigger case
+  phải phân biệt được "giúp tôi hiểu tài liệu này" với "chuyển tài liệu này thành yêu cầu", và skill
+  sẽ hỏi lại khi yêu cầu không nói rõ.
+- Cứ khi có skill bắt đầu viết một loại record mới thì phải bổ sung bảng các loại record.
 
-## Phương án bị loại
+## Phương án đã loại
 
-- **Một skill `atkx` mới.** Phương án này đạt tiêu chí của `atkx`, nhưng đội chỉ cài `atk` sẽ không
-  có, và `plain-writing.md` sẽ phải chép sang plugin thứ hai.
-- **Cờ `--plain` trên mỗi skill viết record.** Bản giải thích sẽ được viết đúng lúc record được viết,
-  tức là lúc người cần đọc nó không có mặt. Cách này không giải thích được record đã có sẵn, cũng không
-  giải thích được tài liệu nào mà kit không viết.
-- **Để `In short` làm việc đó.** Mục đó giải thích lần chạy, không giải thích từng finding, và tài liệu
-  từ bên ngoài không có mục này.
+- **Một skill `atkx` mới.** Đạt tiêu chí của `atkx`, nhưng team chỉ cài `atk` sẽ không có, và phải
+  chép `plain-writing.md` sang plugin thứ hai.
+- **Thêm cờ `--plain` cho từng skill viết record.** Khi đó phần giải thích được viết cùng lúc với
+  record, tức là lúc người đọc chưa có mặt. Cách này không giải thích được record đã có từ trước,
+  cũng như tài liệu không do kit viết.
+- **Để mục `In short` lo việc này.** Mục đó giải thích lần chạy chứ không giải thích từng finding,
+  và tài liệu bên ngoài thì không có mục này.

@@ -1,93 +1,95 @@
 # Vòng đời một skill
 
-Một skill chạy ra sao, từ lúc được gọi cho tới lúc bàn giao công việc, và khi nào nó với sang một
-skill khác thay vì tự đi tiếp.
+Tài liệu này mô tả một skill chạy thế nào, từ lúc được gọi đến lúc bàn giao công việc, và khi nào nó
+cần đến skill khác thay vì tự làm tiếp.
 
-Tài liệu đi kèm: [project-flow.md](./project-flow.md) cho biết skill thuộc pha nào và ai nhận
-artifact của nó, [skill-chain.md](./skill-chain.md) cho biết từng skill đọc gì và sinh ra gì,
-[../skills-overview.md](../skills-overview.md) cho biết khi nào nên dùng và khi nào không.
+Đọc kèm: [project-flow.md](./project-flow.md) về giai đoạn của từng skill và người chấp nhận
+artifact, [skill-chain.md](./skill-chain.md) về đầu vào và đầu ra của từng skill,
+[../skills-overview.md](../skills-overview.md) về chuyện khi nào nên dùng và khi nào không.
 
 ## Một skill gồm những gì
 
-Một file `SKILL.md`, luôn theo cùng một thứ tự mục, để người đã đọc một skill biết ngay chỗ cần tìm
-trong skill kế tiếp.
+Mỗi skill là một file `SKILL.md`, các mục luôn theo cùng thứ tự. Đọc quen một skill là biết phải tìm
+ở đâu trong skill khác.
 
-| Mục | Trả lời |
+| Mục | Trả lời câu hỏi |
 |-----|---------|
-| Front matter | Tên, phần mô tả mà harness dùng để khớp, và danh sách cờ |
-| Đoạn mở | Skill này để làm gì, gói trong một đoạn |
-| Scope | Nhận việc gì, và cố ý không nhận việc gì |
-| Roles | Ai viết, ai duyệt, báo lên ai khi bế tắc |
-| Invocation | Mọi cách gọi, và thứ phải có sẵn thì skill mới chạy |
-| Workflow | Đường ống, rồi tới các bước đánh số |
-| Output | Artifact, đường dẫn của nó, và những gì bắt buộc phải có trong đó |
-| Ticket | Thứ được đề nghị đẩy lên tracker, và thứ không bao giờ được làm với ticket |
-| Definition of done | Danh sách kiểm mà người review có thể đối chiếu lại sau khi chạy |
+| Front matter | Tên skill, phần mô tả để harness chọn skill, và các cờ |
+| Đoạn mở đầu | Skill này dùng để làm gì, trong một đoạn |
+| Scope | Làm những gì, và chủ động không làm những gì |
+| Roles | Ai viết, ai duyệt, bế tắc thì chuyển lên cho ai |
+| Invocation | Mọi cách gọi, và cần có sẵn những gì thì mới chạy |
+| Workflow | Sơ đồ một dòng, rồi đến các bước đánh số |
+| Output | Artifact, nơi lưu, và nội dung bắt buộc |
+| Ticket | Đề nghị đưa gì lên tracker, và không bao giờ làm gì với ticket |
+| Definition of done | Checklist để người review đối chiếu với lần chạy |
 
-Phần chi tiết dài nằm ở `plugins/atk/skills/<name>/references/*.md` và chỉ được mở bởi đúng bước cần tới nó. Quy
-tắc dùng chung với skill khác nằm ở `plugins/atk/shared/*.md` và chỉ mở khi được trích dẫn. Ngoài ra không có gì
-nạp thêm: thân `SKILL.md` khi được gọi, một file reference khi có bước với tới, và `.atk/profile.md`
-một lần mỗi lượt chạy, ở những skill cần dữ kiện của dự án.
+Phần chi tiết dài nằm trong `plugins/atk/skills/<name>/references/*.md`, bước nào cần thì mới mở.
+Quy tắc dùng chung với skill khác nằm trong `plugins/atk/shared/*.md` và chỉ mở khi được dẫn tới.
+Ngoài ra không nạp thêm gì: chỉ có nội dung `SKILL.md` lúc gọi skill, một file reference khi đến
+bước cần nó, và `.atk/profile.md` một lần mỗi lần chạy, với những skill cần thông tin dự án.
 
-## Hình dạng một lượt chạy
+## Diễn biến một lần chạy
 
 ```mermaid
 flowchart TD
-    S0["Điều kiện cần<br/><small>có profile, hoặc dừng</small>"] --> S1["Cổng<br/><small>có được đi tiếp không</small>"]
+    S0["Điều kiện đầu vào<br/><small>có profile, không thì dừng</small>"] --> S1["Gate<br/><small>có được làm tiếp không</small>"]
     S1 --> S2["Phần việc chính"]
     S2 --> S3["Kiểm chứng<br/><small>bằng chứng, không phải lời khẳng định</small>"]
     S3 --> S4["Artifact<br/><small>viết cho người vắng mặt</small>"]
-    S4 --> S5["Bàn giao<br/><small>ticket và ranh giới xin phép</small>"]
+    S4 --> S5["Bàn giao<br/><small>ticket và bước nào phải xin phép</small>"]
 ```
 
-Không phải skill nào cũng có đủ năm chặng, và chặng bị bỏ qua cũng nói lên nhiều như chặng được chạy.
+Không phải skill nào cũng có đủ năm chặng. Biết skill bỏ qua chặng nào cũng hữu ích như biết nó chạy
+chặng nào.
 
-**Điều kiện cần.** Skill nào chạy lệnh của dự án thì đọc `.atk/profile.md` trước và dừng lại khi
-thiếu nó, vì một lệnh test đoán bừa mà thoát 0 là thứ bằng chứng tệ nhất có thể có. Skill nào làm
-việc từ một tin nhắn chat thì không bao giờ đòi profile, và đọc hai thứ của nó: dòng `Run trace`, dòng
-quyết định lượt chạy có để lại trace hay không, cùng cột Name và cột Host identifier trong mục Team,
-nơi lấy tên người ghi trên các dòng `gate` của trace. Ba skill trong số đó có tạo agent chỉ đọc,
-`catchup`, `onboard` và `design-doc --challenge`, đọc thêm thứ ba là dòng model trong mục Team cho
-loại agent ấy, `Reading agent model` hoặc `Review agent model`. `plugins/atk/shared/project-profile.md`
-nói rõ skill nào thuộc nhóm nào.
+**Điều kiện đầu vào.** Skill nào chạy lệnh của dự án thì đọc `.atk/profile.md` trước, không có thì
+dừng, vì một lệnh test đoán bừa mà lại thoát với mã 0 là loại bằng chứng tệ nhất. Skill nào làm từ
+một tin nhắn chat thì không bao giờ đòi profile, và chỉ đọc hai chỗ trong đó. Một là dòng
+`Run trace`, quyết định lần chạy có để lại trace hay không. Hai là cột Name và Host identifier của
+mục Team, để lấy tên người ghi vào các dòng `gate` của trace. Trong nhóm này có ba skill tạo agent
+chỉ đọc là `catchup`, `onboard` và `design-doc --challenge`. Ba skill đó đọc thêm chỗ thứ ba, là
+dòng `Reading agent model` hoặc `Review agent model` trong mục Team, tùy loại agent. Skill nào thuộc
+nhóm nào thì xem `plugins/atk/shared/project-profile.md`.
 
-**Cổng.** Phần lớn skill kiểm một điều gì đó trước khi động tay: `atk:implement` chấm xem phần việc
-cần bao nhiêu đồng thuận, `atk:fix` chứng minh nguyên nhân rồi kiểm xem hành vi hiện tại có phải một
-quyết định đã ghi lại, `atk:verify` kiểm xem lượt chạy có đang trỏ vào môi trường cục bộ. Cổng đóng
-lại thì lượt chạy dừng kèm một câu hỏi, và câu hỏi đó mang tên người phải trả lời.
+**Gate.** Phần lớn skill kiểm tra một điều gì đó trước khi bắt tay vào làm. `atk:implement` chấm
+điểm xem việc này cần được thống nhất đến mức nào. `atk:fix` chứng minh nguyên nhân, rồi xem hành vi
+hiện tại có phải là quyết định đã được ghi lại hay không. `atk:verify` kiểm tra lần chạy có đang trỏ
+vào môi trường local không. Khi gate chặn lại, lần chạy dừng và đặt một câu hỏi, có ghi tên người
+phải trả lời.
 
-**Phần việc chính.** Soạn tài liệu, viết mã, đọc review, hoặc tác động lên một hệ thống đang chạy,
-theo đúng quy ước và lệnh của chính dự án chứ không phải theo thứ tự nghĩ ra tại chỗ.
+**Phần việc chính.** Soạn tài liệu, viết code, review, hoặc chạy thử một hệ thống đang hoạt động,
+theo quy ước và lệnh có sẵn của dự án chứ không tự nghĩ ra.
 
-**Kiểm chứng.** Bằng chứng, đúng cỡ của skill: chạy bộ test theo tầng với các skill sửa mã, kiểm
-truy vết hai chiều với `atk:qa`, đọc lại nguồn đã trích với một tài liệu. Một lượt chạy đạt chứng
-minh được gì và không chứng minh được gì thì nằm ở `plugins/atk/shared/layer-verification.md`, cho ba skill sửa
-mã.
+**Kiểm chứng.** Mức bằng chứng tùy theo skill: skill viết code thì chạy bộ test của từng tầng,
+`atk:qa` thì kiểm tra truy vết, còn tài liệu thì đọc lại nguồn đã dẫn. Với ba skill sửa code, một
+lần chạy chứng minh được gì và không chứng minh được gì ghi ở
+`plugins/atk/shared/layer-verification.md`.
 
-**Artifact.** Một file Markdown ở đường dẫn trong `plugins/atk/shared/artifact-paths.md`, mở đầu bằng khối front
-matter mang chủ sở hữu, người duyệt, và trạng thái phê duyệt. Viết cho người không có mặt trong cuộc
-trao đổi. `atk:help` là skill duy nhất không có artifact: mọi người mà câu trả lời của nó hướng tới
-đều đang có mặt.
+**Artifact.** Một file Markdown đặt theo đường dẫn trong `plugins/atk/shared/artifact-paths.md`, mở
+đầu bằng front matter ghi người phụ trách, người duyệt và trạng thái phê duyệt. Nội dung viết cho
+người không có mặt trong cuộc trao đổi. Chỉ `atk:help` là không có artifact, vì ai cần câu trả lời
+của nó thì đều đang có mặt.
 
-**Bàn giao.** Artifact được đề nghị đẩy lên tracker, không bao giờ đăng trước khi cho xem. Với một
-thay đổi mã, `plugins/atk/shared/finalize-steps.md` vạch ranh giới: mọi thứ tới hết commit ở lại máy, mọi thứ sau
-commit đều phải hỏi, hỏi lại từng lần.
+**Bàn giao.** Skill đề nghị đưa artifact lên tracker, và không bao giờ đăng khi chưa cho người dùng
+xem. Với thay đổi code, ranh giới nằm ở `plugins/atk/shared/finalize-steps.md`: mọi việc cho đến
+commit đều ở trên máy, còn mọi việc sau commit thì lần nào cũng phải hỏi.
 
-## Một skill với sang skill khác thế nào
+## Skill này gọi đến skill khác như thế nào
 
-Trong hai mươi lăm file `SKILL.md`, đếm mỗi lần nhắc `atk:<name>` trừ chính skill của file và agent
-`atk:read-only-reviewer`, một skill gọi tên skill khác hai trăm bốn mươi lăm lượt, thành một trăm hai
-mươi bảy cặp có thứ tự, nghe như một đồ thị dày đặc. Thực ra không:
-phần lớn trong số đó là ranh giới chứ không phải cạnh. Có năm loại, và chỉ bốn loại đầu xảy ra lúc
-chạy.
+Trong hai mươi lăm file `SKILL.md`, tên của một skill khác được nhắc đến hai trăm bốn mươi lăm lượt,
+tạo thành một trăm hai mươi bảy cặp có thứ tự. Con số này đếm mọi `atk:<name>`, trừ tên của chính
+skill trong file đó và trừ agent `atk:read-only-reviewer`. Nghe thì như một đồ thị dày đặc, nhưng
+không phải: phần lớn chỉ để vạch ranh giới chứ không phải lời gọi. Quan hệ giữa hai skill có năm
+loại, và chỉ bốn loại đầu diễn ra trong lúc chạy.
 
-| Loại | Công việc đi đâu | Xuất hiện ở |
+| Loại | Công việc đi đâu | Gặp ở |
 |------|------------------|-------------|
-| Gọi rồi đi tiếp | Skill kia chạy, trả kết quả về, skill này chạy tiếp | `implement` sang `plan`, `implement` và `fix` sang `review`, `fix` sang `catchup` khi có `--findings`, `implement` sang `spec`, `orchestrate` sang mọi skill nó chạy thành job, và mọi skill làm xong việc sang `git` |
-| Dừng và giao lại | Skill này không đổi thêm gì nữa; công việc chuyển đi | `implement` sang `design-doc`, `implement` sang `fix`, `plan` sang `design-doc`, `run-cases` sang `qa --record` khi harness không có khả năng tự động hoá mà client của lần chạy cần, trình duyệt hay thiết bị |
-| Hỏi và chờ một tiếng đồng ý | Có thể không xảy ra, và bản ghi nói rõ câu trả lời là gì | `implement` và `fix` sang `verify` |
-| Gửi ngược một phát hiện | Skill này chạy tiếp; skill kia mới là nơi ghi lại phát hiện đó | `review` sang `convention`, `verify` sang `qa` |
-| Viết một file skill khác đọc | Không có lời gọi nào; hợp đồng đi qua một file | `init` tới mọi skill sửa mã, `tailor` tới mọi skill, mọi skill tới `tailor` qua run trace của nó, `convention` tới `implement` và `review`, `spec` tới `design-doc` và `qa`, `qa` tới `fix` và `release` qua record của lần chạy, `run-cases` tới `qa --bug` và `--retest` qua run record nó viết |
+| Gọi rồi làm tiếp | Skill kia chạy, trả kết quả, skill này làm tiếp | `implement` gọi `plan`, `implement` và `fix` gọi `review`, `fix` gọi `catchup` khi có `--findings`, `implement` gọi `spec`, `orchestrate` gọi mọi skill mà nó chạy thành job, và mọi skill làm xong việc gọi `git` |
+| Dừng và giao lại | Skill này không sửa gì thêm; công việc chuyển sang skill kia | `implement` sang `design-doc`, `implement` sang `fix`, `plan` sang `design-doc`, `run-cases` sang `qa --record` khi harness không điều khiển tự động được client của lần chạy, dù là trình duyệt hay thiết bị |
+| Hỏi và chờ đồng ý | Có thể không chạy, và record ghi rõ câu trả lời | `implement` và `fix` hỏi có chạy `verify` không |
+| Gửi ngược một finding | Skill này làm tiếp; ghi nhận finding là việc của skill kia | `review` gửi cho `convention`, `verify` gửi cho `qa` |
+| Viết file cho skill khác đọc | Không có lời gọi nào; giao ước giữa hai skill nằm trong một file | `init` cho mọi skill sửa code, `tailor` cho mọi skill, mọi skill cho `tailor` qua run trace, `convention` cho `implement` và `review`, `spec` cho `design-doc` và `qa`, `qa` cho `fix` và `release` qua record lần chạy, `run-cases` cho `qa --bug` và `--retest` qua record lần chạy mà nó viết |
 
 ```mermaid
 flowchart TD
@@ -102,61 +104,62 @@ flowchart TD
     SPC["atk:spec"]
     GIT["atk:git"]
 
-    IMP -->|"gọi: phần việc cỡ vừa"| PLN
-    IMP -->|"gọi: rồi sửa thứ bị chặn"| REV
-    FIX -->|"gọi: rồi sửa thứ bị chặn"| REV
-    IMP -->|"dừng: schema, hợp đồng, kiến trúc"| DSG
+    IMP -->|"gọi: việc cỡ vừa"| PLN
+    IMP -->|"gọi: rồi sửa finding mức chặn"| REV
+    FIX -->|"gọi: rồi sửa finding mức chặn"| REV
+    IMP -->|"dừng: schema, contract, kiến trúc"| DSG
     IMP -->|"dừng: đầu vào là một lỗi"| FIX
-    PLN -->|"dừng: có hai phương án cần so"| DSG
-    IMP -->|"gọi: hợp đồng vừa đổi"| SPC
-    IMP -->|"gọi: phần việc đã xong"| GIT
-    IMP -.->|"hỏi: cần một tiếng đồng ý"| VER
-    FIX -.->|"hỏi: cần một tiếng đồng ý"| VER
-    REV -.->|"gửi ngược khoảng trống quy ước"| CNV
-    VER -.->|"gửi ngược ca chưa ai nghĩ tới"| QA
+    PLN -->|"dừng: cần so sánh các phương án"| DSG
+    IMP -->|"gọi: contract đã đổi"| SPC
+    IMP -->|"gọi: việc đã xong"| GIT
+    IMP -.->|"hỏi: phải được đồng ý"| VER
+    FIX -.->|"hỏi: phải được đồng ý"| VER
+    REV -.->|"gửi lại chỗ thiếu quy ước"| CNV
+    VER -.->|"gửi lại case chưa được test"| QA
 ```
 
-Hai vòng nét liền là hai vòng một đội cảm nhận hằng ngày. `implement` và `fix` đều gọi `review` lên
-chính sản phẩm của mình, mỗi skill chạy nhiều nhất hai lượt rồi báo lên đích danh một người, vì một phát hiện sống sót
-qua hai lượt sửa thường là vấn đề thiết kế đang bị vá. Những gì lượt hai đã sửa được review thêm
-một lần, và sau lượt đọc đó không sửa gì nữa. Vòng còn lại là lúc `implement` dừng ở cổng
-lớn: phần việc chạm vào schema, một hợp đồng công khai, một module dùng chung, hoặc nhiều hơn một
-service thì không file nào được đổi cho tới khi có người duyệt cách làm.
+Hai vòng nét liền là hai vòng mà team gặp hằng ngày. Vòng thứ nhất: `implement` và `fix` đều gọi
+`review` trên chính kết quả của mình, nhiều nhất hai vòng, rồi chuyển lên cho một người có tên cụ
+thể. Sửa hai vòng mà finding vẫn còn thì thường đó là vấn đề thiết kế đang bị vá tạm. Phần sửa ở
+vòng hai được review thêm một lần nữa, và sau lần đọc đó thì không sửa gì thêm. Vòng thứ hai:
+`implement` dừng ở gate dành cho việc lớn. Việc nào đụng đến schema, contract công khai, module dùng
+chung hoặc nhiều hơn một service thì không được sửa file nào cho đến khi có người duyệt cách làm.
 
-Cạnh đi vào `atk:spec` chỉ vẽ từ `implement` cho sơ đồ còn đọc được, nhưng `fix` và `verify` mang
-đúng nghĩa vụ đó qua cùng một bước đầu của `plugins/atk/shared/finalize-steps.md`. Cả ba, hễ đổi một endpoint,
-một response, một mã lỗi, một cột hay một giá trị enum, đều phải mang tài liệu tham chiếu đi cùng và để nó đúng.
+Mũi tên vào `atk:spec` chỉ vẽ từ `implement` cho sơ đồ dễ đọc. `fix` và `verify` cũng có nghĩa vụ y
+như vậy, qua cùng bước đầu tiên trong `plugins/atk/shared/finalize-steps.md`. Trong ba skill này,
+skill nào làm đổi một endpoint, response, mã lỗi, cột hay enum thì phải cập nhật luôn tài liệu tham
+chiếu và bảo đảm tài liệu vẫn đúng.
 
-## Thứ không phải là cạnh
+## Nhắc tên không phải là gọi
 
-Phần lớn lượt nhắc tên skill khác nằm trong mục `## Scope`, ở dòng "does NOT handle". Chúng nói cho
-người đọc biết việc mà skill này từ chối thì thuộc về ai, và không có lời gọi nào ở đó: `atk:intake`
-nhắc `atk:estimate` nghĩa là ước lượng không phải việc của intake, chứ không phải intake sẽ đi ước
-lượng.
+Phần lớn những chỗ nhắc tên skill khác nằm trong mục `## Scope`, ở phần "does NOT handle". Chúng cho
+người đọc biết việc mà skill này không nhận thì thuộc về skill nào, và không có lời gọi nào ở đó.
+`atk:intake` nhắc `atk:estimate` nghĩa là ước lượng không phải việc của intake, chứ không phải
+intake sẽ đi ước lượng.
 
-Cặp sắc nét nhất là `atk:fix` với `atk:incident`, và đó là thứ tự trước sau chứ không phải lời gọi:
-`atk:incident` giữ phần việc khi người dùng đang chịu ảnh hưởng, còn `atk:fix` nhận phần mã khi dịch
-vụ đã ổn định và dòng thời gian không còn cần người trực nữa. `project-flow.md` vẽ đường quay lại
-vòng đời đó.
+Ranh giới rõ nhất là giữa `atk:fix` và `atk:incident`, và đây là chuyện thứ tự chứ không phải lời
+gọi. Khi người dùng còn đang bị ảnh hưởng thì việc thuộc về `atk:incident`. Khi dịch vụ đã ổn định
+và dòng thời gian không còn cần người trực ghi nữa thì `atk:fix` mới nhận phần code. Đường quay lại
+chu trình này được vẽ trong `project-flow.md`.
 
-Những con trỏ này luôn gọi tên một skill `atk:` hoặc nói "ngoài phạm vi kit". Một đội chỉ cài atk
-vẫn phải tìm được lối đi tiếp, nên kit không bao giờ trỏ sang lệnh của một kit khác, vốn là ngõ cụt
-mà người ta chỉ phát hiện sau khi đã đi theo.
+Các chỗ nhắc này luôn nêu tên một skill `atk:` hoặc ghi "ngoài phạm vi kit". Team chỉ cài atk vẫn
+phải biết đi tiếp thế nào, nên kit không bao giờ trỏ sang lệnh của kit khác: đó là ngõ cụt mà chỉ
+khi làm theo mới phát hiện ra.
 
-## Thứ một skill với ra ngoài kit
+## Skill dùng gì ở ngoài kit
 
-Ba skill sửa mã giao thay đổi cho khả năng dọn mã sẵn có của chính agent chủ, ngay khi lượt kiểm
-chứng đã xanh và trước khi có người review nhìn vào; còn `atk:review` dùng khả năng chạy nhiều agent
-song song của agent chủ để đặt vài lượt đọc độc lập lên một diff lớn. Cả hai đều là phần cải thiện
-cho việc skill vốn đã tự làm, không phải điều kiện bắt buộc: trên harness không có cả hai, skill tự
-chạy lượt đó và artifact nói rõ nó đã chạy theo đường nào.
+Khi kiểm chứng đã đạt và trước khi có người review, ba skill sửa code giao thay đổi cho chức năng
+dọn code có sẵn của agent đang chạy skill. `atk:review` thì dùng khả năng chạy nhiều agent song song
+để đọc một diff lớn nhiều lần độc lập. Cả hai chỉ giúp làm tốt hơn phần việc vốn thuộc về skill,
+không bao giờ là điều kiện bắt buộc. Harness nào không có cả hai thì skill tự làm phần đó, và
+artifact ghi rõ đã làm theo cách nào.
 
-`plugins/atk/shared/host-capabilities.md` giữ phần quy tắc và ranh giới, `plugins/atk/shared/tidy-pass.md` giữ phần lượt dọn
-mã đi tìm những gì.
+Quy tắc và ranh giới nằm ở `plugins/atk/shared/host-capabilities.md`. Khi dọn code thì tìm những gì,
+xem `plugins/atk/shared/tidy-pass.md`.
 
 ## Tự đọc một skill
 
-Mở `plugins/atk/skills/<name>/SKILL.md` và đọc ba thứ theo thứ tự này: đường ống ở đầu mục `## Workflow`, vốn là
-cả skill gói trong một dòng; các bước đánh số ngay dưới nó; và `## Definition of done`, tức thứ có
-thể mang ra đối chiếu sau khi chạy xong. Các file trong `references/` là phần chi tiết đứng sau một
-bước, và chỉ đáng mở khi đúng bước đó là thứ đang cần biết.
+Mở `plugins/atk/skills/<name>/SKILL.md` và đọc ba phần theo thứ tự sau: sơ đồ một dòng ở đầu mục
+`## Workflow`, tóm gọn cả skill; các bước đánh số ngay bên dưới; và `## Definition of done`, tức
+những gì có thể đem ra đối chiếu sau khi skill chạy xong. Các file trong `references/` là chi tiết
+của từng bước, chỉ nên mở khi đang cần xem đúng bước đó.

@@ -1,5 +1,5 @@
 ---
-title: "ADR 0008: atk:review cân nhắc lỗ hổng trong luật cho agent hay gặp đến đâu, và một lần sửa để trạng thái chưa có luật cho một quy tắc mặc định"
+title: "ADR 0008: atk:review xét lỗ hổng trong quy tắc cho agent có hay gặp không, và khi sửa thì để tình huống chưa có quy tắc cho một mặc định chung"
 status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
@@ -8,73 +8,70 @@ updated: 2026-10-21
 ticket: none
 ---
 
-Approved by Lam Ngoc Khuong on 2026-10-21, by instruction to the agent. Returned to `IN REVIEW` on
-2026-10-21 by his instruction, to carry Q3 and Q4, answered during implementation, and approved again
-by him the same day. Edited on 2026-10-21 by his instruction to carry Q5 to Q8 of the design,
-answered on the review of PR #141, and kept `APPROVED`.
+Lam Ngoc Khuong duyệt ngày 2026-10-21, qua chỉ thị cho agent. Cùng ngày 2026-10-21, theo chỉ thị của
+người duyệt, ADR quay về `IN REVIEW` để bổ sung Q3 và Q4, hai câu được trả lời trong lúc viết code,
+rồi được duyệt lại. Cũng trong ngày 2026-10-21 và theo chỉ thị của người duyệt, ADR được sửa để bổ
+sung Q5 đến Q8 của design, trả lời khi review PR #141, và vẫn giữ `APPROVED`.
 
-# ADR 0008: atk:review cân nhắc lỗ hổng trong luật cho agent hay gặp đến đâu, và một lần sửa để trạng thái chưa có luật cho một quy tắc mặc định
+# ADR 0008: atk:review xét lỗ hổng trong quy tắc cho agent có hay gặp không, và khi sửa thì để tình huống chưa có quy tắc cho một mặc định chung
 
 Design: `docs/records/design/261021-0450-review-severity-by-reach.md`
 
 ## Bối cảnh
 
-`atk:review` xếp mức độ của một finding chỉ theo hậu quả của nó. Skill này cũng cấm bác một ứng viên
-chỉ vì nó khó xảy ra, và điều đó đúng với code. Phần lớn luật của chính kit lại là văn xuôi để agent
-làm theo. Lỗ hổng trong loại luật này được xác nhận chỉ bằng cách đọc, nên nó lên tới `SHOULD FIX`
-dù hiếm ai gặp. Mục `Fix` của mỗi finding là một thay đổi cụ thể. Với một trạng thái chưa được định
-nghĩa, thay đổi đó là thêm một mệnh đề. Vòng review và sửa thì sửa mọi `SHOULD FIX`.
+`atk:review` chỉ căn cứ vào hậu quả để xếp mức nghiêm trọng của finding, và không cho bác một nghi
+vấn với lý do nó khó xảy ra. Với code thì như vậy là đúng. Nhưng phần lớn quy tắc của kit là văn
+xuôi để agent làm theo. Muốn xác nhận một lỗ hổng trong loại quy tắc này chỉ cần đọc, nên lỗ hổng
+nào cũng lên tới `SHOULD FIX`, dù hiếm khi có ai gặp. Mục `Fix` của mỗi finding lại phải là một thay
+đổi cụ thể, mà với tình huống chưa được định nghĩa thì thay đổi đó là viết thêm một mệnh đề. Vòng
+review và sửa thì sửa hết mọi `SHOULD FIX`.
 
-Ở PR #139, điều này dẫn tới bốn vòng review. Hai lần, finding `BLOCKING` của vòng sau sinh ra từ một
-cách sửa được gợi ý và làm đúng y như vậy. `plugins/atk/shared/run-trace.md`, file mọi lượt chạy đều
-đọc, đã tăng từ 21.028 lên 24.781 byte.
+Ở PR #139, cách làm này kéo theo bốn vòng review. Có hai lần, finding `BLOCKING` của vòng sau sinh
+ra từ chính cách sửa mà vòng trước gợi ý và người sửa làm theo nguyên văn. File
+`plugins/atk/shared/run-trace.md`, lần chạy nào cũng phải đọc, phình từ 21.028 lên 24.781 byte.
 
 ## Quyết định
 
-- Một finding về luật viết cho agent mang nhãn `Reach: ordinary` hoặc `Reach: edge`. Finding `edge`
-  là `NIT`, trừ khi hậu quả của nó thuộc năm loại kit không bao giờ chấp nhận:
-  - quyết định hay phê duyệt của một vai trò bị đưa ra mà không có người sở hữu nó;
-  - bí mật hay dữ liệu của một người bị lộ;
-  - một hành động vượt quá ranh giới đồng ý;
-  - lịch sử hay phần việc chưa commit bị mất;
-  - một hợp đồng công khai bị phá vỡ.
-
-  Năm loại này nằm cố định trong `review/SKILL.md`, là mức sàn của kit. Dự án muốn thêm hậu quả
-  của riêng mình thì ghi một luật kèm mức độ vào review checklist của dự án, và Reach không bao giờ
-  hạ mức độ đó. Tình huống đã thấy trong một lượt chạy thật là `ordinary`, không có mức thứ ba.
-  Code giữ nguyên cách xếp mức độ hiện nay.
-- Luật 5 của `shared/team-roles.md` có thêm một quy tắc mặc định cho trạng thái không luật nào phủ
-  tới: nói ra điều đó, hỏi người đang chạy skill khi câu trả lời thuộc về họ, nếu không thì hỏi người
-  mà luật 3 giao quyết định đó, ghi một câu hỏi mở mang tên người đó khi họ không có mặt trong phiên,
-  và dừng lại khi không có ai để hỏi. Trên luật mà một lượt chạy `atk` làm theo, lỗ hổng mà quy tắc
-  mặc định đã xử lý đúng thì không phải là finding. File agent của chính dự án không có quy tắc mặc
-  định này, nên lỗ hổng ở đó được xếp theo mức độ hay gặp, và `ordinary` tính theo những người làm
-  việc theo luật đó.
-- Mục `Fix` của một finding có ba dạng: sửa câu sai, để cho quy tắc mặc định bằng cách bỏ câu đoán
-  mò cho một trạng thái mà quy tắc mặc định đã trả lời đúng, hoặc thêm luật. Câu sai mà chính nó là
-  câu đoán mò như vậy, khi quy tắc mặc định trả lời đúng, thì bị bỏ đi chứ không viết lại. Chỉ thêm
-  luật khi quy tắc mặc định trả lời sai trong trường hợp thường gặp, hoặc trong bất kỳ trường hợp nào
-  có hậu quả thuộc năm loại trên, hoặc khi một trạng thái trong file agent không thuộc quyền chi phối
-  của luật 5 cần một câu trả lời mà file chưa có, và luật được thêm phải nêu những trạng thái mới mà
-  chính nó mở ra.
-- `atk:fix` và vòng review và sửa chọn dạng đầu tiên xóa được finding. Cách sửa được gợi ý chỉ là gợi
-  ý, và bản ghi nêu dạng đã chọn.
+- Finding về một quy tắc viết cho agent phải ghi `Reach: ordinary` hoặc `Reach: edge`. Finding
+  `edge` chỉ là `NIT`, trừ khi hậu quả thuộc năm loại mà kit không bao giờ chấp nhận: quyết định hay
+  phê duyệt của một vai trò bị đưa ra mà không qua người phụ trách; lộ bí mật hay dữ liệu của một
+  người; làm một việc phải xin đồng ý mà chưa được đồng ý; mất lịch sử hoặc phần việc chưa commit;
+  phá vỡ một contract công khai. Năm loại này ghi cố định trong `review/SKILL.md`, là mức sàn của
+  kit. Dự án muốn thêm loại của mình thì ghi một quy tắc có mức nghiêm trọng vào review checklist
+  của dự án, và `Reach` không bao giờ hạ được mức đó. Tình huống đã thấy trong một lần chạy thì tính
+  là `ordinary`, không có giá trị thứ ba. Cách xếp mức cho code giữ nguyên như hiện nay.
+- Quy tắc 5 của `shared/team-roles.md` có thêm mặc định cho tình huống chưa quy tắc nào nói tới: nói
+  rõ là chưa có quy tắc; hỏi người đang chạy skill nếu họ có quyền trả lời, còn không thì hỏi người
+  mà quy tắc 3 giao quyết định đó; nếu người này không có mặt trong phiên thì ghi một câu hỏi mở
+  đứng tên họ; không hỏi được ai thì dừng. Với quy tắc mà một lần chạy `atk` tuân theo, lỗ hổng nào
+  mặc định này đã xử lý đúng thì không phải là finding. File agent của riêng dự án không có mặc định
+  đó, nên lỗ hổng ở đấy được xếp theo mức độ hay gặp, và `ordinary` tính theo người dùng của bất cứ
+  thứ gì chạy theo quy tắc đó.
+- Mục `Fix` của finding có ba dạng: sửa câu sai; nhường cho mặc định, tức là bỏ câu đang đoán cách
+  xử lý một tình huống mà mặc định đã trả lời; hoặc thêm quy tắc. Nếu câu sai cũng chính là một câu
+  đoán như vậy và mặc định trả lời đúng, thì bỏ câu đó chứ không viết lại. Chỉ thêm quy tắc khi mặc
+  định cho kết quả sai trong một trường hợp thường gặp, hoặc trong bất kỳ trường hợp nào có hậu quả
+  thuộc năm loại trên, hoặc khi file agent không chịu quy tắc 5 có một tình huống cần câu trả lời mà
+  file chưa nêu. Quy tắc được thêm phải kể ra những tình huống mới mà nó mở ra.
+- `atk:fix` cùng vòng review và sửa chọn dạng đầu tiên đủ để xóa finding. Cách sửa được gợi ý chỉ là
+  gợi ý, và record ghi lại dạng đã chọn.
 
 ## Hệ quả
 
-- Ít finding `SHOULD FIX` hơn trên luật cho agent, và mỗi vòng sửa thêm ít mệnh đề hơn. Đây là kỳ
-  vọng, chưa được đo.
-- Mỗi lượt chạy đọc thêm khoảng 400 byte, nằm trong luật 5.
-- Người review phải đánh giá mức độ hay gặp, và có thể đánh giá sai. Finding nào không đánh giá được
-  thì tính là `ordinary`. Như vậy một lần đánh giá sai chỉ tốn thêm một `SHOULD FIX`, thay vì để một
-  lỗi lọt qua ở mức `NIT`.
-- Báo cáo cũ không có `Reach`, nghĩa là chưa được đánh giá.
+- Finding `SHOULD FIX` về quy tắc cho agent sẽ ít đi, và mỗi vòng sửa viết thêm ít mệnh đề hơn. Đây
+  mới là kỳ vọng, chưa đo.
+- Mỗi lần chạy đọc thêm khoảng 400 byte, nằm ở quy tắc 5.
+- Người review phải tự đánh giá mức độ hay gặp, nên có thể đánh giá sai. Finding nào không đánh giá
+  được thì tính là `ordinary`: có sai cũng chỉ tốn thêm một `SHOULD FIX`, chứ không để lọt lỗi ở mức
+  `NIT`.
+- Báo cáo cũ không ghi `Reach`, và được hiểu là chưa đánh giá.
 
-## Phương án bị loại
+## Phương án đã loại
 
-- **Chỉ sửa `atk:fix` và vòng sửa.** Cách xếp mức độ vẫn sai. Mỗi `SHOULD FIX` người sửa từ chối sẽ
-  thành một tranh chấp mà Tech Lead phải phân xử.
-- **Giới hạn số finding một lần review, hoặc chỉ cho một vòng.** Giới hạn bỏ finding theo số lượng,
-  không theo mức nặng nhẹ. Finding `BLOCKING` của lần review lúc 04:08 là một trong 58 finding.
-- **Không làm gì, chờ run trace lộ ra lỗ hổng.** Một lần phê duyệt sai người chỉ được phát hiện sau
-  khi nó đã xảy ra trong một team.
+- **Chỉ sửa `atk:fix` và vòng review và sửa.** Cách xếp mức vẫn sai. Mỗi `SHOULD FIX` mà người sửa
+  từ chối sẽ thành một tranh chấp phải đưa lên Tech Lead.
+- **Giới hạn số finding của mỗi lần review, hoặc chỉ cho review một vòng.** Giới hạn kiểu này bỏ
+  finding theo số lượng chứ không theo mức nặng nhẹ. Finding `BLOCKING` của lần review lúc 04:08 nằm
+  trong số 58 finding.
+- **Không làm gì, chờ run trace làm lộ lỗ hổng.** Khi đó, chuyện duyệt nhầm người chỉ được phát hiện
+  sau khi đã xảy ra trong một team.
