@@ -11,7 +11,8 @@ export const DEFAULTS = {
   parallel: 2,
   // Seconds one turn of a session may take before the run is an error.
   timeout: 900,
-  // Per turn, passed to --max-budget-usd: every --resume is a call of its own.
+  // Per turn, passed to --max-budget-usd: every --resume is a call of its own, and Claude Code counts
+  // only that call's spend against it, not what the session spent before.
   budgetUsd: 2,
   // Per step, summed over its turns; over it the run is an error.
   stepBudgetUsd: 5,

@@ -46,7 +46,13 @@ const CASES = [
   ['npm install', 'npm install is not a form of npm the bench allows'],
   ['git', 'git is not a command the bench allows'],
   ['cat x', 'cat is not a command the bench allows'],
-  ['date +%y%m%d-%H%M', 'date is not a command the bench allows'],
+  // The clock, in the one form the kit names a file by, and nothing that sets it or reads a file.
+  ['date +%y%m%d-%H%M', null],
+  ['date "+%y%m%d-%H%M"', null],
+  ['date', 'that form of date is not allowed'],
+  ['date -s 2020-01-01', 'that form of date is not allowed'],
+  ['date -f README.md +%y%m%d-%H%M', 'that form of date is not allowed'],
+  ['date +%y%m%d-%H%M -r README.md', 'that form of date is not allowed'],
   ['git config core.editor', 'that form of git config is not allowed'],
   ['git status --ignored', 'git status does not allow the option --ignored'],
   ['git diff /etc/passwd', '/etc/passwd is not a path or revision inside the working directory'],
@@ -119,6 +125,9 @@ report('denials: every result event of a call, each refusal once', ids.join() ==
 const firstFailed = readStream([{ type: 'result', subtype: 'error_max_budget_usd', is_error: true }, { type: 'result', subtype: 'success' }]
   .map((e) => JSON.stringify(e)).join('\n')).failed;
 report('failure: an earlier result event that failed is kept', firstFailed === 'error_max_budget_usd', 'error_max_budget_usd', firstFailed);
+// The model's turns are each result event's own, so a call that ended in several counts them all.
+const turnsOf = readStream([15, 0, 3].map((n) => JSON.stringify({ type: 'result', subtype: 'success', num_turns: n })).join('\n')).turns;
+report('turns: every result event of a call', turnsOf === 18, 18, turnsOf);
 // What a stream says of the model: the init event's, the models every result event counts, and null for
 // each a stream leaves out.
 const conditions = (events) => { const { model, version, usedModels } = readStream(events.map((e) => JSON.stringify(e)).join('\n')); return { model, version, usedModels }; };
@@ -136,6 +145,7 @@ try {
   const none = newRunDir();
   runs.push(review.runDir, none.runDir);
   report('hook, reviews: git ls-files', hook(review, 'git ls-files') === null, null, hook(review, 'git ls-files'));
+  report('hook, no kind: the clock', hook(none, 'date +%y%m%d-%H%M') === null, null, hook(none, 'date +%y%m%d-%H%M'));
   report('hook, no kind: git ls-files', hook(none, 'git ls-files') === ONLY_REVIEWS('git ls-files'), ONLY_REVIEWS('git ls-files'), hook(none, 'git ls-files'));
   const copy = join(review.runDir, 'kit', 'shared');
   mkdirSync(copy, { recursive: true });
