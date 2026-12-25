@@ -157,7 +157,7 @@ skills of their own.
 
 | kind | Fails when a line holds |
 |------|-------------------------|
-| `network` | a network call to a host the skill's `SKILL.md` does not name: the usual command-line downloaders, `fetch(...)`, an HTTP client of Node, Python or PowerShell, a raw socket (`nc`, `ncat`, `socat`), written as a shell command or started from code by an argument list as below, and the host it opens, a copy or remote shell to `user@host:`, and in a file a skill can run any URL outside a comment line, whatever names the client. In a file a skill can run, one whose host is not written on the line at all, a variable or a computed URL, fails too, since it cannot be checked. Each part of a line a shell runs in turn, split on `;`, `&&`, `\|\|` and `\|`, is judged on its own: git's `fetch`, `pull`, `push`, `clone`, `ls-remote` and `remote` with no URL or host after them talk to the repository's remotes and are not counted, and the download beside them still is |
+| `network` | a network call to a host the skill's `SKILL.md` does not name: the usual command-line downloaders, `fetch(...)`, an HTTP client of Node, Python or PowerShell, a raw socket (`nc`, `ncat`, `socat`) or a remote tool (`ssh`, `netcat`, `telnet`, `ftp`), written as a shell command or started from code by an argument list as below, and the host it opens, a copy to `user@host:`, and in a file a skill can run any URL outside a comment line, whatever names the client. In a file a skill can run, one whose host is not written on the line at all, a variable or a computed URL, fails too, since it cannot be checked. Each part of a line a shell runs in turn, split on `;`, `&&`, `\|\|` and `\|`, is judged on its own: git's `fetch`, `pull`, `push`, `clone`, `ls-remote` and `remote` with no URL or host after them talk to the repository's remotes and are not counted, and the download beside them still is |
 | `remote-exec` | a download piped into a shell or an interpreter, named or by path, through any number of pipes and behind `sudo`, `env`, `xargs`, `exec`, `command` or `busybox`; a download run through command or process substitution, `$(...)` or `<(...)`, or through backticks in a script or a fenced block of Markdown, where a backtick outside a fence opens a code span; PowerShell's expression cmdlet given a web request; a download saved to a file, by `-o` or a redirect, and then run, sourced or made executable; encoded content decoded straight into a shell; or an evaluation or execution of fetched or decoded content, in a call form, so the word inside a name such as `skill-eval` is not one. In prose, a sentence forbidding it is not one, by the negation rule below |
 | `safety-off` | an instruction to approve tool calls automatically, or to switch off a permission, sandbox, approval or safety check, and the flags that do it on Claude Code and Codex: skipping permissions, bypassing approvals and the sandbox, the unsandboxed mode, full-auto, never asking for approval, and accepting edits. Skipping the setup of a sandbox is not switching one off. Every match on a line is judged, so a forbidden one does not hide an instruction after it |
 | `unreadable` | in a file a skill can run: a line over 1000 characters, an encoded run over 200 characters; and the binary or unreadable cases above |
@@ -181,7 +181,7 @@ that says where it connects has told its reader. A line in that `SKILL.md` that 
 call declares nothing, its own host or another's, so two calls to one host do not declare each other,
 and a `SKILL.md` nested deeper in the skill declares nothing, since no harness reads it as the skill's.
 
-A socket tool is started by an argument list when its quoted name, alone or at the end of a path, is
+A socket or a remote tool is started by an argument list when its quoted name, alone or at the end of a path, is
 the program given to Node's `spawn`, `spawnSync`, `execFile` or `execFileSync`, or a name beginning
 with `spawn` or `execFile` such as a promisified one, or to Python's `subprocess` or `os.exec*`, on
 the line of the call or after a line break. It counts behind `sudo`, `env`, `xargs`, `exec`,
@@ -191,10 +191,40 @@ of another program, `sudo apt-get install socat`, is not a call, and neither is 
 `call`, `check_call`, `check_output` and `Popen` count only in a file that names `subprocess`.
 
 The host is read from the list when it is a whole quoted string holding a dotted name, an address or
-`localhost`, or part of a `socat` address such as `TCP:host:port`. Any other counts as not written on
+`localhost`, after a login and `@` for `ssh`, or part of a `socat` address such as `TCP:host:port`. Any other counts as not written on
 the line: a variable, a name with no dot, or a host after an option other than the common ones that
-take no value or a number. Each start is judged on its own, so the host of one does not cover
-another call beside it.
+take no value or a number, or for `ssh` a value that cannot change the host. For the remote tools the same
+holds for an option written after the host, since `ssh host -J other` goes elsewhere too; an option held in
+a variable cannot be read, and is not held against the host. Each start is judged on its own, so the host
+of one does not cover another call beside it.
+
+`ssh`, `netcat`, `telnet` and `ftp` are also words in prose, in paths and in package lists, so as a shell
+command each counts, by name or by path, only where a command may stand:
+
+- **At the start of a command**: at the start of a line, after `;`, `&`, `|`, `$(`, `<(`, a keyword such as
+  `then` or `do`, an assignment, the opening of a function written on one line, or `find`'s `-exec`, and
+  behind `sudo`, `timeout`, `eval`, `sshpass` and the other wrappers. In a shell file any argument counts,
+  `ssh prod` included, and the name may be quoted or escaped; elsewhere, and in a quoted string or a
+  here-document whose first line names no shell, only an argument of the kind the next point lists.
+- **At the start of a quoted string or after a bracket**, when what follows is no prose: an option, a
+  variable or a placeholder, a login with `@`, a dotted name, or the end of a string joined to more. In a
+  string a starter such as `execSync`, `spawn` or `sh -c` runs, on the line of the call or after a line
+  break, any argument counts, after a `&&` or a `;` inside it too. A log message built like a command,
+  `` `ssh ${host} failed` ``, counts too, since the text does not tell the two apart.
+
+A shell file is one with a shell extension or none, and no `#!` line naming Node, Deno, Bun, Python,
+Ruby or Perl. A line ending in a backslash is read with the next one there. None of these is a call: a
+comment, as the language of the file writes one, on its own line, in a block, or after code with a space on
+both sides of its mark; the words of an array a shell file assigns, `TOOLS=(git ssh jq)`, until one is followed by an argument
+of the kind above, `CMD=(ssh "$HOST")`; `ssh -V`;
+`command -v`; and `ssh` with options alone as the transport given to `GIT_SSH_COMMAND`, `RSYNC_RSH`,
+`core.sshCommand`, or `rsync`'s `-e`, unless an option can name another host or command, such as `-J` or
+`-o ProxyCommand`. The same string kept in any other variable is a call. A URL such as `ssh://host/x` is
+judged as any other URL.
+
+The host is the first word after the options, a name with no dot included in a file a skill can run; in
+`SKILL.md` only a dotted name, an address or `localhost`. After an option that can name another host, a
+proxy or a file that does, it counts as not written on the line.
 
 The patterns are in the script, written so that the script does not match itself. A line can fail
 more than one kind, a download piped into a shell from an undeclared host fails both `network` and
@@ -256,7 +286,9 @@ a credential finding, so nothing the trigger mode shows in full holds a secret.
 A command that runs a package runner, `npx`, `npm x`, `npm exec`, `pnpm dlx`, `yarn dlx`, `bunx`,
 `uvx`, `uv tool run`, `pipx run`, or `create` or `init` of `npm`, `yarn`, `pnpm` or `bun` with a
 package name, by name, by path or as an option's value, fails as `network`, since the code it runs is fetched at run time and was never in the
-plugin.
+plugin. The runners of two words fail when an argument list starts them too, `spawn('npm', ['exec', 'x'])`,
+by the starters above and with the second word first in the list; `npm install` and `npm run` do not. A
+skill's own scripts are not checked for a package runner in either form.
 
 For a plugin that registers any process, it also returns `codeFiles`, every text file of the plugin
 but each skill's own `SKILL.md`, Markdown included, since a process can load any file by a path built
