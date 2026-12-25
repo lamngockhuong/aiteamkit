@@ -226,12 +226,13 @@ If either works or fails for you, an issue saying which one helps the next perso
 ### atkx
 
 `atkx` is a second plugin in the same marketplace, for utility skills that need no project profile
-and no delivery lifecycle. It holds two skills so far:
+and no delivery lifecycle. It holds three skills so far:
 
 | Skill | What it does |
 |-------|--------------|
 | `atkx:skill-eval` | Evaluates a skill a project has written, for Claude Code, Codex or Cursor: a static check with a security gate, the project's own conventions, trigger measurement on Claude Code, drafted trigger cases, a review of one run, and a composite score with a grade. Changes nothing in the skill it reads |
 | `atkx:doc-audit` | Checks a written document claim by claim against the code, a requirement source or another document: one verdict per claim with its evidence, wrong verdicts read a second time, contradictions listed apart, and on a directory a cheap pass and a ranking before a person picks what gets the full audit. Changes no document; its report stays out of git |
+| `atkx:request-audit` | Measures what a running web app asks its APIs for while it loads, sits idle and is used: requests, period, size and answer time per API, the code behind each repeat, duplicate or chain, and a proposal to cut, merge, split or keep, with its trade-off. Uses the harness's browser automation, or a HAR file; changes no code, and its report stays out of git |
 
 ```bash
 /plugin install atkx@atk
@@ -250,6 +251,12 @@ and no delivery lifecycle. It holds two skills so far:
 /atkx:doc-audit <path> --red-team            # add objections to what no source settles
 /atkx:doc-audit <path> --code <dir>          # code root, when not the repository root
 /atkx:doc-audit <path> --out <path>          # report elsewhere, still ignored by git
+
+/atkx:request-audit <url>                          # load and idle, then what the figures call for
+/atkx:request-audit <url> --action "search orders" # also measure this action; repeatable
+/atkx:request-audit <url> --code <dir>             # where the source is, when not this repository
+/atkx:request-audit <url> --baseline <result.json> # measure again and compare with an earlier run
+/atkx:request-audit --har <file>                   # count a recording instead of opening a browser
 ```
 
 Their scripts need Node, which the `atk` hooks already ask for.

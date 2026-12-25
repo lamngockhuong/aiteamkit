@@ -60,6 +60,7 @@ body:
         - atkx (plugins/atkx/)
         - Skill - atkx:skill-eval
         - Skill - atkx:doc-audit
+        - Skill - atkx:request-audit
         - Plugin manifest / installation
         - Documentation
         - Other / unsure
