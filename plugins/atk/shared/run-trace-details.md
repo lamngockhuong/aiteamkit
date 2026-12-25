@@ -48,8 +48,9 @@ counted as a handle for being one word.
 
 ## Answers the run did not ask for
 
-An answer taken from the prompt that invoked the run is a `gate` line that says `given in the
-prompt, no wait`, or `given in the prompt of <way>, no wait` where no person brought it.
+An answer taken from the prompt that invoked the run is a `gate` line such as
+`gate approval: Lam Ngoc Khuong, given in the prompt, no wait`, or, where no person brought it,
+`gate approval: given in the prompt of a pane, no wait`.
 
 An answer given in the prompt, or relayed, carries on its `gate` line the name of the person who
 brought it into this session. The person who answered is a second name, which a record of the
@@ -123,15 +124,15 @@ the one line `shared/run-trace.md` asks for; a skill of the `Not needed` group s
 naming the profile.
 
 A run lacks a tool only when the tool itself was refused or could not be run at all. The trace needs
-a file write for itself and the ignore file, and `git` through the shell for the two checks and for
-`git config user.name` when a gate's name is taken from it. An interactive session may ask the
-person for each once; a headless run is given them by the flags it was started with. A run lacking
-the file write, or `git` for the checks, says which one it lacked. It lacks `git` only when
-`git rev-parse --show-toplevel`, `git check-ignore` or `git config user.name` itself was refused or
-could not be run at all; a refusal or an error of any other `git` command is no evidence, and the
-run still runs the three itself. One of the first two answering no is the check failing.
-`git config user.name` refused, or with no value, takes the name as given, and the trace is still
-written.
+the clock, without which it is not written and the run says so, a file write for itself and the
+ignore file, and `git` through the shell for the two checks and for `git config user.name` when a
+gate's name is taken from it. An interactive session may ask the person for each once; a headless
+run is given them by the flags it was started with. A run lacking the file write, or `git` for the
+checks, says which one it lacked. It lacks `git` only when `git rev-parse --show-toplevel`,
+`git check-ignore` or `git config user.name` itself was refused or could not be run at all; a
+refusal or an error of any other `git` command is no evidence, and the run still runs the three
+itself. One of the first two answering no is the check failing. `git config user.name` refused, or
+with no value, takes the name as given, and the trace is still written.
 
 ## How a run was started
 

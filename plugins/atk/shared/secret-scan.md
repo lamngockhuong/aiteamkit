@@ -32,7 +32,8 @@ it.
 
 A hit is a path, a line number and the shapes that matched, never the line; the shapes are those of
 rule 9, a password in any URL and an npm `_auth`. A value already `<redacted: kind>` is none.
-`binary to git, not scanned` is a note, in any mode, not a hit. Or a hit is a path alone:
+`binary to git, not scanned` is a note, in any mode that reads a diff, not a hit. Or a hit is a path
+alone:
 
 - `a file rule 9 names, not read`: a file of the table below, wherever it sits and whatever the case
   of its name. Deleting one is not a hit.

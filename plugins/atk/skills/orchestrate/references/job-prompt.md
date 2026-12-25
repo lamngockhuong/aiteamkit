@@ -43,9 +43,9 @@ built per job, since the way and the piece change them. In this order:
 5. **What is never run.** The commands under Masking a diff in `shared/secret-scan.md` that print a
    patch or a file's content unmasked, quoted from there, and that a diff the job needs goes through
    the `mask` mode of `shared/secret-scan.sh`, the command written out with the script's absolute
-   path. Exit 0 or 1 is a result. Any other exit, a missing script or a refused command means the
-   diff was not masked: the job reads no diff another way, and stops with a `stop:` line that says
-   so.
+   path. Exit 0 or 1 is a result. Any other exit, a missing script, a refused command, or an empty
+   diff for a change that is not empty means the diff was not masked: the job reads no diff another
+   way, and ends as failed with that reason, in the shape its result file gives a failure.
 6. **Stops.** The gate rule of Agents that write in `shared/host-capabilities.md`, written out for
    the agent, which cannot open it. In a pane the job asks in its pane and waits. As a subagent it
    writes the question to its result file word for word, with the person the skill names, and

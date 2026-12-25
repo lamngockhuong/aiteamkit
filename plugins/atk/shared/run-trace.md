@@ -3,7 +3,7 @@
 What every run of every `atk` skill leaves behind, per rule 10 of `shared/team-roles.md`.
 `shared/run-trace.md` is `../../shared/run-trace.md` relative to a skill file.
 
-This file is all an ordinary run needs. When a case below arises, and only then, open its section of
+An ordinary run needs this file alone. When a case below arises, open its section of
 `shared/run-trace-details.md`.
 
 | Case | Section |
@@ -74,7 +74,7 @@ subject: #15 | branch: feat/15-export | start: 6dfab99 | profile: present | over
 
 ### The header
 
-Every field is always written, in that order, with nothing added:
+Every field, always, in that order, with nothing added:
 
 - `kit`: the `version` in `../../.claude-plugin/plugin.json` relative to the `SKILL.md`, or its
   `.cursor-plugin` or `.codex-plugin` twin, read first; `unknown` only when none can be read.
@@ -106,7 +106,7 @@ Six kinds, and no others:
 | Line | Written when |
 |------|--------------|
 | `step <n> <name>: ran`, `skipped (<reason>)`, or `failed, <what, by kind>` | a numbered step of the workflow reaches an outcome. One that runs only when asked for, and was not, is `skipped (not requested)`. Steps a mode replaces share one line with one outcome, `step 1-5 answer mode: ran`. A run that stops writes no line for the steps after it |
-| `gate <kind>: asked <name>, waited <time>, answered`, `unanswered` or `refused`; or a `given in the prompt` or provisional form, whose whole line Answers the run did not ask for in the details gives | the run asked a person for an approval, a confirmation or an answer, open questions it left included. A question put to someone outside the session and still open at the close is `unanswered`, its wait counted to the close |
+| `gate <kind>: asked <name>, waited <time>, answered`, `unanswered` or `refused`; `given in the prompt, no wait`, or `given in the prompt of <way>, no wait`; or a provisional form, per the details | the run asked a person for an approval, a confirmation or an answer, open questions it left included. A question put to someone outside the session and still open at the close is `unanswered`, its wait counted to the close |
 | `stop: <ceiling or escalation>, <person>` | a ceiling ends a loop, or a decision is handed to a person |
 | `review: <counts by severity>, round <n> of <m>`, or `closing read` | a review returns, its own or one it called. For a challenge, once its objections are answered: how many were raised, merged, dropped, changed and open, and the lenses that ran, with no round |
 | `corrected by hand: <what, in the person's words>` | a person says in the session what they changed in the output or what the run got wrong. Never inferred from a diff, never an answer to a gate |
@@ -128,7 +128,7 @@ gate lines in the details, before the line is written.
 ## What a trace never holds
 
 - Conversation text, a file's content, a command's output or a failure's text: `lint failed`, no
-  more. The name on a `gate` line is the one exception.
+  more. The name on a `gate` line and the words of a `corrected by hand` line are kept.
 - A secret value, by rule 9 of `shared/team-roles.md`, a real person's data, or an internal host.
   Each is written `<redacted: kind>`, on every line: the subject before its slug is made, each flag
   value, each `corrected by hand` line. The list of kinds is The data a record must not carry in

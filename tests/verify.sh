@@ -1469,7 +1469,8 @@ s = open('plugins/atk/shared/run-trace.md').read()
 table = [l for l in s[s.index('| Case |'):s.index('## When it is off')].splitlines() if l.startswith('|')]
 rows = [l.strip('| ').split(' | ')[-1] for l in table[2:]]
 assert rows and set(rows) <= set(heads), 'run-trace.md sends a run to a section run-trace-details.md lacks: %s' % sorted(set(rows) - set(heads))
-held = {'run-trace.md': ['Run trace: off', 'git rev-parse --show-toplevel', 'git check-ignore -q <trace path>', 'date +%y%m%d-%H%M', '<redacted: kind>', 'corrected by hand: '],
+held = {'run-trace.md': ['Run trace: off', 'git rev-parse --show-toplevel', 'git check-ignore -q <trace path>', 'date +%y%m%d-%H%M', '<redacted: kind>', 'corrected by hand: ',
+                         'the single line \x60*\x60', 'never write to it', 'Six kinds, and no others', 'Never write an email address or a handle', 'given in the prompt, no wait'],
         'secret-scan.md': ['any other exit is a failed scan', 'the scan has not run: stop and say so', 'A search by hand does not stand in for it']}
 for name, words in held.items():
     flat = ' '.join(open('plugins/atk/shared/' + name).read().split())
