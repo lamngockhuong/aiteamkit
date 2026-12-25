@@ -1,7 +1,8 @@
 # Requirement template
 
-Loaded by `atk:intake` in step 4. The reader is the approver first, then whoever estimates, plans,
-or tests from the artifact weeks later without having been in the conversation. Every run writes the
+Loaded by `atk:intake` in step 4, and in step 1 when the request has two sources or more, for the
+Sources that disagree block. The reader is the approver first, then whoever estimates, plans, or
+tests from the artifact weeks later without having been in the conversation. Every run writes the
 same shape, so that a reader who has seen one requirement can find anything in the next, and so that
 a plan, an estimate, or a test case can cite a criterion by an ID that is still there next month.
 
@@ -66,6 +67,21 @@ quoted. It is a list, read per `shared/design-sources.md`:
 A request that came as text and a design together keeps both: the quote for the text, this block
 for the design. Neither replaces the other.
 
+A request with two sources or more then gets a block for the points where they say different things,
+which step 1 of `SKILL.md` defines:
+
+```markdown
+**Sources that disagree**
+
+- Photos per review: the client's chat message of YYYY-MM-DD says "up to 5 photos"; frame
+  `SA02_08_01` (`28256:70675`) shows "Up to 10 photos". Settled: 10, by <person (role)>, YYYY-MM-DD.
+- <the point>: <source> says "<its words>"; <source> says "<its words>". Open: question 2 in
+  section 6.
+```
+
+Both sides stay after the point is settled, so a reader sees what was set aside and by whom. Where
+the sources agree, the block says `None found.`
+
 ## `## 2. Context and current behavior`
 
 A list of what exists today that the request changes or builds on, one fact per item, each with
@@ -122,8 +138,9 @@ A table:
 ```
 
 `Must answer` is a named person with the role in brackets, never "the team", per
-`shared/team-roles.md`. `Blocks` names the stories or criteria that cannot be estimated or planned
-until the answer comes, so a reader knows how far work can go without it.
+`shared/team-roles.md`. A disagreement still open in section 1 is a row here, its question giving
+both values and the source of each. `Blocks` names the stories or criteria that cannot be estimated
+or planned until the answer comes, so a reader knows how far work can go without it.
 
 Under `--no-interview`, each question the interview would have asked starts with `OPEN:`, and `Must
 answer` holds the suggested owner, which is still a named person.

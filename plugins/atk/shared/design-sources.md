@@ -173,7 +173,8 @@ blocks on it, because nothing it could read would settle it.
 ## What the design does not show
 
 A design shows what a screen looks like, not every rule behind it, and a value it does not show is
-never read into it. A value the design shows is written as it is. A value it does not show is either
+never read into it. A value the design shows is written as it is, unless the skill reading it has a
+rule of its own for another source that says something different. A value it does not show is either
 proposed or asked:
 
 - A proposal starts with `Proposed:`, written in the artifact's language, `Đề xuất:` in Vietnamese

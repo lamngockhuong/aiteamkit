@@ -194,6 +194,8 @@ the team cannot start from it. Also when two people read the same ticket differe
 request is a Figma design: `--design <figma-url>` reads it, records which frames were read, and
 turns what the user can see on them into stories, while anything the design does not show is proposed
 with its source or asked. The screen's component table is `atk:spec --kind screen`, not this skill.
+When the request comes from more than one source and they disagree, a message saying 5 photos and a
+design saying 10, the artifact quotes both and asks a named person; the skill never picks one.
 
 **Do not use when.** The requirement is already agreed and written; you want effort numbers
 (`atk:estimate`) or a technical approach (`atk:design-doc`).
