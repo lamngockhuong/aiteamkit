@@ -21,19 +21,21 @@ which may hold a file of the same name. The script is run, not read: what a run 
 |------|-------|--------|
 | `staged` | the added lines about to be committed | the hits |
 | `commit` | the added lines of `HEAD`, after a hook wrote into it | the hits |
-| `tree` | every tracked file, for `atk:security` | the hits |
+| `tree` | every tracked file | the hits |
 | `mask <range>`, `mask --cached`, `mask --worktree` | a diff, per Masking a diff below | the masked diff, and the hits on standard error |
 
 It exits 0 when clean and 1 on a hit; any other exit is a failed scan, never a pass. The first three
-modes end with a count of the lines read, on standard error, so a scan that read nothing says so. It
-needs `sh` and `git`; Git for Windows ships `sh`. With no `sh` on the path, or a script that is
-missing or refused, the scan has not run: stop and say so.
+modes end with a count of the lines read, on standard error; with no count, exit 0 is a failed scan
+too. It needs `sh` and `git`; Git for Windows ships `sh`. With no `sh` on the path, or a script that
+is missing or refused, the scan has not run: stop and say so. A search by hand does not stand in for
+it.
 
 A hit is a path, a line number and the shapes that matched, never the line; the shapes are those of
-rule 9, a password in any URL and an npm `_auth`. Or it is a path alone:
+rule 9, a password in any URL and an npm `_auth`. A value already `<redacted: kind>` is none.
+`binary to git, not scanned` is a note, in any mode, not a hit. Or a hit is a path alone:
 
 - `a file rule 9 names, not read`: a file of the table below, wherever it sits and whatever the case
-  of its name. Deleting one is not a hit: untracking a leaked file is the commit the team needs.
+  of its name. Deleting one is not a hit.
 - `renamed from <old path>` or `copied from`, with the same words: a `.env` moved to `env.bak`
   carries the same values, so it is not read either. One made into a template the table excepts is
   read.
@@ -66,8 +68,7 @@ The argument is what is under review:
   branch that is not checked out is `<base>...<branch>`.
 - **A range given as the target**, as `atk:orchestrate` gives a branch stacked on another: that
   range, with no base resolved in its place, always with three dots. A two-dot one is rewritten and
-  the review says so in one line, since two dots show what landed on the base since the fork,
-  reversed.
+  the review says so in one line.
 - **One commit**: `<sha>~1..<sha>`. A bare sha is not a range and fails the scan.
 - **What is staged**: `--cached`.
 - **An uncommitted change**, what `atk:implement` hands to `atk:review` and `atk:git` step 1 prints:
@@ -75,16 +76,16 @@ The argument is what is under review:
   a new file, before the first commit too. It leaves the index alone.
 
 Exit 1 means something was masked, which is normal. On a failed scan the review stops rather than
-handing its agents a partial diff, and so on an empty `diff.patch` for a change that is not empty:
-an agent handed nothing reports nothing, which reads as a pass.
+handing its agents a partial diff, and so on an empty `diff.patch` for a change that is not empty.
 
 Every line that matched, added, removed or context, becomes `<redacted: a line holding a <shapes>>`,
-and so does every line of a private key. `masked.txt` lists each by path, line and shape, a removed
-line by its number on the old side, and each file named without being read, whose hunks the diff
-leaves out. `binary to git, not scanned` is a note, not a finding: that file's content is in neither
-the diff nor the scan. A line of none of these forms is a message from git. The list goes to the
-round that checks for secrets as a hoisted result: an agent cannot tell a live credential from a
-value that arrived masked, so the masking itself is the finding.
+and so does every line of a private key and any line that looks like one. `masked.txt` lists each by
+path, line and shape, a removed line by its number on the old side, and each file named without
+being read, whose hunks the diff leaves out. The content of a file named
+`binary to git, not scanned` is in neither the diff nor the scan. A line of none of these forms is a
+message from git. The list goes to the round that checks for secrets as a hoisted result: an agent
+cannot tell a live credential from a value that arrived masked, so the masking itself is the
+finding.
 
 ## Paths that are a finding on their own
 
@@ -125,15 +126,13 @@ Stop. Not "warn and continue", and not "commit the rest".
    the path into `.gitignore`, and the credential rotated if it ever reached a remote.
 4. Wait. Do not commit any part of the change, including the parts that are clean.
 
-Committing the clean part first leaves the next run a smaller diff, and the finding scrolls away.
-
 ## A false positive is not an argument for skipping the scan
 
 A fixture that assigns `test1234` to `PASSWORD`, a setting that assigns `app:v2` to
 `CACHE_KEY_PREFIX`, a header name such as `X-Api-Key` in a field named `apiKeyHeader`: all match a
 name shape and none is a secret. So does a placeholder URL written with `user:password@`; written
 with `<user>:<password>@` it is not read as a login. Say so, name why, and let the user decide.
-Never turn the scan off for the run, because the run after that is the one that ships the key.
+Never turn the scan off for the run.
 
 ## What this does not prove
 

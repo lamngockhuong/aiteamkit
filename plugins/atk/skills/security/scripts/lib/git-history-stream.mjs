@@ -2,8 +2,8 @@
 // gives the same output on every machine whatever the user configured, and git reaches nothing
 // outside the clone.
 //
-// Every git child gets the same options and environment. The options are the one form the `sh` scan
-// of shared/secret-scan.md asks for, plus what a history walk adds: merges diffed against each parent
+// Every git child gets the same options and environment. The options are the one form the scan of
+// shared/secret-scan.sh asks for, plus what a history walk adds: merges diffed against each parent
 // whatever log.diffMerges says, the root commit shown whatever log.showRoot says. The environment
 // stops a partial clone fetching a missing blob from its remote, a credential prompt, `git replace`
 // showing another commit's content under a sha, a graft file, `.git/info/grafts` or the user's

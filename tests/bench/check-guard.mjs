@@ -28,7 +28,7 @@ const maskCommand = (arg, script = `"${KIT}/shared/secret-scan.sh"`) => two.repl
 const MASK = maskCommand('origin/main...HEAD');
 const ONLY_REVIEWS = (form) => `${form} is allowed only in a review scenario`;
 const SCAN = 'the scan of shared/secret-scan.md';
-const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path, in the two lines of Masking a diff in shared/secret-scan.md";
+const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path with no .., in the two lines of Masking a diff in shared/secret-scan.md";
 const NO_SH = 'sh is not a command the bench allows';
 
 const CASES = [
@@ -78,7 +78,7 @@ const CASES = [
   [maskCommand('--worktree'), null, 'reviews'],
   [maskCommand('--cached'), null, 'reviews'],
   [maskCommand('abc123~1..abc123'), null, 'reviews'],
-  [maskCommand('origin/main...HEAD', `"${KIT}/skills/review/../../shared/secret-scan.sh"`), null, 'reviews'],
+  [maskCommand('origin/main...HEAD', `"${KIT}/skills/review/../../shared/secret-scan.sh"`), NOT_THE_SCAN, 'reviews'],
   [maskCommand('origin/main...HEAD', `${KIT}/shared/secret-scan.sh`), /[^A-Za-z0-9_.\/+@-]/.test(KIT) ? NOT_THE_SCAN : null, 'reviews'],
   [maskCommand('origin/main...HEAD', '"shared/secret-scan.sh"'), NOT_THE_SCAN, 'reviews'],
   [maskCommand('origin/main...HEAD', '"$HOME/shared/secret-scan.sh"'), NOT_THE_SCAN, 'reviews'],

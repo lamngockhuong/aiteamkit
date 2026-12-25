@@ -126,17 +126,19 @@ export function scanForm(text) {
 }
 
 const SCAN_NAME = 'the scan of shared/secret-scan.md';
-const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path, in the two lines of Masking a diff in shared/secret-scan.md";
+const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path with no .., in the two lines of Masking a diff in shared/secret-scan.md";
 const onlyReviews = (form) => `${form} is allowed only in a review scenario`;
 
 // A call that names the scan's script, or opens with the first of its two lines. The path must lead,
-// links and `..` resolved, to the script of the kit the session loaded, so a file of the same name in
-// the seed does not run.
+// links resolved, to the script of the kit the session loaded, so a file of the same name in the seed
+// does not run. One with a `..` is refused: `sh` follows a link before the `..` after it where
+// realpathSync folds the two first, and no permission rule of reviewGrants covers that spelling.
 function scanVerdict(command, kind, kit) {
   if (kind !== REVIEWS) return onlyReviews(SCAN_NAME);
   try {
     const m = scanForm(readFileSync(join(kit, 'shared', 'secret-scan.md'), 'utf8')).exec(command);
-    return realpathSync(m.groups.quoted ?? m.groups.plain) === realpathSync(join(kit, SCAN)) ? null : NOT_THE_SCAN;
+    const path = m.groups.quoted ?? m.groups.plain;
+    return !path.split('/').includes('..') && realpathSync(path) === realpathSync(join(kit, SCAN)) ? null : NOT_THE_SCAN;
   } catch { return NOT_THE_SCAN; }
 }
 

@@ -1,4 +1,6 @@
 #!/bin/sh
+# shared/secret-scan.sh, ../../shared/secret-scan.sh relative to a skill file.
+#
 # The secret scan of shared/secret-scan.md, which says how a run calls it, what each result means and
 # what to do about one. A run executes this file and does not read it: sh <this file> <mode>, the mode
 # `staged` for what is about to be committed, `commit` for the commit a hook wrote into, `tree` for
@@ -54,6 +56,13 @@
 # the body of a private key is masked, since a hunk can start inside a key. --worktree reads the
 # untracked files through a copy of the index that it deletes afterwards, so a rename done with a
 # plain mv is seen as one and the index is left as it was.
+#
+# Reasons behind rules of shared/secret-scan.md. Deleting an unread file is no hit, since untracking a
+# leaked file is the commit the team needs. A range is always three-dot, since two dots show what
+# landed on the base since the fork, reversed. An empty diff.patch stops a review, since an agent
+# handed nothing reports nothing, which reads as a pass. A hit holds back the clean part too, since
+# committing it first leaves the next run a smaller diff and the finding scrolls away. The scan is
+# never turned off for one run, since the run after that is the one that ships the key.
 
 mode=${1:-staged}
 case $mode in

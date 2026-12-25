@@ -204,7 +204,7 @@ python3 -c "
 import glob, os, re
 own = [f for f in glob.glob('docs/**/*.md', recursive=True)
        if not f.startswith(('docs/vi/', 'docs/derived/', 'docs/records/'))]
-cite = re.compile(r'(?<![\w./-])(?:\.\./)*(plugins/[\w-]+/)?(?:skills/([\w-]+)/)?(shared|references)/([\w.-]+\.(?:md|tsv|sh))')
+cite = re.compile(r'(?:(?<![\w./-])|(?<=<kit>/))(?:\.\./)*(plugins/[\w-]+/)?(?:skills/([\w-]+)/)?(shared|references)/([\w.-]+\.(?:md|tsv|sh))')
 bad, n = [], 0
 for p in sorted(d.rstrip('/') for d in glob.glob('plugins/*/')):
     for f in [os.path.join(d, x) for d, _, xs in os.walk(p) for x in xs]:
@@ -1456,7 +1456,9 @@ print('OK run-trace example shape')"
 # The two shared files a run reads most stay short: every traced run reads run-trace.md whole, and
 # every run that scans or masks reads secret-scan.md. A rule for a rare case goes to
 # run-trace-details.md and a note for whoever changes the scan to secret-scan.sh, not to a higher
-# ceiling. The case table of run-trace.md names sections of the details, and each must be there
+# ceiling. The case table of run-trace.md names sections of the details, and each must be there. The ceiling
+# must not be met by cutting a rule every run needs, so the words of those rules are held too, and so
+# is the line ending without which secret-scan.sh does not run
 python3 -c "
 import re
 for name, limit in (('run-trace.md', 9000), ('secret-scan.md', 10000)):
@@ -1464,8 +1466,16 @@ for name, limit in (('run-trace.md', 9000), ('secret-scan.md', 10000)):
     assert size <= limit, '%s is %d bytes, over its ceiling of %d' % (name, size, limit)
 heads = re.findall(r'^## (.+)$', open('plugins/atk/shared/run-trace-details.md').read(), re.M)
 s = open('plugins/atk/shared/run-trace.md').read()
-rows = re.findall(r'^\| [^|]+ \| ([^|]+) \|$', s[s.index('| Case |'):s.index('## When it is off')], re.M)[1:]
+table = [l for l in s[s.index('| Case |'):s.index('## When it is off')].splitlines() if l.startswith('|')]
+rows = [l.strip('| ').split(' | ')[-1] for l in table[2:]]
 assert rows and set(rows) <= set(heads), 'run-trace.md sends a run to a section run-trace-details.md lacks: %s' % sorted(set(rows) - set(heads))
+held = {'run-trace.md': ['Run trace: off', 'git rev-parse --show-toplevel', 'git check-ignore -q <trace path>', 'date +%y%m%d-%H%M', '<redacted: kind>', 'corrected by hand: '],
+        'secret-scan.md': ['any other exit is a failed scan', 'the scan has not run: stop and say so', 'A search by hand does not stand in for it']}
+for name, words in held.items():
+    flat = ' '.join(open('plugins/atk/shared/' + name).read().split())
+    gone = [w for w in words if w not in flat]
+    assert not gone, '%s no longer says: %s' % (name, gone)
+assert '*.sh text eol=lf' in open('.gitattributes').read().splitlines(), '.gitattributes no longer keeps .sh files on LF'
 print('OK always-read files under their ceilings, %d sections of the trace details' % len(rows))"
 
 # atk ships no model name: the model of a read-only agent is the team's choice, written in its

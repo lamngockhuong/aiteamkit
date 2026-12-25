@@ -101,15 +101,17 @@ starts when it asks, since what passed between the sessions is no run's wait.
 
 ## After the close
 
-`end` is always the last line, and opens with its time like every other event. A correction reported
-after the run closed is written above it, with the time it was reported, even on a later day. `end`
-is written when the workflow closes, with its artifact. An event of the same session after it, an
-approver deciding what the artifact left open among them, is written with the kind the table of
-`shared/run-trace.md` gives it, above `end`, and `end` moves below it with that event's time and the
-same text. A trace whose last line is not an `end` line is a run that stopped without closing, and
-`atk:tailor` counts it as interrupted, the same as an `end` line that says `interrupted`. Both are
-read with or without the time before `end`, since traces written before the time was asked for carry
-none.
+A session is one conversation with the harness: one resumed after it closed, or after the harness
+restarted, is a new one, with a trace of its own. In the same session, `end` is always the last
+line, and opens with its time like every other event. A correction reported after the run closed is
+written above it, with the time it was reported, even on a later day, and `end` keeps the time it
+had. `end` is written when the workflow closes, with its artifact. An event of the same session
+after it, an approver deciding what the artifact left open among them, is written with the kind the
+table of `shared/run-trace.md` gives it, above `end`, and `end` moves below it with that event's
+time and the same text. A trace whose last line is not an `end` line is a run that stopped without
+closing, and `atk:tailor` counts it as interrupted, the same as an `end` line that says
+`interrupted`. Both are read with or without the time before `end`, since traces written before the
+time was asked for carry none.
 
 ## When the trace cannot be written
 
@@ -120,15 +122,16 @@ harness refused the write. In each the run creates nothing further, writes no tr
 the one line `shared/run-trace.md` asks for; a skill of the `Not needed` group says it without
 naming the profile.
 
-A run lacks a tool only when the tool itself was refused. The trace needs a file write for itself
-and the ignore file, and `git` through the shell for the two checks and for `git config user.name`
-when a gate's name is taken from it. An interactive session may ask the person for each once; a
-headless run is given them by the flags it was started with. A run lacking the file write, or `git`
-for the checks, says which one it lacked. It lacks `git` only when `git rev-parse --show-toplevel`,
-`git check-ignore` or `git config user.name` itself was refused or could not be run at all; a
-refusal or an error of any other `git` command is no evidence, and the run still runs the three
-itself. One of the first two answering no is the check failing. `git config user.name` refused, or
-with no value, takes the name as given, and the trace is still written.
+A run lacks a tool only when the tool itself was refused or could not be run at all. The trace needs
+a file write for itself and the ignore file, and `git` through the shell for the two checks and for
+`git config user.name` when a gate's name is taken from it. An interactive session may ask the
+person for each once; a headless run is given them by the flags it was started with. A run lacking
+the file write, or `git` for the checks, says which one it lacked. It lacks `git` only when
+`git rev-parse --show-toplevel`, `git check-ignore` or `git config user.name` itself was refused or
+could not be run at all; a refusal or an error of any other `git` command is no evidence, and the
+run still runs the three itself. One of the first two answering no is the check failing.
+`git config user.name` refused, or with no value, takes the name as given, and the trace is still
+written.
 
 ## How a run was started
 

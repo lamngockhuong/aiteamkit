@@ -168,12 +168,13 @@ sh "<kit>/shared/secret-scan.sh" mask <base remote>/<baseRefName>...HEAD   # per
 ```
 
 The head is checked out first, every time, here or in the run's own worktree below, and not only to
-open whole files: the mask reads `HEAD`, and
-without the checkout it masks whatever branch the reviewer happened to be on. That diff is not
-empty, so no guard catches it, and the wrong change is reviewed without an error. The base remote is
-the one whose URL names `baseRepository`: `origin` in a clone of the repository itself, usually
-`upstream` in a clone of a fork, where `origin/<baseRefName>` is the fork's own copy of the base and
-may be months behind. Where no remote names it, fetch it by URL,
+open whole files: the mask reads `HEAD`, and without the checkout it masks whatever branch the
+reviewer happened to be on. That diff is not empty, so no guard catches it, and the wrong change is
+reviewed without an error. Where `<kit>` lies inside the repository under review, always use the
+worktree below: a checkout would put the pull request's own copy of the scan in the place of the one
+that runs. The base remote is the one whose URL names `baseRepository`: `origin` in a clone of the
+repository itself, usually `upstream` in a clone of a fork, where `origin/<baseRefName>` is the
+fork's own copy of the base and may be months behind. Where no remote names it, fetch it by URL,
 `git fetch https://github.com/<owner>/<name> <baseRefName>`, and mask `FETCH_HEAD...HEAD`.
 
 The checkout moves the person's own working tree, and with it their branch, their uncommitted work

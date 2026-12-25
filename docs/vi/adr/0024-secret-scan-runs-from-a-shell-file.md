@@ -39,10 +39,13 @@ có Node vẫn dùng được.
 
 - Mỗi lần quét chỉ tốn một lệnh ngắn. Sửa script thì lần quét sau dùng ngay bản mới, không ai phải gõ
   lại.
-- Người duyệt lệnh thấy một đường dẫn chứ không thấy nội dung sẽ chạy, muốn xem thì mở file. Đổi lại, quy
-  tắc cấp quyền có thể chỉ đích danh một script, còn trước đây phải cho `sh` đọc từ đầu vào chuẩn.
-- Checkout với kiểu xuống dòng CRLF sẽ làm hỏng script, nên `.gitattributes` giữ file `.sh` ở LF. Script
-  hỏng thì mã thoát không phải 0 hay 1, tức là lần quét thất bại.
+- Người duyệt lệnh thấy một đường dẫn chứ không thấy nội dung sẽ chạy, muốn xem thì mở file. Đổi
+  lại, quy tắc cấp quyền có thể chỉ đích danh một script, còn trước đây phải cho `sh` đọc từ đầu vào
+  chuẩn. Một quy tắc cấp quyền lâu dài cũng chấp nhận luôn nội dung mà bản kit sau này đặt vào file
+  đó.
+- Checkout với kiểu xuống dòng CRLF sẽ làm hỏng script, nên `.gitattributes` giữ file `.sh` ở LF.
+  Script như vậy thoát với mã khác 0 và 1, tức là lần quét thất bại. Script bị cắt cụt đến rỗng thì
+  thoát với mã 0 nhưng không in số dòng đã đọc, và lần chạy cũng coi là quét thất bại.
 - Bash guard của benchmark chỉ cho `sh` chạy đúng file này, trong bản sao kit mà phiên đã nạp, đúng dạng
   hai dòng che diff và chỉ ở kịch bản review.
 - `scripts/lib/secret-shapes.mjs` của `atk:security` vẫn viết lại các dạng như trước, và vẫn do phép kiểm
