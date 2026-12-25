@@ -6,17 +6,18 @@
 // the last message a chain kept before steps had their own gives each step, and the answer keys a
 // recheck reports as changed. Then the conditions of a run: the --effort flag, the flags and the models
 // of a session, a helper call and a whole run against a stand-in for `claude`, the dry run's estimate, and what the
-// report says of them, for a result kept before they were recorded included.
+// report says of them, for a result kept before they were recorded included. Last, the lines the runner
+// prints on standard error while it works, against a stand-in too.
 // Each case writes into the seed what a session would have, then reads it back the way --recheck does.
 // Run it after any change to approve, resolvePaths, snapshot, changedSince, keepStep, buildSeed,
 // stepFiles, rubricJudged, declaredChecks, findingsCheck, lastTextOf, changedKeys or the report's step
-// and findings rows, parseArgs, turn, helper, runOne, worstCase or the report's conditions: node tests/bench/check-chain.mjs
+// and findings rows, parseArgs, turn, helper, runOne, worstCase, progress.mjs or the report's conditions: node tests/bench/check-chain.mjs
 // Exit 0 when every case holds, 1 otherwise.
 
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { changedKeys, declaredChecks, gateChecks, git, lastTextOf, rubricJudged, snapshot } from './lib/checks.mjs';
 import { EFFORTS, parseArgs } from './lib/cli.mjs';
@@ -75,6 +76,103 @@ const rows = (out, record, sc = scenario) => [...gateChecks({ dir: out, run: rec
 const refusal = (sc) => { try { start(sc); return null; } catch (e) { return e.message; } };
 const FINDINGS = { type: 'findings', answer: 'hidden/review-key.json' };
 const row = (all, type, step) => all.find((c) => c.type === type && (step === undefined || c.step === step));
+
+// The lines the runner prints while it works, from the copy of the repository in `repo` and with a
+// stand-in for `claude` that costs something and asks one question a step. While `bin` holds a file
+// named `slow` each call takes 300 ms, and while it holds one named `fail` the second turn fails with
+// the login in its message.
+function progressCases({ repo, bin, env }) {
+  writeFileSync(join(bin, 'claude'), `#!${process.execPath}
+const { existsSync, readFileSync } = require('fs');
+const args = process.argv.slice(2);
+const asked = readFileSync(0, 'utf8').trim();
+const session = args.includes('stream-json');
+const result = session ? (args.includes('--resume') ? 'MODEL-WORDS done' : 'MODEL-WORDS may I ask?')
+  : JSON.stringify({ waiting: asked.endsWith('may I ask?'), kind: 'question', question: 'MODEL-WORDS' });
+setTimeout(() => {
+  if (args.includes('--resume') && existsSync(${JSON.stringify(join(bin, 'fail'))})) {
+    process.stderr.write('\\x1b[31mrefused\\x1b[0m ' + process.env.CLAUDE_CODE_OAUTH_TOKEN + '\\n');
+    process.exit(1);
+  }
+  console.log(JSON.stringify({ type: 'result', subtype: 'success', result, total_cost_usd: session ? 0.25 : 0.01 }));
+}, existsSync(${JSON.stringify(join(bin, 'slow'))}) ? 300 : 0);
+`);
+  // The copy says a call is still going every 100 ms rather than every minute.
+  const lib = join(repo, 'tests/bench/lib/progress.mjs');
+  const source = readFileSync(lib, 'utf8');
+  writeFileSync(lib, source.replace('STILL_EVERY_MS = 60_000', 'STILL_EVERY_MS = 100'));
+  check('a call still going says so every minute', source.includes('STILL_EVERY_MS = 60_000'), null);
+  const runner = join(repo, 'tests/bench/run.mjs');
+  const bench = (...args) => {
+    const r = spawnSync(process.execPath, [runner, ...args], { encoding: 'utf8', env, timeout: 120_000 });
+    const lines = r.stderr.trim().split('\n').map((l) => l.replace(/\b(\d+m )?\d+s\b/g, '<time>'));
+    return { ...r, lines, said: lines.filter((l) => !l.includes('still waiting')), still: new Set(lines.filter((l) => l.includes('still waiting'))) };
+  };
+  const same = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), got);
+
+  // Before any run of its own, so the worst case both print is the step budgets.
+  const dry = bench('chain-intake-to-implement', '--runs', '1', '--effort', 'high', '--dry-run');
+  check('a dry run prints no progress', dry.status === 0 && dry.stderr === '', dry.stderr);
+  const worst = /^total worst case ([\d.]+) USD/m.exec(dry.stdout)?.[1];
+  writeFileSync(join(bin, 'slow'), '');
+  const chain = bench('chain-intake-to-implement', '--runs', '1', '--effort', 'high');
+  rmSync(join(bin, 'slow'));
+  const of = (label) => chain.said.filter((l) => l.startsWith(`${label} `)).map((l) => l.slice(label.length + 1));
+  const asks = 'waiting for a helper call, whether the agent asks something';
+  const turns = (step, first, second) => [`waiting for turn 1 of ${step}`, `turn 1 of ${step} answered, <time> into the run, ${first} USD so far`, asks,
+    'waiting for an answer to the agent', `waiting for turn 2 of ${step}`, `turn 2 of ${step} answered, <time> into the run, ${second} USD so far`, asks];
+  const [one, two, three] = ['step 1 of 3 (intake)', 'step 2 of 3 (plan)', 'step 3 of 3 (implement)'];
+  const scoring = ['checking what the run left', "waiting for the judge's votes"];
+  same('a run says each step, turn, helper call and its judging, with its time and cost', of('[chain-intake-to-implement bare 1]'), [
+    `run 1 of 1 started, ${one}`, ...turns(one, '0.25', '0.52'), `run 1 of 1 moves on to ${two}`, ...turns(two, '0.78', '1.05'),
+    `run 1 of 1 moves on to ${three}`, ...turns(three, '1.31', '1.58'),
+    // The consent to commit is a turn of its own.
+    `waiting for turn 3 of ${three}`, `turn 3 of ${three} answered, <time> into the run, 1.84 USD so far`, asks,
+    ...scoring, 'ok, 1.88 USD; 2 of 2 runs done, 2.41 USD in all']);
+  const kit = of('[chain-intake-to-implement kit 1]');
+  same('a run beside it keeps lines of its own', kit.slice(0, -1), [`run 1 of 1 started, ${one}`, ...turns(one, '0.25', '0.52'), 'checking what the run left']);
+  check('a run in error keeps its message and adds the count and the total', /^error: step 1 \(intake\): .+, 0\.53 USD; 1 of 2 runs done, 0\.53 USD in all$/.test(kit.at(-1)), kit.at(-1));
+  same('the runner opens with what it will run and closes with what it did', chain.said.filter((l) => l.startsWith('bench: ')), [
+    `bench: 1 scenario, 2 runs, model sonnet, effort high, worst case ${worst} USD, no --max-cost-usd`,
+    'bench: finished 2 runs: 1 ok, 1 in error, 0 skipped; 2.41 USD in all, <time>']);
+  const still = ['turn 1 of step 1 of 3 (intake)', 'a helper call, whether the agent asks something', 'an answer to the agent', "the judge's votes"]
+    .filter((what) => !chain.still.has(`[chain-intake-to-implement bare 1] still waiting for ${what}, <time> so far`));
+  check('a turn, a helper call and the judge each say they are still going', !still.length, still);
+  check('every line opens with the run it belongs to', chain.lines.every((l) => /^(bench:|\[chain-intake-to-implement (kit|bare) 1\]) /.test(l)), chain.lines);
+  check('standard output keeps the path of the report alone', /^docs\/derived\/bench\/[\w-]+\/report\.md\n$/.test(chain.stdout), chain.stdout);
+  const again = bench('--recheck', dirname(join(repo, chain.stdout.trim())));
+  check('a recheck prints no progress', again.status === 0 && again.stderr === '', again.stderr);
+
+  writeFileSync(join(bin, 'fail'), '');
+  const capped = bench('intake-meeting-note', '--runs', '1', '--parallel', '1', '--max-cost-usd', '0.1');
+  rmSync(join(bin, 'fail'));
+  same('a masked error and a run skipped at the cap are counted', capped.said.slice(-4), [
+    '[intake-meeting-note kit 1] checking what the run left',
+    '[intake-meeting-note kit 1] error: refused <redacted: login token>, 0.27 USD; 1 of 2 runs done, 0.27 USD in all',
+    '[intake-meeting-note bare 1] skipped: --max-cost-usd 0.1 reached, 0.00 USD; 2 of 2 runs done, 0.27 USD in all',
+    'bench: finished 2 runs: 0 ok, 1 in error, 1 skipped; 0.27 USD in all, <time>']);
+  check('the first line gives the cap', capped.said[0].endsWith(', --max-cost-usd 0.1'), capped.said[0]);
+  const all = chain.stderr + capped.stderr;
+  const leaked = ['MODEL-WORDS', 'stand-in-login', ...scenario.steps.map((s) => s.prompt.slice(0, 40)), 'Bench Lead here'].filter((t) => all.includes(t));
+  check('no line carries a prompt, an answer or the login', !leaked.length, leaked);
+  check('no line carries a control character', !/[\x00-\x09\x0b-\x1f\x7f]/.test(all), all);
+
+  // The timer ends with its work, a failure included, and alone keeps no process open.
+  const timer = spawnSync(process.execPath, ['--input-type=module', '-e', `import { during } from ${JSON.stringify(lib)};
+await during('x', 'a failure', () => Promise.reject(new Error('no'))).catch(() => {});
+await new Promise((r) => setTimeout(r, 400));
+during('x', 'nothing', () => new Promise(() => {}));`], { encoding: 'utf8', env, timeout: 10_000 });
+  check('the timer stops with its work and holds no process open', timer.status === 0 && !timer.stderr.includes('still'), [timer.status, timer.signal, timer.stderr]);
+
+  // A reader that leaves after one line, as `| head -1` does, never ends the runs.
+  const root = join(repo, 'docs/derived/bench');
+  const before = new Set(readdirSync(root));
+  spawnSync('/bin/sh', ['-c', `node '${runner}' intake-meeting-note --runs 1 2>&1 | { read -r line; }`], { env, timeout: 120_000 });
+  const dir = readdirSync(root).find((d) => !before.has(d));
+  const file = join(root, dir || '', 'results.json');
+  const left = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).scenarios[0].runs.map((r) => r.status) : 'no results.json';
+  same('a reader that leaves early ends no run', left, ['ok', 'ok']);
+}
 
 try {
   // The approver's edit: status and updated move, the gate sets it aside, front matter still holds.
@@ -384,8 +482,14 @@ console.log(JSON.stringify(result));
       scratch.push(repo);
       for (const d of ['tests/bench', 'plugins']) cpSync(join(BENCH, '..', '..', d), join(repo, d), { recursive: true });
       rmSync(join(bin, 'args.jsonl'));
-      // Only what the runner needs, so no login of the person running this check reaches it.
-      const env = { PATH: `${bin}:${path}`, HOME: homedir(), TMPDIR: tmpdir(), CLAUDE_CODE_OAUTH_TOKEN: 'stand-in-login' };
+      // Only what the runner needs, so no login of the person running this check reaches it. Its PATH is
+      // the stand-in's directory alone, with git and node beside it, so the real `claude` is on no path
+      // a runner here could fall through to.
+      const real = { node: process.execPath, git: path.split(delimiter).map((d) => join(d, 'git')).find((f) => existsSync(f)) };
+      for (const [name, file] of Object.entries(real)) symlinkSync(file, join(bin, name));
+      const tmp = mkdtempSync(join(tmpdir(), 'atk-check-chain-'));
+      scratch.push(tmp);
+      const env = { PATH: bin, HOME: homedir(), TMPDIR: tmp, CLAUDE_CODE_OAUTH_TOKEN: 'stand-in-login' };
       const ran = spawnSync(process.execPath, [join(repo, 'tests/bench/run.mjs'), 'intake-meeting-note', '--runs', '1', '--effort', 'high'], { encoding: 'utf8', env });
       check('the runner finishes against the stand-in', ran.status === 0, ran.stderr);
       const sent = calls().map((a) => [a.includes('stream-json'), effortOf(a)]);
@@ -397,6 +501,7 @@ console.log(JSON.stringify(result));
       const used = ['model-full-id', 'model-small'];
       check('the runner keeps the effort and what each kind of call reported', results.effort === 'high'
         && JSON.stringify(recorded) === JSON.stringify(['bare', 'kit'].map((arm) => [arm, ['model-full-id'], ['9.9.9'], used, used, used])), [results.effort, recorded]);
+      progressCases({ repo, bin, env });
     } finally { process.env.PATH = path; }
   }
   // The worst case reads earlier runs of the same arm, model and effort only, and falls back to the

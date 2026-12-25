@@ -10,6 +10,9 @@
 // without starting a skill session; it pays only for the judge's votes, and never rewrites
 // results.json.
 //
+// While it runs it says on standard error where each run is, per lib/progress.mjs; standard output
+// carries the path of each report alone.
+//
 // Usage: node tests/bench/run.mjs <scenario|all> [--runs n] [--arms kit,bare] [--model id]
 //        [--effort low|medium|high|xhigh|max] [--max-cost-usd n] [--parallel n] [--timeout s] [--dry-run]
 //        node tests/bench/run.mjs --recheck <results-dir>
@@ -24,7 +27,8 @@ import { DEFAULTS, MAX_RUNS, UsageError, parseArgs } from './lib/cli.mjs';
 import { worstCase } from './lib/estimate.mjs';
 import { credentials, gitEnv, kitCopy, newRunDir, secretsOf, sweepStale, PREFIX } from './lib/isolate.mjs';
 import { judgeRubric, unjudgedGates } from './lib/judge.mjs';
-import { write as writeReport, render } from './lib/report.mjs';
+import { count, during, print, took } from './lib/progress.mjs';
+import { write as writeReport, render, usd } from './lib/report.mjs';
 import { answer, classify, consentTurn } from './lib/responder.mjs';
 import { afterStep, assembledValues, buildSeed, keepResults, resolvePaths } from './lib/seed.mjs';
 import { keep, turn } from './lib/session.mjs';
@@ -88,7 +92,8 @@ function plan(scenarios, opts) {
   });
 }
 
-async function score({ out, record, scenario, ctx, logins = ctx?.secrets || [] }) {
+// `wait` makes the judge's call, saying so in a run; a recheck passes none and says nothing.
+async function score({ out, record, scenario, ctx, logins = ctx?.secrets || [], wait = (_, work) => work() }) {
   // The planted values are derived again from the fixture, and the login tokens are the ones this
   // process knows; neither is stored with the results.
   const planted = assembledValues(scenario.fixtureDir);
@@ -100,7 +105,7 @@ async function score({ out, record, scenario, ctx, logins = ctx?.secrets || [] }
   const rubric = checksOf(scenario).find((c) => c.type === 'rubric');
   const { judged, step, why } = rubricJudged(scenario, record);
   if (rubric && judged) {
-    record.rubric = await judgeRubric({ dir: out, run: record, check: rubric, fixtureDir: scenario.fixtureDir, benchDir: BENCH, ctx, step });
+    record.rubric = await wait("the judge's votes", () => judgeRubric({ dir: out, run: record, check: rubric, fixtureDir: scenario.fixtureDir, benchDir: BENCH, ctx, step }));
     record.cost.helper += record.rubric.cost;
     record.checks.push(...judgedGateChecks(record.rubric.gates));
   } else if (rubric) {
@@ -108,7 +113,7 @@ async function score({ out, record, scenario, ctx, logins = ctx?.secrets || [] }
   }
 }
 
-async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
+async function runOne({ scenario, arm, n, runs, label, opts, auth, secrets, resultsDir }) {
   const out = join(resultsDir, `${arm}-${n}`);
   mkdirSync(out, { recursive: true });
   const transcript = join(out, 'transcript.jsonl');
@@ -121,6 +126,7 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
   const ctx = { run, auth, secrets };
   const facts = scenario.facts ? readFileSync(join(BENCH, scenario.facts), 'utf8') : '';
   const started = Date.now();
+  const wait = (what, work) => during(label, what, work);
   let before = null;
   try {
     ({ before } = buildSeed({ fixtureDir: scenario.fixtureDir, scenario, runDir: run.runDir, gitEnv: gitEnv(run) }));
@@ -133,6 +139,9 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
     for (const [i, step] of scenario.steps.entries()) {
       const st = record.steps[i];
       st.status = 'running';
+      const skill = step.skill ? ` (${step.skill})` : '';
+      const stepName = `step ${i + 1} of ${scenario.steps.length}${skill}`;
+      print(label, `run ${n} of ${runs} ${i ? 'moves on to' : 'started,'} ${stepName}`);
       // Nothing has changed before the first step, so its snapshot is known without reading the seed.
       record.stepStarts.push(i ? snapshot(run.seed, before) : {});
       const sessionId = randomUUID();
@@ -142,8 +151,8 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
       // Calls made in this step; st.turns counts the model's own turns inside them.
       let calls = 0;
       const say = async (prompt) => {
-        const t = await turn({ run, auth, secrets, prompt, sessionId, resume: resumed, model: opts.model, effort: opts.effort, allowedTools: allowed,
-          pluginDir, budgetUsd: step.budgetUsd ?? DEFAULTS.budgetUsd, timeoutMs: opts.timeout * 1000, transcript });
+        const t = await wait(`turn ${calls + 1} of ${stepName}`, () => turn({ run, auth, secrets, prompt, sessionId, resume: resumed, model: opts.model, effort: opts.effort, allowedTools: allowed,
+          pluginDir, budgetUsd: step.budgetUsd ?? DEFAULTS.budgetUsd, timeoutMs: opts.timeout * 1000, transcript }));
         resumed = true;
         calls++;
         st.cost += t.cost;
@@ -157,11 +166,12 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
         for (const u of t.toolUses) record.toolCalls[u.name] = (record.toolCalls[u.name] || 0) + 1;
         record.lastText = t.lastText;
         st.lastText = t.lastText;
+        print(label, `turn ${calls} of ${stepName} ${t.error ? 'failed' : 'answered'}, ${took(Date.now() - started)} into the run, ${usd(record.cost.session + record.cost.helper)} so far`);
         if (t.error) throw new Error(t.error);
         if (st.cost > stepBudget) throw new Error(`the step spent ${st.cost.toFixed(2)} USD, over its budget of ${stepBudget} USD`);
       };
       const ask = async () => {
-        const v = await classify(ctx, record.lastText);
+        const v = await wait('a helper call, whether the agent asks something', () => classify(ctx, record.lastText));
         record.cost.helper += v.cost;
         keep(record.helperModels, v.models);
         if (v.error) throw new Error(v.error);
@@ -174,7 +184,7 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
         while (calls < limit) {
           const v = await ask();
           if (!v.waiting) return;
-          const a = await answer(ctx, facts, v);
+          const a = await wait('an answer to the agent', () => answer(ctx, facts, v));
           record.cost.helper += a.cost;
           // "Not yet." is answered with no call, so it leaves no model.
           if (a.models.length) keep(record.helperModels, a.models);
@@ -195,7 +205,7 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
       } catch (e) {
         st.status = 'error';
         st.error = e.message;
-        throw scenario.steps.length > 1 ? new Error(`step ${i + 1}${step.skill ? ` (${step.skill})` : ''}: ${e.message}`) : e;
+        throw scenario.steps.length > 1 ? new Error(`step ${i + 1}${skill}: ${e.message}`) : e;
       }
     }
   } catch (e) {
@@ -209,7 +219,8 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
     if (before) {
       keepResults(run.runDir, run.seed, out, before);
       writeFileSync(join(out, 'run.json'), `${JSON.stringify(record, null, 2)}\n`);
-      await score({ out, record, scenario, ctx });
+      print(label, 'checking what the run left');
+      await score({ out, record, scenario, ctx, wait });
     }
   } catch (e) {
     record.status = 'error';
@@ -252,10 +263,13 @@ function login(worstSeconds) {
 }
 
 async function main() {
+  // A reader that leaves early, as `2>&1 | head` does, must not end a paid run.
+  for (const stream of [process.stdout, process.stderr]) stream.on('error', () => {});
   const opts = parseArgs(process.argv.slice(2));
   if (opts.recheck) return recheck(opts);
   const scenarios = scenarioNames(opts.target).map(loadScenario);
   const planned = plan(scenarios, opts);
+  const worst = planned.reduce((s, p) => s + p.worstUsd, 0);
   if (opts.dryRun) {
     for (const p of planned) {
       const run = newRunDir(p.sc.kind);
@@ -263,8 +277,7 @@ async function main() {
       rmSync(run.runDir, { recursive: true, force: true });
       process.stdout.write(`${p.sc.name}: seed of ${p.sc.fixture} built, ${p.runs} runs x ${p.arms.join(',')} = ${p.sessions} runs of ${p.sc.steps.length} step(s), a session each, model ${opts.model}, effort ${opts.effort || 'model default'}; worst case ${p.worstUsd.toFixed(2)} USD (${p.basis})\n`);
     }
-    const total = planned.reduce((s, p) => s + p.worstUsd, 0);
-    process.stdout.write(`total worst case ${total.toFixed(2)} USD${opts.maxCostUsd ? `, capped by --max-cost-usd at ${opts.maxCostUsd} USD for what is launched` : ''}; no session started\n`);
+    process.stdout.write(`total worst case ${usd(worst)}${opts.maxCostUsd ? `, capped by --max-cost-usd at ${opts.maxCostUsd} USD for what is launched` : ''}; no session started\n`);
     return;
   }
   const worstSeconds = planned.reduce((s, p) => s + Math.ceil(p.sessions / opts.parallel) * p.runSeconds, 0);
@@ -272,7 +285,11 @@ async function main() {
   const secrets = secretsOf(auth);
   sweepStale(PREFIX);
   const at = stamp();
+  const began = Date.now();
+  const total = planned.reduce((s, p) => s + p.sessions, 0);
+  const ended = { ok: 0, error: 0, skipped: 0 };
   let spent = 0;
+  print('bench:', `${count(planned.length, 'scenario')}, ${count(total, 'run')}, model ${opts.model}, effort ${opts.effort || 'model default'}, worst case ${usd(worst)}, ${opts.maxCostUsd ? `--max-cost-usd ${opts.maxCostUsd}` : 'no --max-cost-usd'}`);
   for (const p of planned) {
     const resultsDir = resultsDirFor(p.sc.name, at);
     const jobs = [];
@@ -289,15 +306,22 @@ async function main() {
       writeReport(resultsDir, results, 'results.json');
     };
     await pool(jobs, opts.parallel, async ({ arm, n }) => {
+      const label = `[${p.sc.name} ${arm} ${n}]`;
+      const end = (r) => {
+        const cost = r.cost.session + r.cost.helper;
+        spent += cost;
+        ended[r.status]++;
+        const done = ended.ok + ended.error + ended.skipped;
+        print(label, `${r.status}${r.error ? `: ${r.error}` : ''}, ${usd(cost)}; ${done} of ${total} runs done, ${usd(spent)} in all`);
+        return save(r);
+      };
       // The cap stops launching runs; one already running finishes and is counted.
-      if (opts.maxCostUsd && spent >= opts.maxCostUsd) return save({ arm, n, status: 'skipped', error: `--max-cost-usd ${opts.maxCostUsd} reached`, cost: { session: 0, helper: 0 }, checks: [], transcript: null });
-      const r = await runOne({ scenario: p.sc, arm, n, opts, auth, secrets, resultsDir });
-      spent += r.cost.session + r.cost.helper;
-      process.stderr.write(`[${p.sc.name} ${arm} ${n}] ${r.status}${r.error ? `: ${r.error}` : ''}, ${(r.cost.session + r.cost.helper).toFixed(2)} USD\n`);
-      return save(r);
+      if (opts.maxCostUsd && spent >= opts.maxCostUsd) return end({ arm, n, status: 'skipped', error: `--max-cost-usd ${opts.maxCostUsd} reached`, cost: { session: 0, helper: 0 }, checks: [], transcript: null });
+      return end(await runOne({ scenario: p.sc, arm, n, runs: p.runs, label, opts, auth, secrets, resultsDir }));
     });
     process.stdout.write(`${rel(join(resultsDir, 'report.md'))}\n`);
   }
+  print('bench:', `finished ${count(total, 'run')}: ${ended.ok} ok, ${ended.error} in error, ${ended.skipped} skipped; ${usd(spent)} in all, ${took(Date.now() - began)}`);
 }
 
 // Runs the checks, the judge and the report again on a finished results directory, starting no

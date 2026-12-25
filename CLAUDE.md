@@ -902,8 +902,8 @@ fails here rather than at the next measurement; that gate still reports a real `
 `telnet` and `ftp` written as a shell command or started by an argument list, and a package runner of two
 words in a hook, and none of those words in prose, a path or a package list; the benchmark's findings matcher gives the counts its
 sample reports expect, its Bash guard gives each fixed command the verdict it expects, and its chain
-machinery builds, approves and scores each step, and records the model and effort of a run, as its
-checks expect.
+machinery builds, approves and scores each step, records the model and effort of a run, and
+prints its progress, as its checks expect.
 
 The five checks kept beside their own rules, `ak:`, `atkx`, the em-dash, `fill:#`, and symlinks
 under `plugins/`, also run inside the script, over the tracked files, so the required job holds
