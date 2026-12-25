@@ -10,7 +10,8 @@ repository could have settled is not open, and one a role owns is that role's, p
 `shared/team-roles.md`.
 
 Each session that records answers is a run of its own with a trace of its own, the design's path as
-its subject, which is the path the trace of the run that wrote it ends on, per `shared/run-trace.md`.
+its subject, which is the path the trace of the run that wrote it ends on, per Taking up earlier work
+in `shared/run-trace-details.md`.
 Steps 1 to 5 share the line `step 1-5 answer mode`. An answer it asks for, or takes from the prompt,
 is a `gate` line, never `corrected by hand`.
 
@@ -28,8 +29,8 @@ language.
 A run with nobody to ask, a headless one, records the answers its prompt holds and asks nothing.
 It records each answer the prompt attributes to a person, and leaves open, naming them in the
 session, the ones it does not attribute; where the prompt holds no answer at all, it records nothing
-and says what it lacked. Where no turn from a person appears in the session, per the rule for
-names on `gate` lines in `shared/run-trace.md`, its `Relayed by` cell holds the way the run was
+and says what it lacked. Where no turn from a person appears in the session, per Answers the run did
+not ask for in `shared/run-trace-details.md`, its `Relayed by` cell holds the way the run was
 started, `pane`, `subagent` or `unknown` as the trace header writes it, since no person brought the
 answer into the run, so a reader sees that the person credited did not give it here. A person who
 typed the invocation and answers a later turn brought it, and is named instead.
@@ -114,7 +115,7 @@ What is recorded per answer:
 |-------|-------|
 | Question | As written in the design, unchanged, or a review request as the person stated it |
 | Answer | Verbatim, as the person gave it. A summary is a second author |
-| Answered by | The person who answered, matched and spelled by the rule for names on `gate` lines in `shared/run-trace.md` applied to that person, a partial match confirmed in the turn that collects the answers; a person that rule does not name from the Team section, by name and role |
+| Answered by | The person who answered, matched and spelled by Names on gate lines in `shared/run-trace-details.md` applied to that person, a partial match confirmed in the turn that collects the answers; a person that rule does not name from the Team section, by name and role |
 | Date | The date of the answer, or the date it was recorded, saying which |
 | Relayed by | The person who brought the answer here, when that is not the person who answered, written the same way; where no turn from a person appears in the session, the way the run was started |
 

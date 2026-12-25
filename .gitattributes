@@ -1,0 +1,2 @@
+# A shell script checked out with CRLF line endings does not run, and the kit ships one.
+*.sh text eol=lf

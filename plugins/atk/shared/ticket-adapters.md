@@ -164,7 +164,7 @@ gh pr view <number> --json files,baseRefName,headRefName,headRepository,baseRepo
 gh pr checkout <number>                     # the head, which the mask reads as HEAD; or the worktree below
 git remote -v                               # the remote whose URL is baseRepository
 git fetch <base remote> <baseRefName>
-sh -s -- mask <base remote>/<baseRefName>...HEAD   # the block of shared/secret-scan.md, as its masking section runs it
+sh "<kit>/shared/secret-scan.sh" mask <base remote>/<baseRefName>...HEAD   # per shared/secret-scan.md, which says what <kit> is
 ```
 
 The head is checked out first, every time, here or in the run's own worktree below, and not only to
@@ -186,7 +186,7 @@ d=$(git rev-parse --path-format=absolute --git-path atk/<skill>/<run-id>) && mkd
 git fetch <base remote> pull/<number>/head        # the head, a fork's included, into FETCH_HEAD
 git worktree add --detach "$d/head" FETCH_HEAD
 git fetch <base remote> <baseRefName> && b=$(git rev-parse FETCH_HEAD)   # the base, as a sha
-(cd "$d/head" && sh -s -- mask "$b"...HEAD) > "$d/diff.patch" 2> "$d/masked.txt"
+(cd "$d/head" && sh "<kit>/shared/secret-scan.sh" mask "$b"...HEAD) > "$d/diff.patch" 2> "$d/masked.txt"
 git worktree remove --force "$d/head"              # at the close, the run's own worktree and nothing else
 ```
 

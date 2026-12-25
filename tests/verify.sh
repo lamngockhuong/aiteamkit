@@ -204,11 +204,11 @@ python3 -c "
 import glob, os, re
 own = [f for f in glob.glob('docs/**/*.md', recursive=True)
        if not f.startswith(('docs/vi/', 'docs/derived/', 'docs/records/'))]
-cite = re.compile(r'(?<![\w./-])(?:\.\./)*(plugins/[\w-]+/)?(?:skills/([\w-]+)/)?(shared|references)/([\w.-]+\.(?:md|tsv))')
+cite = re.compile(r'(?<![\w./-])(?:\.\./)*(plugins/[\w-]+/)?(?:skills/([\w-]+)/)?(shared|references)/([\w.-]+\.(?:md|tsv|sh))')
 bad, n = [], 0
 for p in sorted(d.rstrip('/') for d in glob.glob('plugins/*/')):
     for f in [os.path.join(d, x) for d, _, xs in os.walk(p) for x in xs]:
-        if not f.endswith(('.md', '.mjs', '.json', '.tsv')) or f.endswith('CHANGELOG.md'):
+        if not f.endswith(('.md', '.mjs', '.sh', '.json', '.tsv')) or f.endswith('CHANGELOG.md'):
             continue
         parts = os.path.relpath(f, p).split('/')
         skill = parts[1] if parts[0] == 'skills' and len(parts) > 2 else None
@@ -449,7 +449,7 @@ for f in sorted(glob.glob('plugins/*/agents/*.md')):
     assert fm.get('readonly', '').strip() == 'true', f + ': readonly is what Cursor reads'
     print('OK agent ' + f)"
 
-# The secret scan, run as written in its reference: every shape is found, a masked value, ordinary
+# The secret scan, run as its reference says, the script by its path: every shape is found, a masked value, ordinary
 # code, a read from the environment and a variable interpolated into a header or a URL are not, a
 # file rule 9 names is reported by name and never read, whatever directory it sits in, a staged
 # deletion of one is not, a credential store is one of them, a rename of one is reported with its
@@ -464,12 +464,12 @@ for f in sorted(glob.glob('plugins/*/agents/*.md')):
 # path git quotes included, the staged mask shows no deleted or removed value, a dump and a file
 # beside a .pub stay out of the masked diff, a file git treats as binary is named, a path holding a
 # colon is split where it ends, and the working-tree mask works before the first commit. atk:security's
-# scripts/lib/secret-shapes.mjs, which restates this block, gives every line the labels the tree
-# mode gives it, and keeps the block's lists of files, word for word, and its rules for the files it
+# scripts/lib/secret-shapes.mjs, which restates this script, gives every line the labels the tree
+# mode gives it, and keeps the script's lists of files, word for word, and its rules for the files it
 # never reads. Values are built from pieces, so this file is not itself a hit
 python3 -c "
 import json, os, pathlib, re, shutil, subprocess, tempfile
-block = re.search(r'sh -s -- staged <<.SCAN.\n(.*?)\nSCAN\n', open('plugins/atk/shared/secret-scan.md').read(), re.S).group(1)
+script = os.path.abspath('plugins/atk/shared/secret-scan.sh'); block = open(script).read()
 q, e, a, d = chr(34), chr(61), chr(39), chr(36)
 hit = ['GITHUB_TO' + 'KEN' + e + 'abcdef123', 'DB_PA' + 'SS' + e + 'x', 'Authorization: Bea' + 'rer opaque123',
        'k sk_' + 'live_ZZFAKE1234', 'AK' + 'IA' + 'ZZFAKEZZFAKEZZFA', '-----BEGIN RSA PRIV' + 'ATE KEY----- -----END RSA PRIVATE KEY-----',
@@ -498,7 +498,7 @@ def repo():
     return t, g
 def put(t, p, s):
     os.makedirs(os.path.dirname(os.path.join(t, p)), exist_ok=True); open(os.path.join(t, p), 'w').write(s)
-scan = lambda mode, cwd, *x: subprocess.run(['sh', '-s', '--', mode] + list(x), input=block, capture_output=True, text=True, cwd=cwd)
+scan = lambda mode, cwd, *x: subprocess.run(['sh', script, mode] + list(x), stdin=subprocess.DEVNULL, capture_output=True, text=True, cwd=cwd)
 t, g = repo()
 r = scan('commit', t)
 assert r.returncode == 2, 'a git failure did not fail the scan: %s' % r.stderr
@@ -543,7 +543,7 @@ F = re.search(r'\nF=.(.*?).\nT=', block, re.S).group(1).split(); T = re.search(r
 assert marked('credential-files') == F and marked('credential-file-templates') == T, 'secret-shapes.mjs lists of files differ from F and T'
 for rule in ('1048576', '-M20%', '-C100%', '--find-copies-harder', 'a file rule 9 names, not read', 'a file beside a .pub of the same name',
              'a .sql or .csv over a megabyte, ask whether it holds real data'):
-    assert rule in block and rule in src, 'a rule for unread files is no longer in both the block and secret-shapes.mjs: ' + rule
+    assert rule in block and rule in src, 'a rule for unread files is no longer in both secret-scan.sh and secret-shapes.mjs: ' + rule
 m = scan('mask', t, 'HEAD~1..HEAD')
 assert m.stdout.count('<redacted: a line holding') == len(hit) + len(templates) + len(colon) and not any(v in m.stdout for v in values), 'mask left a value'
 g('rm', '-q', '--cached', '.env')
@@ -1453,6 +1453,21 @@ assert bad == [], 'example lines off the event shape: %s' % bad
 assert block[-1][6:].startswith('end: '), 'the example does not end on its end line'
 print('OK run-trace example shape')"
 
+# The two shared files a run reads most stay short: every traced run reads run-trace.md whole, and
+# every run that scans or masks reads secret-scan.md. A rule for a rare case goes to
+# run-trace-details.md and a note for whoever changes the scan to secret-scan.sh, not to a higher
+# ceiling. The case table of run-trace.md names sections of the details, and each must be there
+python3 -c "
+import re
+for name, limit in (('run-trace.md', 9000), ('secret-scan.md', 10000)):
+    size = len(open('plugins/atk/shared/' + name, 'rb').read())
+    assert size <= limit, '%s is %d bytes, over its ceiling of %d' % (name, size, limit)
+heads = re.findall(r'^## (.+)$', open('plugins/atk/shared/run-trace-details.md').read(), re.M)
+s = open('plugins/atk/shared/run-trace.md').read()
+rows = re.findall(r'^\| [^|]+ \| ([^|]+) \|$', s[s.index('| Case |'):s.index('## When it is off')], re.M)[1:]
+assert rows and set(rows) <= set(heads), 'run-trace.md sends a run to a section run-trace-details.md lacks: %s' % sorted(set(rows) - set(heads))
+print('OK always-read files under their ceilings, %d sections of the trace details' % len(rows))"
+
 # atk ships no model name: the model of a read-only agent is the team's choice, written in its
 # profile, and a name in a skill is how a default starts. The pattern holds the Claude families and
 # the GPT ones Codex and Cursor take; the plugin manifests sit in dot-directories, which a recursive
@@ -1461,7 +1476,7 @@ print('OK run-trace example shape')"
 python3 -c "
 import glob, re
 allowed = {
-    ('plugins/atk/shared/run-trace.md', 'Measured on 2026-10-14 with Claude Code 2.1.296, model sonnet, each skill run headless in a scratch'),
+    ('plugins/atk/shared/run-trace-details.md', 'Measured on 2026-10-14 with Claude Code 2.1.296, model sonnet, each skill run headless in a scratch'),
     ('plugins/atk/shared/project-profile.md', '\x60- Reading agent model: claude-code sonnet; codex <a model ID Codex accepts>\x60.'),
 }
 hit = [(f, l.strip()) for f in sorted(glob.glob('plugins/atk/**/*', recursive=True) + glob.glob('plugins/atk/.*-plugin/plugin.json'))
@@ -1533,13 +1548,13 @@ print('OK skill-lifecycle counts, 245 mentions in 127 pairs')"
 python3 -c "
 import subprocess
 files = subprocess.run(['git', 'ls-files', 'plugins/atk/shared/'], capture_output=True, text=True, check=True).stdout.split()
-assert len(files) == 24, 'plugins/atk/shared/ holds %d tracked files, not 24: update CLAUDE.md, both system-architecture documents and this check' % len(files)
-words = {'CLAUDE.md': 'Twenty-four files in ' + chr(96) + 'plugins/atk/shared/' + chr(96),
-         'docs/system-architecture.md': 'Twenty-four files hold',
-         'docs/vi/system-architecture.md': 'Hai mươi bốn file giữ'}
+assert len(files) == 26, 'plugins/atk/shared/ holds %d tracked files, not 26: update CLAUDE.md, both system-architecture documents and this check' % len(files)
+words = {'CLAUDE.md': 'Twenty-six files in ' + chr(96) + 'plugins/atk/shared/' + chr(96),
+         'docs/system-architecture.md': 'Twenty-six files hold',
+         'docs/vi/system-architecture.md': 'Hai mươi sáu file giữ'}
 for doc, w in words.items():
     assert w in ' '.join(open(doc).read().split()), '%s no longer says \'%s\': update it, or the words in this check' % (doc, w)
-print('OK shared file count, 24 files named in CLAUDE.md and both system-architecture documents')"
+print('OK shared file count, 26 files named in CLAUDE.md and both system-architecture documents')"
 
 # atk:fix --findings walks the page atk:catchup writes for a review report by its field names, its
 # front matter keys and the count of its finding fields, and records answers in the four kinds
@@ -2201,7 +2216,7 @@ PY
 out=$(node tests/bench/check-matcher.mjs 2>&1) && echo "OK bench findings matcher" || { echo "FAIL bench findings matcher"; printf '%s\n' "$out" | grep -v '^OK ' | sed 's/^/  /'; }
 # The benchmark's Bash guard on fixed commands and through a run directory's hook, free as well. The
 # scan grant of a review scenario is read from plugins/atk/shared/secret-scan.md, so an edit there
-# that changes the block's shape fails here rather than in a paid run.
+# that changes the shape of its mask lines fails here rather than in a paid run.
 out=$(node tests/bench/check-guard.mjs 2>&1) && echo "OK bench bash guard" || { echo "FAIL bench bash guard"; printf '%s\n' "$out" | grep -v '^OK ' | sed 's/^/  /'; }
 # The benchmark's chain machinery on a seed it builds and on hand-built records, free as well: the seed
 # builder's refusals, the approval between steps, and each step's findings and judge material; and the

@@ -105,7 +105,8 @@ Vì vậy cả bộ kit phải giữ kỷ luật về độ dài:
 | `references/*.md` | Chỉ khi một bước trong workflow mở ra | Không giới hạn, vì bình thường không đọc tới |
 | `references/*.tsv` | Chỉ khi đọc file tham chiếu quy định về danh sách đó | Mỗi dòng một bản ghi, nên chỉ dài thêm theo số dòng, không thêm văn xuôi |
 | `plugins/atk/shared/*.md` | Chỉ khi có skill dẫn tới | Ngắn, vì có thể nhiều skill cùng mở |
-| `plugins/atk/shared/run-trace.md` | Ở mọi lần chạy, do hai dòng trace trong workflow của skill nào cũng dẫn tới, trừ khi profile ghi `Run trace: off` | Chi phí ghi ở mục Cost trong chính file đó |
+| `plugins/atk/shared/run-trace.md` | Ở mọi lần chạy, do hai dòng trace trong workflow của skill nào cũng dẫn tới, trừ khi profile ghi `Run trace: off` | 9.000 byte, do `tests/verify.sh` giữ; trường hợp hiếm và chi phí đã đo nằm ở `run-trace-details.md`, mỗi lần chỉ mở một mục |
+| `plugins/atk/shared/secret-scan.md` | Khi một lần chạy cần quét hoặc che diff; `secret-scan.sh` bên cạnh chỉ để chạy, không đọc | 10.000 byte, do `tests/verify.sh` giữ |
 | `.atk/profile.md` | Một lần mỗi lần chạy. Skill cần thông tin dự án thì đọc hết; các skill còn lại chỉ đọc dòng `Run trace` và cột Name của mục Team, thêm dòng `Reading agent model` hoặc `Review agent model` trong mục Team nếu có tạo loại agent tương ứng | Một trang gồm đường dẫn và lệnh, không bao giờ có văn xuôi |
 
 Đi kèm các skill có một agent, `plugins/atk/agents/read-only-reviewer.md`. Claude Code nạp
@@ -121,7 +122,7 @@ nhìn. Hai cách khác đã thử và không dùng được. Khai báo công c�
 `git log` và `git blame`, thì trong phiên chạy `bypassPermissions` mọi lệnh khác vẫn lọt qua. Chặn
 đường dẫn `.env` trong frontmatter thì agent mất luôn cả Read và Grep. Vì vậy agent không có shell
 và cũng không khai báo chặn gì: agent gọi nó sẽ ghi sẵn bản diff cần đọc vào thư mục git của
-repository, sau khi đã che giá trị bí mật bằng khối quét trong `plugins/atk/shared/secret-scan.md`.
+repository, sau khi đã che giá trị bí mật bằng bộ quét, theo `plugins/atk/shared/secret-scan.md`.
 Cursor và Codex thì chưa thử. Theo tài liệu của hai bên, đọc ngày 2026-10-10, Cursor tự tìm thư mục
 `agents/` và file này đã đặt sẵn `readonly: true` cho Cursor, còn plugin của Codex không đóng gói
 agent. Trên cả hai, skill vẫn dùng các prompt trong `references/`.
@@ -143,7 +144,7 @@ là chủ ý. Vì sao quyền chọn model thuộc về team, và vì sao không
 
 ## Lớp `shared/`
 
-Hai mươi bốn file giữ phần nội dung dùng chung, để các skill khỏi phải chép lại. Cả 25 skill đều dẫn
+Hai mươi sáu file giữ phần nội dung dùng chung, để các skill khỏi phải chép lại. Cả 25 skill đều dẫn
 tới ba file đầu:
 
 - `plugins/atk/shared/team-roles.md`: bảng vai trò và mười quy tắc mà skill nào cũng phải theo.
@@ -156,18 +157,22 @@ tới ba file đầu:
   và cách tìm trong các issue đang mở trước khi đề nghị tạo issue cho một mục.
 
 Có một file mà workflow của skill nào cũng dẫn tới, vì workflow nào cũng mở đầu bằng hai dòng khởi
-động run trace theo quy tắc 10 của `team-roles.md`:
+động run trace theo quy tắc 10 của `team-roles.md`. Gặp trường hợp hiếm thì file đó dẫn tiếp sang file
+thứ hai:
 
 - `plugins/atk/shared/run-trace.md`: quy định về run trace mà mỗi lần chạy để lại trong
-  `docs/derived/traces/<skill>/`. File này nêu phần đầu và sáu loại sự kiện của trace, cách ghi tên
-  người trên các dòng `gate` (tên chỉ khớp một phần thì phải hỏi lại cho chắc), và những gì trace
+  `docs/derived/traces/<skill>/`. File này nêu phần đầu và sáu loại sự kiện của trace, và những gì trace
   không bao giờ được chứa. Thư mục trace có file ignore riêng, và phải qua một bước kiểm tra rồi mới
-  được ghi. Mỗi skill giữ hai mươi trace, chỉ `atk:tailor --runs` được dọn bớt và chỉ khi có người
-  đồng ý. Dòng `Run trace: off` tắt trace cho cả dự án. Nhờ có trace, một lần chạy không ai theo
+  được ghi. Dòng `Run trace: off` tắt trace cho cả dự án. Nhờ có trace, một lần chạy không ai theo
   dõi, trong subagent hay trong CLI của agent khác, về sau vẫn đọc lại được. Chỉ
   `atk:tailor --feedback` mới đánh giá một trace nói lên điều gì.
+- `plugins/atk/shared/run-trace-details.md`: những gì một lần chạy bình thường không cần, mỗi trường
+  hợp một mục: tên trên dòng `gate` (tên chỉ khớp một phần thì phải hỏi lại cho chắc), lần chạy kéo
+  qua nửa đêm, việc phiên trước để lại, hai mươi trace mỗi skill được giữ (chỉ `atk:tailor --runs`
+  được dọn bớt và chỉ khi có người đồng ý), các lý do và chi phí. Bảng trong file ngắn cho biết gặp
+  trường hợp nào thì mở mục nào.
 
-Mười tám file tiếp theo không phải quy tắc cho cả kit, mà là giao ước giữa một nhóm skill cụ thể:
+Mười chín file tiếp theo không phải quy tắc cho cả kit, mà là giao ước giữa một nhóm skill cụ thể:
 
 - `plugins/atk/shared/review-checklist.md`: dự án đặt quy ước của mình ở đâu và tìm theo thứ tự nào;
   định dạng để `atk:convention` ghi một quy tắc và `atk:review` dẫn lại theo ID; dự án đã tự viết
@@ -302,7 +307,10 @@ Mười tám file tiếp theo không phải quy tắc cho cả kit, mà là giao
   `atk:orchestrate --unattended` đọc phần What each agent gets cho các lens agent của một gate.
   Góc nhìn thì mỗi skill để trong file tham chiếu riêng. Phần dùng chung đặt ở đây vì nếu mỗi nơi
   giữ một bản thì sẽ lệch dần, tới mức agent phản biện được đọc cả lập luận của tác giả.
-- `plugins/atk/shared/secret-scan.md`: phần quét giá trị bí mật, gồm một khối `sh` với bốn chế độ và
+- `plugins/atk/shared/secret-scan.sh`: bộ quét giá trị bí mật, một script `sh` có bốn chế độ, chạy theo
+  đường dẫn chứ không đọc vào phiên. Đây là script duy nhất của kit không viết bằng Node, theo ADR
+  0024.
+- `plugins/atk/shared/secret-scan.md`: cách chạy bộ quét đó, ý nghĩa từng kết quả, và
   bảng các đường dẫn mà chỉ cần xuất hiện đã là finding. Bảng này cũng là danh sách file không được
   đọc theo quy tắc 9. `atk:git` dùng file này để đọc diff và quét những gì sắp stage, `atk:security`
   quét mọi file git đang theo dõi, `host-capabilities.md` dùng để che bản diff cho mọi agent chỉ đọc
@@ -518,8 +526,8 @@ Một skill của `atk` gồm file đó, `references/` và `evals/`. Skill cũng
 chỉ viết bằng Node, cho những phép kiểm tra mà lần nào chạy cũng phải ra cùng kết quả; maintainer
 cho phép điều này ngày 2026-10-14. `atk:security` là skill đầu tiên có: cùng một lịch sử git thì lần
 quét nào cũng phải tìm ra đúng từng ấy kết quả, cùng một cây thư mục thì phần quét chuỗi cung ứng
-phải ra đúng từng ấy nghi vấn. Các mẫu giá trị bí mật mà nó viết lại từ `shared/secret-scan.md` cũng
-được một phép kiểm tra giữ cho khớp với khối gốc, thay vì để agent gõ lại. Lựa chọn này ghi ở
+phải ra đúng từng ấy nghi vấn. Các mẫu giá trị bí mật mà nó viết lại từ `shared/secret-scan.sh` cũng
+được một phép kiểm tra giữ cho khớp với bản gốc, thay vì để agent gõ lại. Lựa chọn này ghi ở
 ADR 0017. `atk:review` là skill thứ hai: với một base và một head cố định, dòng của một inline comment
 có nằm trong diff của pull request hay không chỉ có một đáp án, nên `scripts/post-review.mjs` kiểm
 tra từng dòng rồi đăng review trong một lần gọi, theo ADR 0018. Cả ba skill của `atkx` cũng có thư

@@ -106,8 +106,8 @@ trace's. A real path outside the repository writes nothing, as there. One differ
 `git check-ignore -q` still writes the page, and the session says the page is not held out of git
 and why. Under `--out` both checks run on the path given, and the ignore file is made only in
 `derived/catchup/documents/`. Git is the only thing the ignore file keeps the page from: a docs
-generator, an archive or an image build that reads the docs root reads the page too, per the same
-section of `shared/run-trace.md`.
+generator, an archive or an image build that reads the docs root reads the page too, as What the
+ignore file does not cover in `shared/run-trace-details.md` says of traces.
 
 ### Front matter
 

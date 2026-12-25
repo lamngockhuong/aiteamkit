@@ -64,10 +64,12 @@ tài khoản của team trong `CODEOWNERS`. `design-sources.md` quy định các
 đó, `estimate` lấy căn cứ ước lượng phần QA. `plain-writing.md` hướng dẫn viết phần lời của báo cáo
 cho người chưa mở file nào được dẫn. `independent-challenge.md` là giao ước giữa `design-doc` và
 `plan`, về cách đưa bản nháp cho các agent chưa biết gì đọc và phản biện. `state-signals.md` chứa
-các dòng mà `help` và `orchestrate` đọc để biết một phần việc cần gì tiếp theo. `secret-scan.md` là
-phép quét giá trị bí mật duy nhất, kèm danh sách file không được đọc theo quy tắc 9.
+các dòng mà `help` và `orchestrate` đọc để biết một phần việc cần gì tiếp theo. `secret-scan.sh` là
+phép quét giá trị bí mật duy nhất; `secret-scan.md` nói cách chạy nó, kèm danh sách file không được đọc
+theo quy tắc 9.
 `review-fix-loop.md` là vòng review mà `implement`, `fix` và `orchestrate` chạy trên chính thay đổi
-của mình. `run-trace.md` quy định những gì mỗi lần chạy để lại cho `tailor` đọc.
+của mình. `run-trace.md` quy định những gì mỗi lần chạy để lại cho `tailor` đọc, còn
+`run-trace-details.md` giữ các trường hợp hiếm.
 `device-sessions.md` quy định `verify` và `run-cases` làm gì trên thiết bị khi client là một app.
 `before-after-evidence.md` hướng dẫn `fix`, `verify` và `run-cases` cho thấy hệ thống trước và sau
 một thay đổi. `project-profile.md` mô tả `.atk/profile.md`, file nằm trong dự án đích chứ không nằm

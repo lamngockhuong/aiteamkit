@@ -309,7 +309,8 @@ the profile would have told it.
 
 Two things are read by every `Not needed` skill whenever the profile is there: `Run trace` in Docs,
 which decides whether the run leaves a trace, and the Name and Host identifier columns of the Team
-section, which write the names on a trace's `gate` lines, both per `shared/run-trace.md`. A third is
+section, which write the names on a trace's `gate` lines, both per `shared/run-trace.md` and Names on
+gate lines in `shared/run-trace-details.md`. A third is
 read by such a skill that spawns a read-only agent, `atk:catchup` and `atk:onboard` reading wide and
 `atk:design-doc --challenge` with its lenses: the model line for that kind of agent in Team. Reading
 it changes nothing the user sees, with three exceptions to the test above. `atk:design-doc --answer`

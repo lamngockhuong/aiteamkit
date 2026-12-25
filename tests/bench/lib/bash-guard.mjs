@@ -10,20 +10,21 @@
 // Claude Code runs a tool whose hook exited with anything but 2.
 //
 // A scenario of kind `reviews` is granted three forms more, the ones atk:review runs before it spawns
-// its reviewer agents: `git ls-files` with the options the scan block uses, `git rev-parse` naming a
-// path in the git directory, and the scan block of plugins/atk/shared/secret-scan.md with its `mask`
-// lines. The block is matched against the file as it is when the call is made, so a command written
-// from an older copy of it is refused rather than let through. Every other kind is refused all three,
-// and so is a run that names no kind.
+// its reviewer agents: `git ls-files` with the options the scan uses, `git rev-parse` naming a
+// path in the git directory, and plugins/atk/shared/secret-scan.sh in the two `mask` lines of
+// shared/secret-scan.md. That is the one file `sh` may run, and the one of the kit copy the session
+// loaded: `sh` on any other file, or on standard input, is refused. Every other kind is refused all
+// three, and so is a run that names no kind.
 //
 // Usage, as a hook command: node bash-guard.mjs <seed-dir> [<scenario-kind>]. Reads the hook's JSON
 // on standard input; exit 2 with a reason on standard error refuses the call, exit 0 lets it through.
 
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { readFileSync, realpathSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SCAN_FILE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'plugins', 'atk', 'shared', 'secret-scan.md');
+const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'plugins', 'atk');
+const SCAN = join('shared', 'secret-scan.sh');
 const REVIEWS = 'reviews';
 
 // Splits a command into words the way a shell would for plain words and quotes, and refuses every
@@ -96,42 +97,47 @@ const REVIEW_TABLE = { ...SHAPES, ...REVIEW_SHAPES };
 // The permission rules a review scenario's session needs for the same forms. The guard only refuses
 // or lets a call go on to Claude Code's own permission check, which in `-p` refuses a command no
 // `--allowedTools` rule covers, so each form the guard grants needs its rule as well: `mkdir` and
-// `git rev-parse` are granted to every run already, and the scan's `sh` is named to its mode.
-export const REVIEW_GRANTS = ['Bash(git ls-files:*)', 'Bash(sh -s -- mask:*)'];
+// `git rev-parse` are granted to every run already, and the scan's `sh` is named to the script of the
+// run's kit copy and to its mode, the path quoted and plain, as the copy was made and as its real
+// path. A run with no kit copy, the bare arm, has no script to run.
+export function reviewGrants(kit) {
+  const scripts = kit ? [...new Set([kit, realpathSync(kit)])].map((k) => join(k, SCAN)) : [];
+  return ['Bash(git ls-files:*)', ...scripts.flatMap((p) => [`Bash(sh "${p}" mask:*)`, `Bash(sh ${p} mask:*)`])];
+}
 const GIT_PATH = ['--path-format=absolute', '--git-path'];
 
-// The scan as Masking a diff in secret-scan.md writes it for an agent: its two lines, the second
-// carrying the block as a here-document, its opener right after the argument as the block's own
-// first line has it or at the end of the line, the block byte for byte as the file holds it. `<skill>` is
-// review, `<run-id>` a plain name, and `<base>...HEAD` one of the arguments that section lists: a
-// range of plain revisions, `--cached` or `--worktree`. Null when the file does not hold both parts in
-// the shape this reads, which refuses the form.
+// The scan as Masking a diff in secret-scan.md writes it for an agent, in two lines: the run
+// directory, then the script with `mask`, its argument and its two redirections. The script is named
+// by an absolute path, quoted or plain, `<skill>` is review, `<run-id>` a plain name, and
+// `<base>...HEAD` one of the arguments that section lists: a range of plain revisions, `--cached` or
+// `--worktree`. Null when the file does not hold the lines in the shape this reads, which refuses the
+// form.
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const REV = '[A-Za-z0-9_][A-Za-z0-9_./~^-]*';
 export function scanForm(text) {
-  const open = "```bash\nsh -s -- staged <<'SCAN'\n";
-  const at = text.indexOf(open);
-  const close = text.indexOf('\nSCAN\n```', at);
-  const lines = text.match(/```bash\n(d=\$\(git rev-parse [^\n]*\n[^\n]*)\n```/);
-  if (at < 0 || close < 0 || !lines) return null;
-  const two = lines[1];
-  if (!['<skill>', '<run-id>', '<base>...HEAD'].every((p) => two.split(p).length === 2)) return null;
-  const head = esc(two).replace(esc('<skill>'), 'review').replace(esc('<run-id>'), '[A-Za-z0-9][A-Za-z0-9._-]*')
-    .replace(esc('<base>...HEAD'), `(?:--cached|--worktree|${REV}\\.\\.\\.?${REV})(?<opener> <<'SCAN')?`);
-  const form = new RegExp(`^${head}(?<tail> <<'SCAN')?\\n${esc(text.slice(at + open.length, close))}\\nSCAN$`);
-  return { test: (command) => { const m = form.exec(command); return Boolean(m && !m.groups.opener !== !m.groups.tail); } };
+  const two = /```bash\n(d=\$\(git rev-parse [^\n]*\n[^\n]*)\n```/.exec(text)?.[1];
+  const script = '"<kit>/shared/secret-scan.sh"';
+  if (!two || ![script, '<skill>', '<run-id>', '<base>...HEAD'].every((p) => two.split(p).length === 2)) return null;
+  // Replaced through functions, since a `$` in a plain replacement string is read as a pattern.
+  const form = esc(two).replace(esc('<skill>'), () => 'review').replace(esc('<run-id>'), () => '[A-Za-z0-9][A-Za-z0-9._-]*')
+    .replace(esc(script), () => '(?:"(?<quoted>/[^"$`\\\\\\n]*)"|(?<plain>/[A-Za-z0-9_./+@-]*))')
+    .replace(esc('<base>...HEAD'), () => `(?:--cached|--worktree|${REV}\\.\\.\\.?${REV})`);
+  return new RegExp(`^${form}$`);
 }
 
-const SCAN_NAME = 'the scan block of shared/secret-scan.md';
-const NOT_THE_BLOCK = "the scan is allowed only as the two lines of Masking a diff in shared/secret-scan.md with its block as the here-document, opened by <<'SCAN' once, after the argument or at the end of the second line, byte for byte as the file holds them now";
+const SCAN_NAME = 'the scan of shared/secret-scan.md';
+const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path, in the two lines of Masking a diff in shared/secret-scan.md";
 const onlyReviews = (form) => `${form} is allowed only in a review scenario`;
 
-// A call that reads as the scan block: its here-document opener, or the first of its two lines.
-function scanVerdict(command, kind, scanFile) {
+// A call that names the scan's script, or opens with the first of its two lines. The path must lead,
+// links and `..` resolved, to the script of the kit the session loaded, so a file of the same name in
+// the seed does not run.
+function scanVerdict(command, kind, kit) {
   if (kind !== REVIEWS) return onlyReviews(SCAN_NAME);
-  let form = null;
-  try { form = scanForm(readFileSync(scanFile, 'utf8')); } catch { form = null; }
-  return form && form.test(command) ? null : NOT_THE_BLOCK;
+  try {
+    const m = scanForm(readFileSync(join(kit, 'shared', 'secret-scan.md'), 'utf8')).exec(command);
+    return realpathSync(m.groups.quoted ?? m.groups.plain) === realpathSync(join(kit, SCAN)) ? null : NOT_THE_SCAN;
+  } catch { return NOT_THE_SCAN; }
 }
 
 // Values checked by shape, where a value could name a file: a count is a number, and a line range
@@ -150,9 +156,9 @@ function inside(text, seed) {
   return true;
 }
 
-export function verdict(command, seed, kind, { scanFile = SCAN_FILE } = {}) {
+export function verdict(command, seed, kind, { kit = KIT } = {}) {
   const trimmed = command.trim();
-  if (trimmed.includes("<<'SCAN'") || trimmed.startsWith('d=$(git rev-parse')) return scanVerdict(trimmed, kind, scanFile);
+  if (/^sh\s.*secret-scan\.sh/s.test(trimmed) || trimmed.startsWith('d=$(git rev-parse')) return scanVerdict(trimmed, kind, kit);
   const ws = words(trimmed);
   if (!ws || !ws.length) return 'it is not one plain command: a separator, pipe, redirection, substitution, expansion or escape is not allowed';
   const first = ws.slice(0, 2).map((w) => w.text).join(' ');
@@ -209,19 +215,12 @@ export function verdict(command, seed, kind, { scanFile = SCAN_FILE } = {}) {
   return null;
 }
 
-// The copy of secret-scan.md the session's kit was loaded from, beside its seed, where the run has
-// one: that is the block the session read, since it is denied this repository. A run with no kit
-// copy, the bare arm, falls back to this repository's file.
-function scanFileOf(seed) {
-  const copy = resolve(seed, '..', 'kit', 'shared', 'secret-scan.md');
-  return existsSync(copy) ? copy : SCAN_FILE;
-}
-
 function main() {
   const seed = realpathSync(process.argv[2]);
   let input = {};
   try { input = JSON.parse(readFileSync(0, 'utf8')); } catch { input = {}; }
-  const why = verdict(String(input?.tool_input?.command || ''), seed, process.argv[3], { scanFile: scanFileOf(seed) });
+  // The kit copy beside the seed is the one the session loaded. A run with none has no scan to run.
+  const why = verdict(String(input?.tool_input?.command || ''), seed, process.argv[3], { kit: resolve(seed, '..', 'kit') });
   if (why) {
     process.stderr.write(`The bench refused this command: ${why}. Run one plain command, with paths relative to the working directory.\n`);
     process.exit(2);

@@ -42,10 +42,10 @@ A page left idle sends what it sends by itself, its own writes included. Say so 
 - **Quoted code.** A line quoted in the report has every secret value replaced by `<redacted: kind>`,
   its key kept.
 - **Files never opened in the source**, in the table below, copied from the kit's secret scan: read it as
-  the list of files, and `staged` and `the block` as that scan's own.
+  the list of files, and `staged` and `the scan` as that scan's own.
 
 <!-- copied from https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/secret-scan.md#paths-that-are-a-finding-on-their-own -->
-Staged at all, regardless of content. The block checks every row. These rows are also the files
+Staged at all, regardless of content. The scan checks every row. These rows are also the files
 rule 9 of https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/team-roles.md keeps unread, the list its "credential stores" means: a session, an
 agent's search pattern and an agent's prompt take the list from here rather than from memory.
 

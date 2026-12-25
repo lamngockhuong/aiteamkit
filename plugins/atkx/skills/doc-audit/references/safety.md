@@ -22,7 +22,7 @@ audited, the code and sources they are checked against, the agents' returns, and
 ## 1. The files never opened
 
 <!-- copied from https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/secret-scan.md#paths-that-are-a-finding-on-their-own -->
-Staged at all, regardless of content. The block checks every row. These rows are also the files
+Staged at all, regardless of content. The scan checks every row. These rows are also the files
 rule 9 of https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/team-roles.md keeps unread, the list its "credential stores" means: a session, an
 agent's search pattern and an agent's prompt take the list from here rather than from memory.
 

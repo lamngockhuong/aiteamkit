@@ -41,7 +41,7 @@ built per job, since the way and the piece change them. In this order:
    host takes in anything the job writes.
 5. **What is never run.** The commands under Masking a diff in `shared/secret-scan.md` that print a
    patch or a file's content unmasked, quoted from there, and that a diff the job needs goes through
-   that file's `mask` block.
+   the `mask` mode of `shared/secret-scan.sh`, the command written out with the script's absolute path.
 6. **Stops.** The gate rule of Agents that write in `shared/host-capabilities.md`, written out for
    the agent, which cannot open it. In a pane the job asks in its pane and waits. As a subagent it
    writes the question to its result file word for word, with the person the skill names, and
