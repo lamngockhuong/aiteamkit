@@ -512,8 +512,9 @@ một báo cáo ghi rõ đã kiểm tra gì, chưa kiểm tra gì. Trong lúc ch
 `docs/derived/fix/` ghi từng giả thuyết đã chứng minh hay đã loại, để khi chạy tiếp không phải thử
 lại và cũng không đếm lại từ đầu giới hạn ba giả thuyết.
 
-**Dùng khi.** Có bug report, test đang đỏ, endpoint hay màn hình bị hỏng, hoặc một cuộc điều tra cần
-kết thúc bằng lời giải thích chứ không phải phỏng đoán.
+**Dùng khi.** Có bug report, test đang đỏ, endpoint hay màn hình bị hỏng, chức năng chạy đúng nhưng
+quá chậm, hoặc một cuộc điều tra cần kết thúc bằng lời giải thích chứ không phải phỏng đoán. Với lỗi
+chậm, skill đo cả trước lẫn sau khi sửa và chỉ giữ thay đổi nào nhanh hơn rõ rệt.
 
 **Không dùng khi.** Production đang sập: khi đó `atk:incident` điều phối việc ứng phó, và skill này
 chỉ là một phần trong đó. Hoặc chẳng có gì hỏng, chỉ là code khó coi, mà như vậy thì không phải lỗi.

@@ -498,8 +498,9 @@ and a report saying what was checked and what was not. While it runs,
 a progress log under `docs/derived/fix/` records each hypothesis proved or ruled out, so a resumed
 run neither repeats them nor resets its count of three.
 
-**Use when.** A bug report, a failing test, a broken endpoint or screen, or an investigation that has
-to end in an explanation rather than a guess.
+**Use when.** A bug report, a failing test, a broken endpoint or screen, something that works but is
+too slow, or an investigation that has to end in an explanation rather than a guess. Slowness is
+measured before and after, and a change stays only when it is clearly faster.
 
 **Do not use when.** Production is down right now: `atk:incident` runs the response, and this skill
 fits inside it. Or nothing is broken and the code is merely unpleasant, which is not a defect.

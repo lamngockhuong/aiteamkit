@@ -119,6 +119,10 @@ reproduction. The offer stands under `--investigate-only` too, since that run ch
 its report and its trace. This skill itself still starts nothing and sends nothing to the
 environment.
 
+When the symptom is slowness, read `references/slow-symptom.md` now: measure before any change, take
+the target from the spec or the ticket, and find the costliest part by measuring. From here on that
+measurement is the captured reproduction.
+
 The step has a ceiling of three hypotheses per defect, counted across the whole run, a resume
 included, per Progress log in `shared/artifact-paths.md`. Past the third the investigation stops
 and hands over the four things `references/investigate.md` lists under the ceiling, the last of
@@ -153,6 +157,9 @@ them in the report is the right way to carry them forward.
 Where the defect is in a rule an agent follows, the smallest change is the narrowest form
 `shared/review-fix-loop.md` names, and the report says which form it took.
 
+For slowness, make one change at a time; the table under One change at a time in
+`references/slow-symptom.md` decides whether each one stays.
+
 When the cause cannot be fixed safely without a wider change, say so before making it, with what the
 wider change touches. A refactor introduced quietly inside a fix is the change that makes a revert
 impossible on the day it is needed.
@@ -171,6 +178,9 @@ the fix and put both in section 6c of the report, in the same form, once the sta
 a watcher that reloaded, or the person's word that they restarted it; otherwise the row says the
 stack was not restarted on the fix. A build or type error takes the compiler's output as its pair,
 and a row with neither says why.
+
+For slowness, that re-run is the measurement taken after the last kept change, compared with the
+target, per `references/slow-symptom.md`; it is taken again only where the code has changed since.
 
 Then walk the blast radius from the investigation: every other caller of the code that changed.
 Run what covers them. State plainly what could not be verified and why. An unverified area named in
@@ -194,7 +204,7 @@ reverted on the day it has to be.
 Afterwards, re-run the narrowest check that covers what it touched, and the captured reproduction
 again. A clean-up that breaks either is reverted rather than debugged, and the report says it was.
 
-Nothing runs here under `--investigate-only` or when the intent check stopped the work, since no
+Nothing runs here under `--investigate-only` or when the run stopped with no change kept, since no
 file changed.
 
 ### 6. Review and fix
@@ -235,7 +245,8 @@ report rather than waits for.
 
 `--no-review` skips the call and its draft, not the document check above and not the fact: the
 report says the fix went out unreviewed and names who must review it before merge. Nothing runs here
-under `--investigate-only`, when the intent check stopped the work, or when the hypothesis ceiling did.
+under `--investigate-only`, or when the run stopped with no change kept: at the intent check, at the
+hypothesis ceiling, or because slowness could not be measured.
 
 ### 7. Report and finalize
 
@@ -305,7 +316,10 @@ yes per `shared/finalize-steps.md`, which also holds what this skill must not do
 - [ ] The intent check ran, and a contradiction stopped the work rather than being noted afterwards.
 - [ ] The change is the smallest one that removes the cause, and anything else found is listed, not
       done.
-- [ ] The captured reproduction was re-run and no longer reproduces.
+- [ ] The captured reproduction was re-run and no longer reproduces. For slowness instead: it was
+      measured before any change and after each one, every change kept passed the table in
+      `references/slow-symptom.md`, and the report gives both numbers and says whether the target was
+      met.
 - [ ] Where section 6 was written, section 6c shows each fixed behaviour before and after in the same
       form, with the verbatim output below its table and one pair in `In short`, or the reason a row
       has none.

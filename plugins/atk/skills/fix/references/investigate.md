@@ -136,7 +136,9 @@ The handover carries four things and is not complete without the fourth:
 4. The name of the person who has to look, from the `Team` section of `.atk/profile.md`.
 
 The working tree is untouched, because no change was allowed before the cause was proven and it
-never was. `--investigate-only` does not alter any of this: that flag ends the run after the intent
+never was. The one case that differs is a change already kept under `references/slow-symptom.md`: it
+stays, whether the ceiling or the intent check of the next change stopped the run, and the run goes
+on with it from step 4 of `SKILL.md`, the handover or the question beside it. `--investigate-only` does not alter any of this: that flag ends the run after the intent
 check, Step 6 of this file and step 2 of `SKILL.md`, in every case, and the ceiling decides only whether the report carries a cause or a list of what is not
 the cause.
 
