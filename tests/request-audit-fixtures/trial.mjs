@@ -58,9 +58,12 @@ async function browser() {
     const send = (method, params = {}) => new Promise((r) => (waiting.set(++id, r), socket.send(JSON.stringify({ id, method, params }))))
     await send('Network.enable')
     return {
-      list: () => {
+      list: (page) => {
         const file = join(dir, `list-${++count}.txt`)
         writeFileSync(file, list.join('\n'))
+        const p = spawnSync('node', [join(scripts, 'request-table.mjs'), '--fold', file, '--page', page], { encoding: 'utf8' })
+        if (p.status) throw new Error(p.stderr)
+        written.push(file)
         return file
       },
       go: (url) => send('Page.navigate', { url }),
@@ -135,7 +138,7 @@ async function polling(turn) {
   await sleep(Number(idle) * 1000)
   const still = await read(tab, 'idle', true, Number(idle))
   const entries = await tab.run("performance.getEntriesByType('resource').length")
-  const r = table([load.file, still.file], '--condition', 'app=polling', '--network', tab.list(), '--page', board.url)
+  const r = table([load.file, still.file], '--condition', 'app=polling', '--network', tab.list(board.url))
   const { doc } = still.value
   const all = load.value.rows.length + load.value.otherFiles + still.value.rows.length + still.value.otherFiles
   check(still.value.to - still.value.from === Number(idle) * 1000, `polling ${turn}: the idle window is ${idle} s to the millisecond`)
@@ -184,7 +187,7 @@ async function action() {
   await sleep(5000)
   files.push((await read(tab, 'idle', true)).file)
   check(table(files).verdict.startsWith('quiet as far as the page shows'), 'action: before use and without the list, quiet is not concluded')
-  const quiet = table(files, '--network', tab.list(), '--page', shop.url)
+  const quiet = table(files, '--network', tab.list(shop.url))
   check(quiet.verdict.startsWith('quiet, with 2 control'), `action: before use, "${quiet.verdict}"`)
   for (const text of ['s', 'sh', 'sho', 'shoe', 'shoes']) {
     await tab.run(`q.value = '${text}', q.dispatchEvent(new Event('input')), 1`)
@@ -198,7 +201,7 @@ async function action() {
   await tab.run('next.click(), 1')
   await sleep(1200)
   files.push((await read(tab, 'load')).file)
-  const used = table(files, '--steps', 'action:search=5', '--network', tab.list(), '--page', shop.url)
+  const used = table(files, '--steps', 'action:search=5', '--network', tab.list(shop.url))
   const page = used.moments.reduce((a, m) => a + m.requests, 0)
   const unseen = used.onlyInNetworkList.reduce((a, n) => a + n.list - n.page, 0)
   const received = shop.log.filter((e) => e.path.startsWith('/api/')).length
@@ -219,7 +222,7 @@ async function plain() {
   await sleep(1500)
   const first = await read(tab, 'load')
   await sleep(5000)
-  const nothing = table([first.file, (await read(tab, 'idle', true)).file], '--network', tab.list(), '--page', about.url)
+  const nothing = table([first.file, (await read(tab, 'idle', true)).file], '--network', tab.list(about.url))
   const received = about.log.filter((e) => e.path.startsWith('/api/')).length
   check(nothing.verdict === 'quiet, and no control on the page' && received === 0, `static: "${nothing.verdict}", server ${received}`)
   await tab.close()

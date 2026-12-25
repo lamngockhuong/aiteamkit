@@ -8,8 +8,7 @@
 // page, so no URL, id or parameter value leaves it. --seconds ends the read that long after the one
 // before it, however late it is taken, so two runs hold the same window; what came later goes to the
 // next read. A read of between holds what no moment is asked about, so that the next one starts clean.
-// --again prints a short form for a page that
-// already holds the collector; when the page was reloaded or left it answers { reinstall: true }, and
+// --again prints a short form for a page that already holds the collector; when the page was reloaded or left it answers { reinstall: true }, and
 // the full form has to be sent again.
 //
 // Where the numbers come from, and what guards them:
@@ -73,6 +72,7 @@ export async function pageCollector(name, words, moment, seconds) {
         page: name(location.href.split(/[?#]/)[0], location.href, words),
         from: s.from,
         to,
+        asked: length || null,
         naming: words.length ? 'words' : 'shape',
         names,
         // [name, address number, start ms, duration ms, bytes or null, status, 1 when not from the server]

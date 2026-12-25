@@ -8,6 +8,8 @@ written, and at its step 9.
 1. **The directory**: `<docs root>/derived/request-audit/<YYMMDD-HHMM>-<slug>/`, the time the run
    started and a slug from the app's name, never from its host. The docs root is the one the Docs
    section of `.atk/profile.md` names, `docs/` without a profile. When it exists, take `-2`, `-3`.
+   The repository is the one this session runs in, also when `--code` names another: nothing is written
+   in the code that is only read.
 2. **Inside the repository**: resolve the real path of the nearest part that exists, links included, and
    confirm it is under what `git rev-parse --show-toplevel` prints.
 3. **The ignore file**: where `derived/request-audit/.gitignore` is missing, create it holding the line
@@ -60,14 +62,20 @@ that the difference belongs to all of them together>
 <only when idle showed a period and the project has browser tests: the limits the table printed; then:
 write the numbers in the test and never read them from the app's own constants, or a shorter period
 moves its own limit; raise one only in the change that means to ask more; the test counts requests and
-says nothing about CPU>
+says nothing about CPU; when a proposal here is accepted, take the limits from a measurement made after
+it, or the test allows today's waste>
+
+## Also seen
+
+<only when there is one: a token or a person's data in an address or the source, a write that fails unseen>
 
 ## Not measured
 
 <each thing left out and why, and each question with the person who can answer it>
 ```
 
-Leave a section out when it has nothing to say, `Not measured` excepted. Write for a reader who has
+Leave a section out when it has nothing to say, `Not measured` excepted. Write the prose in the
+language the person asked in; the headings and the table stay as they are. Write for a reader who has
 opened none of the files: say what a user of the app would notice before naming an API. The next steps
 are `atk:plan` for a change that touches an API's contract, and `atk:implement` for the rest; both need
 `atk`, so name them only when they are in the host's skill list, and otherwise say the author does it.

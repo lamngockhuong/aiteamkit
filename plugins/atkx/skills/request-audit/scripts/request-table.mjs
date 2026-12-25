@@ -2,14 +2,17 @@
 // Counts what collect.mjs read, or a HAR file, per moment and API, and compares two measurements.
 // It opens the files it is given and no address, and prints API names and figures only.
 //
-//   node request-table.mjs <read.json>... [--network <file>]... --page <url> [--steps action:<name>=<n>] [options]
+//   node request-table.mjs --fold <file|-> --page <url> [--words a,b,c] [--out <list.json>]
+//                                    turns a browser tool's request list, in place or from standard
+//                                    input into --out, into names; no other form takes a raw list
+//   node request-table.mjs <read.json>... [--network <list.json>]... [--steps action:<name>=<n>] [options]
 //   node request-table.mjs --har <file> --moment <moment> [--seconds <n>] [--page <url>] [options]
-//   node request-table.mjs --network <file> [--since <file>] --moment <moment> --seconds <n> --page <url> [options]
+//   node request-table.mjs --network <list.json> [--since <list.json>] --moment <moment> --seconds <n> [options]
 //                                    --since is the same list saved when the moment began
 //   node request-table.mjs --compare <before.json> <after.json>
 //   node request-table.mjs --report-dir
 //
-// options: --condition <key>=<value> (repeatable), --words a,b,c (HAR and network list only),
+// options: --condition <key>=<value> (repeatable), --words a,b,c (with --har and --fold only),
 //          --out <result.json>, which is never replaced
 //
 // Exit codes: 0 counted; 1 refused, a read that does not add up or conditions that differ; 2 usage.
@@ -50,6 +53,7 @@ function parseArgs(argv) {
     const a = args.shift()
     if (a === '--report-dir') o.reportDir = true
     else if (a === '--compare') o.compare = [value(a), value(a)]
+    else if (a === '--fold') o.fold = value(a)
     else if (a === '--har') o.har = value(a)
     else if (a === '--network') o.networks.push(value(a))
     else if (a === '--since') o.since = value(a)
@@ -241,30 +245,60 @@ function summarize(g, steps) {
   }
 }
 
-// The browser tool's own request list, any format holding a method and an address on one line, one
-// file per page it was saved on
-function readNetwork(files, page, words, pages) {
-  const counts = new Map()
-  let cut = false
-  for (const file of files) {
-    let lines = 0
-    for (const line of text(file).split('\n')) {
-      const m = line.match(/\b(GET|POST|PUT|PATCH|DELETE)\b\]?\s+(https?:\/\/[^\s"'<>]+)/)
-      if (!m) continue
-      lines++
-      const { pathname } = new URL(m[2])
-      if (/\.(m?js|css|map|png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|html?)$/i.test(pathname)) continue
-      const name = apiName(m[2], page, words)
-      if (m[1] === 'GET' && pages.has(name.split('?')[0])) continue
-      const c = counts.get(name) ?? { name, requests: 0, methods: new Set() }
-      c.requests++
-      c.methods.add(m[1])
-      counts.set(name, c)
+// The browser tool's own request list, any format holding a method and an address on one line, turned
+// into names before anything else is done with it: it holds the ids, parameter values and tokens of
+// every address
+function foldList(o) {
+  if (!o.page) stop(2, '--fold needs --page')
+  if (o.fold === '-' ? !o.out : o.out) stop(2, '--fold - writes to --out, and --fold <file> replaces that file')
+  if (o.out && existsSync(o.out)) stop(2, `${o.out} exists and is not replaced`)
+  const raw = text(o.fold === '-' ? 0 : o.fold)
+  if (raw.trimStart().startsWith('{')) stop(2, `${o.fold}: already folded, or not a list with one request on a line`)
+  const requests = []
+  let lines = 0
+  let other = 0
+  for (const line of raw.split('\n')) {
+    const m = line.match(/\b(GET|POST|PUT|PATCH|DELETE)\b\]?\s+(https?:\/\/[^\s"'<>]+)/)
+    if (!m) {
+      if (/https?:\/\//.test(line)) other++
+      continue
     }
-    // The tools seen keep the last 1000 requests
-    if (lines >= 1000) cut = true
+    lines++
+    if (/\.(m?js|css|map|png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|html?)$/i.test(new URL(m[2]).pathname)) continue
+    requests.push([m[1], apiName(m[2], o.page, o.words)])
   }
-  return { counts, cut }
+  if (!lines && other) stop(1, 'no address in this list has its method in front of it, so it cannot be read; nothing was written')
+  const page = apiName(o.page.split(/[?#]/)[0], o.page, o.words)
+  // The tools seen keep the last 1000 requests
+  const list = { kind: 'request-audit list', v: 1, naming: o.words.length ? 'words' : 'shape', page, cut: lines >= 1000, requests }
+  const body = `${JSON.stringify(list)}\n`
+  if (o.fold === '-') writeFileSync(o.out, body, { flag: 'wx', mode: 0o600 })
+  else writeFileSync(o.fold, body)
+  console.log(`${lines} requests in the list, ${requests.length} of them not a file, kept as names`)
+}
+
+function readList(file) {
+  let v
+  try {
+    v = JSON.parse(text(file))
+  } catch {}
+  if (v?.kind !== 'request-audit list') stop(1, `${file}: a list as the tool gave it holds whole addresses; run --fold on it first`)
+  return v
+}
+
+function readNetwork(files, pages) {
+  const lists = files.map(readList)
+  const naming = [...new Set(lists.map((l) => l.naming))]
+  if (naming.length > 1) stop(1, 'the lists were folded with --words and without; fold them all the same way')
+  const counts = new Map()
+  for (const [method, name] of lists.flatMap((l) => l.requests)) {
+    if (method === 'GET' && pages.has(name.split('?')[0])) continue
+    const c = counts.get(name) ?? { name, requests: 0, methods: new Set() }
+    c.requests++
+    c.methods.add(method)
+    counts.set(name, c)
+  }
+  return { counts, cut: lists.some((l) => l.cut), naming: naming[0], page: lists[0].page }
 }
 
 function readHar(file, o) {
@@ -395,6 +429,7 @@ if (o.reportDir) {
   if (process.platform !== 'win32' && statSync(path).mode & 0o077) stop(2, 'the directory made is readable by others')
   console.log(JSON.stringify({ path }))
 } else if (o.compare) compare(o.compare)
+else if (o.fold) foldList(o)
 else {
   if (o.out && existsSync(o.out)) stop(2, `${o.out} exists and is not replaced`)
   const notes = []
@@ -404,16 +439,15 @@ else {
   let unread = false
   let conditions
   let lists = []
-  const naming = o.words.length ? 'words' : 'shape'
+  if (o.words.length && !o.har) stop(2, '--words is given to collect.mjs and --fold, where the names are made')
   if (o.har) {
     if (o.files.length || o.networks.length) stop(2, '--har is counted alone')
     if (!o.moment) stop(2, '--har needs --moment')
     const har = readHar(o.har, o)
     groups = [har.group]
     notes.push(...har.notes)
-    conditions = { source: 'har', naming }
+    conditions = { source: 'har', naming: o.words.length ? 'words' : 'shape' }
   } else if (o.files.length) {
-    if (o.words.length) stop(2, '--words is given to collect.mjs, which names the requests in the page')
     const reads = o.files.map(readSnapshot)
     const snaps = reads.filter((r) => !r.reinstall)
     if (!snaps.length) stop(1, 'the page was reloaded or left, and no read of it holds requests; send the full collector again')
@@ -422,21 +456,23 @@ else {
     const all = (k) => [...new Set(snaps.map((s) => String(s[k])))].sort().join(', ')
     conditions = { source: 'page', naming: all('naming'), browser: all('browser'), viewport: all('viewport'), visibility: all('visibility') }
     if (snaps.some((s) => s.visibility !== 'visible' || s.hidden)) notes.push('the page was hidden for some of the time, and a hidden page may ask less')
+    for (const s of snaps) if (s.asked && s.to - s.from < s.asked * 1000) notes.push(`${s.page}, ${s.moment}: ${s.asked} s were asked for and the read was taken after ${round((s.to - s.from) / 1000)} s`)
     if (snaps.some((s) => s.frames)) notes.push('the page holds frames, whose own requests are not counted')
     if (snaps.some((s) => s.serviceWorker)) notes.push('a service worker answers for this page, and what it asks by itself is not counted')
     notes.push('not seen by the page: requests of a worker, an open stream, WebSocket messages, a request not yet answered, and one answered with no-store whose answer the page never reads')
     if (o.networks.length) {
-      if (!o.page) stop(2, '--network needs --page')
-      const net = readNetwork(o.networks, o.page, o.words, new Set(groups.map((g) => g.page)))
+      const net = readNetwork(o.networks, new Set(groups.map((g) => g.page)))
+      if (net.naming !== conditions.naming) stop(1, `the reads were named by ${conditions.naming} and the list by ${net.naming}; fold the list with the --words given to collect.mjs`)
       if (net.cut) notes.push("the browser tool's list holds 1000 requests or more, so it may be cut")
       lists = [...net.counts.values()]
     }
   } else if (o.networks.length) {
-    if (!o.moment || !o.page || !o.seconds) stop(2, '--network alone needs --moment, --page and --seconds')
-    const pageName = apiName(o.page.split(/[?#]/)[0], o.page, o.words)
-    const net = readNetwork(o.networks, o.page, o.words, new Set([pageName]))
+    if (!o.moment || !o.seconds) stop(2, '--network alone needs --moment and --seconds')
+    const pageName = readList(o.networks[0]).page
+    const net = readNetwork(o.networks, new Set([pageName]))
     if (o.since) {
-      const before = readNetwork([o.since], o.page, o.words, new Set([pageName]))
+      const before = readNetwork([o.since], new Set([pageName]))
+      if (before.naming !== net.naming) stop(1, 'the lists were folded with --words and without; fold them all the same way')
       for (const [name, b] of before.counts) {
         const c = net.counts.get(name)
         if (c) c.requests -= b.requests
@@ -447,7 +483,7 @@ else {
     const requests = [...net.counts.values()].flatMap((c) => Array.from({ length: c.requests }, () => ({ name: c.name, address: null, start: null, ms: null, bytes: null, status: null, local: false, method: [...c.methods].join(', ') })))
     groups = [{ page: pageName, moment: o.moment, ms: o.seconds * 1000, requests, reasons: net.cut ? ["the browser tool's list holds 1000 requests or more, so it may be cut"] : [], snaps: [] }]
     notes.push("counted from the browser tool's list: no time, size or period")
-    conditions = { source: 'network list', naming }
+    conditions = { source: 'network list', naming: net.naming }
   } else stop(2, 'nothing to count: give the reads of collect.mjs, --har or --network')
 
   const all = groups.map((g) => summarize(g, o.steps[g.moment]))

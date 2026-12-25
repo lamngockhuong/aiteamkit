@@ -32,7 +32,8 @@ A page left idle sends what it sends by itself, its own writes included. Say so 
 ## What never reaches a file or the session
 
 - **Addresses.** `collect.mjs` names requests inside the page, so ids are `{id}` and no parameter value
-  leaves it. Never print `location.href`, a request's address or an entry of the page's list.
+  leaves it. Never print `location.href`, a request's address or an entry of the page's list. The
+  browser tool's own list is folded into names first, per `references/measuring.md`.
 - **Names that are words.** A customer, user or workspace name in a path looks like any other word.
   `--words` keeps it out; without it, look for one before the table is written. The host in an API of
   another origin can carry one as well: write its role instead.
@@ -40,7 +41,8 @@ A page left idle sends what it sends by itself, its own writes included. Say so 
   code.
 - **Quoted code.** A line quoted in the report has every secret value replaced by `<redacted: kind>`,
   its key kept.
-- **Files never opened in the source**, in the table below.
+- **Files never opened in the source**, in the table below, copied from the kit's secret scan: read it as
+  the list of files, and `staged` and `the block` as that scan's own.
 
 <!-- copied from https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/secret-scan.md#paths-that-are-a-finding-on-their-own -->
 Staged at all, regardless of content. The block checks every row. These rows are also the files

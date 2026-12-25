@@ -85,7 +85,7 @@ environment; and a browser session apart from the person's own. Settle the run's
 ### 2. Load and idle
 
 Per `references/measuring.md`: open the page, read once it has settled, leave it alone for 30
-seconds, read again, and save the browser tool's request list. Every read is saved as the tool
+seconds, read again, and save the browser tool's request list, folded into names. Every read is saved as the tool
 returned it. The page's own list stops at 250 entries and is lost when the page is reloaded or left;
 that file says how a read is taken so neither goes unseen.
 
@@ -111,14 +111,16 @@ action that writes needs its own yes, per `references/safety.md`.
 ### 5. Table
 
 Run `node <this skill>/scripts/request-table.mjs` on the saved reads, with the request list and the
-conditions, per `references/measuring.md`; a read of `between` goes in with the rest. Its signs are places to look, not findings. An `UNDERCOUNT`
-line stays in the report beside the figure it belongs to. Exit code 1 is a refusal: read its line,
+conditions, per `references/measuring.md`; a read of `between` goes in with the rest. `--out
+<directory>/result.json` keeps the result once every moment is read. Its signs are places to look, not
+findings. An `UNDERCOUNT` line stays in the report beside the figure it belongs to. Exit code 1 is a refusal: read its line,
 measure again, and never repair a read by hand.
 
 ### 6. Read the code
 
-With the source: for each API with a sign, find the call that makes it and what of the answer is used,
-per `references/findings.md`, and cite it as `path:line`. Without it, the cause is `not known from the
+With the source: for each API with a sign, and each call the table shows without one or does not show at
+all, find what makes it and what of the answer is used, per `references/findings.md`, and cite it as
+`path:line`. Without it, the cause is `not known from the
 address alone`, and the report says so.
 
 ### 7. Server cost
@@ -128,7 +130,7 @@ command when it has one, on a yes, and write `not measured` when it has none.
 
 ### 8. Propose
 
-One of `cut`, `merge`, `split` or `keep` for each API with a sign, per `references/findings.md`, each
+One of `cut`, `merge`, `split` or `keep` for each API with a sign or with waste the code shows, per `references/findings.md`, each
 with its evidence, what it saves in requests, and what it costs. Nothing is proposed from a sign the
 code did not confirm, except as a question.
 
@@ -167,5 +169,6 @@ tracking, from the report.
       a slow one.
 - [ ] Two measurements were compared only through `--compare`, and a drop is not credited to one
       change when several were made.
-- [ ] No cookie, token, parameter value, id or answer body is in any file or in the session's text.
+- [ ] No cookie, token, parameter value, id or answer body is in any file or in the report's summary;
+      the browser tool's list was folded, and printed into the session only where it may be.
 - [ ] No code of the measured project changed.

@@ -23,6 +23,13 @@ const save = (value) => {
   writeFileSync(f, typeof value === 'string' ? value : JSON.stringify(value))
   return f
 }
+// A browser tool's list, as names
+const fold = (raw, ...args) => {
+  const f = save(raw)
+  const p = node('request-table.mjs', '--fold', f, '--page', PAGE, ...args)
+  assert.equal(p.status, 0, p.stderr)
+  return f
+}
 const count = (...args) => {
   const out = join(dir, `r${++files}.json`)
   const p = node('request-table.mjs', ...args, '--out', out)
@@ -145,7 +152,7 @@ try {
   parts.push(await act.read('--moment', 'between', '--again'))
   act.ask('/api/save', 3000)
   parts.push(await act.read('--moment', 'action:save', '--again'))
-  const apart = count(...parts.map(save), '--network', save(`[GET] ${PAGE}api/stats => [200]\n[GET] ${PAGE}api/stats => [200]\n[GET] ${PAGE}api/save => [200]`), '--page', PAGE)
+  const apart = count(...parts.map(save), '--network', fold(`[GET] ${PAGE}api/stats => [200]\n[GET] ${PAGE}api/stats => [200]\n[GET] ${PAGE}api/save => [200]`))
   assert.deepEqual([apart.moments.map((m) => [m.moment, m.requests]), apart.onlyInNetworkList], [[['load', 1], ['action:save', 1]], []])
 
   // A reload or a page left: never a page that seems to ask nothing
@@ -177,7 +184,7 @@ try {
     p.now = 32_000
     return [load, save(await p.read('--moment', 'idle', '--again'))]
   }
-  const list = (...lines) => ['--network', save(lines.join('\n')), '--page', PAGE]
+  const list = (...lines) => ['--network', fold(lines.join('\n'))]
   const still = await quiet(0)
   assert.match(count(...still).verdict, /^quiet as far as the page shows/)
   assert.equal(count(...still, ...list(`1. [GET] ${PAGE} => [200] OK`, `2. [GET] ${PAGE}site.css => [200] OK`)).verdict, 'quiet, and no control on the page')
@@ -186,12 +193,33 @@ try {
   const worker = count(...still, ...list(`reqid=4 GET ${PAGE}api/sync?token=${TOKEN} [success - 200]`, `reqid=5 POST ${PAGE}api/log/${ID} [success - 204]`))
   assert.match(worker.verdict, /^active: only the browser tool's list/)
   assert.deepEqual(worker.onlyInNetworkList.map((n) => [n.methods.join(), n.name]), [['GET', 'api/sync?token'], ['POST', 'api/log/{id}']])
-  assert.equal(count('--network', save(`[GET] ${PAGE}api/a => [200]\n`.repeat(1000)), '--page', PAGE, '--moment', 'idle', '--seconds', '30').moments[0].complete, false)
+  assert.equal(count('--network', fold(`[GET] ${PAGE}api/a => [200]\n`.repeat(1000)), '--moment', 'idle', '--seconds', '30').moments[0].complete, false)
 
   const first = `[GET] ${PAGE}api/a => [200]\n[GET] ${PAGE}api/b => [200]\n`
-  const window = ['--moment', 'idle', '--seconds', '30', '--page', PAGE]
-  assert.deepEqual(count('--since', save(first), '--network', save(`${first}[GET] ${PAGE}api/a => [200]\n`), ...window).moments[0].apis.map((a) => [a.name, a.requests]), [['api/a', 1]])
-  assert.equal(node('request-table.mjs', '--since', save(first), '--network', save(`[GET] ${PAGE}api/a => [200]\n`), ...window).status, 1)
+  const window = ['--moment', 'idle', '--seconds', '30']
+  assert.deepEqual(count('--since', fold(first), '--network', fold(`${first}[GET] ${PAGE}api/a => [200]\n`), ...window).moments[0].apis.map((a) => [a.name, a.requests]), [['api/a', 1]])
+  assert.equal(node('request-table.mjs', '--since', fold(first), '--network', fold(`[GET] ${PAGE}api/a => [200]\n`), ...window).status, 1)
+
+  // The tool's list holds whole addresses: refused until folded, and folded it keeps none of them
+  const whole = `[GET] ${PAGE}api/users/${encodeURIComponent(MAIL)}/orders?token=${TOKEN} => [200]\n[POST] ${PAGE}api/log/${ID} => [200]\n[GET] ${PAGE}api/customers/acme => [200]`
+  const raw = node('request-table.mjs', ...still, '--network', save(whole))
+  assert.equal(raw.status, 1)
+  assert.match(raw.stderr, /run --fold/)
+  assert.doesNotMatch(raw.stderr, /planted|7f3a9c1e|nguyen/)
+  const words = ['--words', 'api,users,orders,log,customers']
+  assert.deepEqual(JSON.parse(readFileSync(fold(whole, ...words), 'utf8')).requests, [['GET', 'api/users/{id}/orders?token'], ['POST', 'api/log/{id}'], ['GET', 'api/customers/{id}']])
+  const piped = join(dir, 'piped.json')
+  assert.equal(spawnSync('node', [join(scripts, 'request-table.mjs'), '--fold', '-', '--page', PAGE, '--out', piped], { input: whole }).status, 0)
+  assert.doesNotMatch(readFileSync(piped, 'utf8'), /planted|7f3a9c1e|nguyen/)
+  // Names made in two ways do not match, so they are not put side by side
+  assert.equal(node('request-table.mjs', ...still, '--network', fold(whole, ...words)).status, 1)
+  // One line without a method is a heading; a list of nothing else is in a form this cannot read, and is
+  // refused, not counted as an empty list
+  assert.equal(node('request-table.mjs', '--fold', save(`${PAGE}api/a 200 GET`), '--page', PAGE).status, 1)
+  // A read taken before its window ended says so
+  const soon = page()
+  soon.now = 4000
+  assert.match(count(save(await soon.read('--moment', 'load', '--seconds', '5'))).text, /5 s were asked for and the read was taken after 4 s/)
 
   // A HAR file: its cookies, headers and bodies stay where they are
   const har = count('--har', join(here, 'sample.har'), '--moment', 'idle', '--seconds', '30')
