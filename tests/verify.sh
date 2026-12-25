@@ -933,7 +933,8 @@ print('OK security history scan under --identities, %d email and host hits, the 
 # and two hosts in one path; an annotated tag with no tagger; a two-label machine name and a ref
 # naming one under --domains, and a push URL; an unborn HEAD with refs, and a HEAD that cannot be
 # listed, neither compared. Every failure is collected and named, and no local part, full host or
-# value reaches either stream of any run
+# value reaches either stream of any run. A bare label looked for in the output holds a letter that is
+# no hex digit, or the hash of a commit made at run time could hold it by chance
 python3 -c "
 import json, os, shutil, stat, subprocess, sys, tempfile
 script = os.path.abspath('plugins/atk/skills/security/scripts/history-scan.mjs')
@@ -941,13 +942,13 @@ nl, e, q, cr, dq = chr(10), chr(61), chr(39), chr(13), chr(34)
 dom = 'zzcorp' + '.com'; R, P = '<redacted: email>@', '<redacted: host>'
 crhost, crip, cfip, dotip, tagip = 'db11.' + dom, '10.11' + '.1.1', '10.12' + '.2.2', '10.14' + '.4.4', '10.13' + '.3.3'
 crsec, tagsec, msgsec, pathsec = 'ghp' + '_ZZCRSEC1', 'ghp' + '_ZZTAGSEC2', 'ghp' + '_ZZMSGSEC3', 'ghp' + '_ZZPATHSEC4'
-sufdir, qhost, qlocal, taghost = 'build03' + '.lan', 'db12.' + dom, 'zzquote' + 'local', 'rel-db13.' + dom
+sufdir, qhost, qlocal, taghost = 'build03' + '.lan', 'db12.' + dom, 'zzquote' + 'local', 'rel-dz13.' + dom
 dothost, dotsuf, mach, machlocal, nas = 'db14.' + dom, 'build04' + '.lan', 'build01' + '.lab', 'zzci' + 'local', 'nas' + '.home'
 pw = ['db2%d.' % i + dom for i in range(1, 6)]; urluser, urlpw, dcname, envlocal = 'zzurl' + 'local', 'zzurl' + 'pw5', 'build05' + '.dc', '.env' + '.local'; siplocal, emlocal, jlocal, jhost = 'zzsip' + 'local', 'zzem' + 'local', 'zzjson' + 'local', 'x1.' + dom
-b6a, b6b = 'db05.' + dom, 'db06.' + dom; pushdom = 'zzpush' + '.org'; afterip = '10.15' + '.5.5'; envhostname = 'db07' + '.lan'
+b6a, b6b = 'dz05.' + dom, 'dz06.' + dom; pushdom = 'zzpush' + '.org'; afterip = '10.15' + '.5.5'; envhostname = 'db07' + '.lan'
 pemhost, keyhost, envmode = 'db08' + '.lan', 'build06' + '.corp', '.env.production' + '.local'
-full = [crhost, crip, cfip, dotip, tagip, afterip, crsec, tagsec, msgsec, pathsec, sufdir, qhost, qlocal, 'db13', dothost, dotsuf, mach, machlocal,
-        siplocal, emlocal, jlocal, jhost, 'db05', 'db06', 'cd@', 'ss@', urluser, urlpw, dcname, envhostname, pemhost, keyhost] + pw
+full = [crhost, crip, cfip, dotip, tagip, afterip, crsec, tagsec, msgsec, pathsec, sufdir, qhost, qlocal, 'dz13', dothost, dotsuf, mach, machlocal,
+        siplocal, emlocal, jlocal, jhost, 'dz05', 'dz06', 'cd@', 'ss@', urluser, urlpw, dcname, envhostname, pemhost, keyhost] + pw
 base_env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
 def writable(fn, path, _):
     os.chmod(path, stat.S_IWRITE); fn(path)
@@ -1013,7 +1014,7 @@ try:
     check(at('q.yml') and all(h['at_head'] == 'present' for h in at('q.yml')), 'S33 a value in single quotes at HEAD read as removed')
     froms = [h.get('from') for h in hits if h['kind'] == 'secret' and h['path'] is None]
     check('message' in froms, 'S32 a secret in a commit message is not said to come from the message')
-    check(any((f or '').startswith('tag message refs/tags/') and 'db13' not in f for f in froms), 'S32 a secret in a tag message is not said to come from the tag, redacted')
+    check(any((f or '').startswith('tag message refs/tags/') and 'dz13' not in f for f in froms), 'S32 a secret in a tag message is not said to come from the tag, redacted')
     notagger = [h for h in hits if h['kind'] == 'host' and h['class'] == 'private address' and h['shape'] == 'tag message']
     check(notagger, 'S23 the message of a tag with no tagger was not read')
     check(notagger and notagger[0].get('from') == 'tag message refs/tags/notagger', 'S32 a host in a tag message is not said to come from the tag')
