@@ -262,7 +262,10 @@ project, to refresh it from what changed and to fall back to it when the tracker
 `skills/estimate/references/comparables-pool.md`. Nothing else reads any of them. Losing a progress
 log costs the ruled-out work, done again, and losing a report costs a set of identifiers, unless a
 `--comment` run posted them, a list of gaps the next review raises again, and the walk of `atk:fix
---findings` on a review never posted, rather than a step in the chain. A team that wants a smaller
+--findings` on a review never posted, rather than a step in the chain. Losing the comparables snapshot
+costs the next run one full read and, while the tracker is down, its fallback. The delivery report is
+rebuilt by running `atk:security --delivery` again, the owner's answers asked again with it, and is
+deleted before a handover by copy or archive. A team that wants a smaller
 repository adds one line to `.gitignore`; a team that wants the copies keeps them. The kit writes no
 other artifact meant to stay untracked. Six derived kinds are never staged whatever the project does
 with the directory: the progress log, held out by a line in the local exclude file, per `shared/progress-log.md`, the rest of its
