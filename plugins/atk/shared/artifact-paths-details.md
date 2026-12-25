@@ -120,7 +120,7 @@ to `docs/adr/` as well.
 ## The exceptions: `init`, `tailor`, and `plan`
 
 Three skills write **artifacts** outside the docs root, for two different reasons. The collaboration
-files below are a separate case and not counted here: they are the project's files rather than this
+files of `atk:convention` are a separate case and not counted here: they are the project's files rather than this
 kit's, and where they go is the host's decision rather than ours.
 
 `atk:init` writes to `.atk/profile.md`, apart from the answer lines `atk:spec` adds beside its kinds
@@ -184,40 +184,6 @@ reports, `plans/reports/` being the usual one, is usually the second of those: i
 own working tree, ignored as often as not, and a Record-group artifact written there is a record the
 rest of the kit believes exists and nobody can read.
 
-## Collaboration files
-
-`atk:convention` may also write `CONTRIBUTING.md`, the pull request template, and `CODEOWNERS`, each
-at the location its host reads, per `shared/host-file-locations.md`, and never into the docs tree
-`shared/artifact-paths.md` governs. They are the project's own collaboration files rather than
-artifacts of this kit: none carries the front matter block, `CODEOWNERS` is not Markdown at all, and
-the persistence groups do not classify them. What they do share with every group is that they are
-**committed**: the team owns them afterwards the way it owns its linter config, and updates them the
-way it updates one. `--out` does not move them, because a host reads them where it reads them and
-nowhere else. `skills/convention/references/collaboration-files.md` holds the rest, including that
-they are offered and picked rather than created.
-
-## The rest of a row
-
-What a row of Default paths in `shared/artifact-paths.md` leaves to the file that owns it:
-
-- `tailor`: a skill name is flattened so a namespace becomes `<namespace>-<skill>` and no name a
-  person typed can write outside the directory.
-- `catchup`: the document-mode page is held out of git by an ignore file holding `*` in its
-  directory, per `skills/catchup/references/document-explainer.md`.
-- `estimate`: two epics estimated in one minute get two names, and two runs that still collide take
-  the next free suffix. `<ticket>` is left out for several tickets, a backlog document, or none. The
-  snapshot is derived and never staged, per `skills/estimate/references/comparables-pool.md`, and
-  stays under the docs root under `--out`, where the next run finds it.
-- `orchestrate`: the run state holds its progress log in the coordinator's tree and one result file
-  per job in that job's worktree, held out of git by an ignore file in `docs/derived/orchestrate/`,
-  per `shared/progress-log.md`.
-- `run-cases`: a recording of a failing case stays in its `media/` directory and is never moved
-  beside the record.
-- `security`: the `--delivery` directory is held out of git by an ignore file holding `*`, confirmed
-  with `git check-ignore -q` before either file is written, and neither file is ever offered to be
-  committed.
-- `help` writes no file because everyone its answer is for is present.
-
 ## Placing a kind
 
 The directory is `docs/records/<kind>/` for a record, `docs/derived/<kind>/` for a derived file, and
@@ -242,8 +208,8 @@ A project that already keeps these kinds at the top level of its docs root keeps
 grouping is the kit's default for an empty tree, not a move to perform on a project that has been
 writing to `docs/design/` for a year, and splitting a directory in half is worse than either shape.
 
-Every file in the first two groups is committed, the same as `.atk/profile.md` and under the same
-two exceptions.
+Every file in the first two groups is committed, the same as `.atk/profile.md`, except
+under the `workspace` shape, where nothing tracks it, and where the repository refuses the file.
 
 Only the first two groups raise the question of an ignored path. A project that has ignored
 `docs/derived/` is doing what the group already allows, so there is nothing to say and nothing to
@@ -299,10 +265,10 @@ log costs the ruled-out work, done again, and losing a report costs a set of ide
 --findings` on a review never posted, rather than a step in the chain. A team that wants a smaller
 repository adds one line to `.gitignore`; a team that wants the copies keeps them. The kit writes no
 other artifact meant to stay untracked. Six derived kinds are never staged whatever the project does
-with the directory: the progress log, held out by a line in the local exclude file, the rest of its
+with the directory: the progress log, held out by a line in the local exclude file, per `shared/progress-log.md`, the rest of its
 run directory by the staging rule of `shared/finalize-steps.md`, or for `atk:orchestrate`'s whole
 run directory by its own ignore file; the run trace, held out by an ignore file in its own
-directory, per `shared/progress-log.md` and `shared/run-trace.md`; the document-mode page of
+directory, per `shared/run-trace.md`; the document-mode page of
 `atk:catchup`, held out by an ignore file holding `*` in that directory, per
 `skills/catchup/references/document-explainer.md`; the comparables snapshot of `atk:estimate`, held
 out by an ignore file in its own directory, per `skills/estimate/references/comparables-pool.md`;
@@ -331,7 +297,7 @@ difference between its zones can sort out of order; nothing else depends on the 
 - **The team hears of an ignored path before the file is written.** A run that discovers it at the
   commit has already made that choice on the team's behalf, and the artifact it wrote is a record the
   rest of the kit believes exists and nobody will ever read.
-- **A reference document carries no `ticket`.** It is updated in place by every change to its subject
+- **A document of a `spec` kind carries no `ticket`.** It is updated in place by every change to its subject
   over the life of the project, so one ticket in its front matter reads as though the whole document
   belonged to that ticket, and a list of them is a history the document does not keep. The ticket links
   to the document instead, and `git log` says which change touched which line.
@@ -348,6 +314,8 @@ difference between its zones can sort out of order; nothing else depends on the 
   `shared/project-profile.md`.
 - **A reference document is not superseded by an update**, since that would leave the project holding two
   files that both claim to describe the same live endpoint.
+- **What replaces an artifact links to it, and the old one says it is superseded**, since two files that
+  both read as current is the failure this prevents.
 - **An approved plan nobody has started is edited in place**, because nothing has been built from it yet,
   and a new directory for every recorded answer would leave a chain of plans for one piece of work.
   `skills/plan/references/answer-mode.md` holds the procedure.
@@ -355,3 +323,37 @@ difference between its zones can sort out of order; nothing else depends on the 
   changes, an answer to its open questions, an option a reviewer asked for, a decision settled in
   review, and a new file for each would leave a chain of designs for one decision with no reviewer sure
   which one is in review. `skills/design-doc/references/answer-mode.md` holds the procedure for answers.
+
+### Collaboration files
+
+`atk:convention` may also write `CONTRIBUTING.md`, the pull request template, and `CODEOWNERS`, each
+at the location its host reads, per `shared/host-file-locations.md`, and never into the docs tree
+`shared/artifact-paths.md` governs. They are the project's own collaboration files rather than
+artifacts of this kit: none carries the front matter block, `CODEOWNERS` is not Markdown at all, and
+the persistence groups do not classify them. What they do share with every group is that they are
+**committed**: the team owns them afterwards the way it owns its linter config, and updates them the
+way it updates one. `--out` does not move them, because a host reads them where it reads them and
+nowhere else. `skills/convention/references/collaboration-files.md` holds the rest, including that
+they are offered and picked rather than created.
+
+### The rest of a row
+
+What a row of Default paths in `shared/artifact-paths.md` leaves to the file that owns it:
+
+- `tailor`: a skill name is flattened so a namespace becomes `<namespace>-<skill>` and no name a
+  person typed can write outside the directory.
+- `catchup`: the document-mode page is held out of git by an ignore file holding `*` in its
+  directory, per `skills/catchup/references/document-explainer.md`.
+- `estimate`: two epics estimated in one minute get two names, and two runs that still collide take
+  the next free suffix. `<ticket>` is left out for several tickets, a backlog document, or none. The
+  snapshot is derived and never staged, per `skills/estimate/references/comparables-pool.md`, and
+  stays under the docs root under `--out`, where the next run finds it.
+- `orchestrate`: the run state holds its progress log in the coordinator's tree and one result file
+  per job in that job's worktree, held out of git by an ignore file in `docs/derived/orchestrate/`,
+  per `shared/progress-log.md`.
+- `run-cases`: a recording of a failing case stays in its `media/` directory and is never moved
+  beside the record.
+- `security`: the `--delivery` directory is held out of git by an ignore file holding `*`, confirmed
+  with `git check-ignore -q` before either file is written, and neither file is ever offered to be
+  committed.
+- `help` writes no file because everyone its answer is for is present.

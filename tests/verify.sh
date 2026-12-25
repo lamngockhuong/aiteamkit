@@ -1458,9 +1458,11 @@ print('OK run-trace example shape')"
 # and the four skills that keep a progress log read progress-log.md. A rule for a rare case goes to
 # run-trace-details.md or artifact-paths-details.md and a note for whoever changes the scan to
 # secret-scan.sh, not to a higher ceiling. The case tables of run-trace.md and artifact-paths.md name
-# sections of their details, and each must be there, as must every section of artifact-paths-details.md
-# and progress-log.md that another file of the plugin cites by name. The ceiling
-# must not be met by cutting a rule every run needs, so the words of those rules are held too, and so
+# sections of their details, and each must be there, and every section of artifact-paths-details.md must
+# be in the table, or no run opens it. A citation written as a section in shared/<file>.md must name a
+# section of artifact-paths-details.md or progress-log.md that is there, and none may still look in
+# artifact-paths.md for one that moved out; a citation worded otherwise is not checked. The ceiling must
+# not be met by cutting a rule every run needs, so the words of those rules are held too, and so
 # is the line ending without which secret-scan.sh does not run
 python3 -c "
 import glob, re
@@ -1475,17 +1477,23 @@ def cases(name, details):
     own = [r for r in rows if not r.startswith('\x60shared/')]
     assert own and set(own) <= set(heads(details)), '%s sends a run to a section %s lacks: %s' % (name, details, sorted(set(own) - set(heads(details))))
     return len(own)
+unopened = set(heads('artifact-paths-details.md')) - set(re.findall(r'\| ([^|\n]+) \|\n', open('plugins/atk/shared/artifact-paths.md').read()))
+assert not unopened, 'no case of artifact-paths.md opens %s' % sorted(unopened)
+moved = tuple(h.split(':')[0] for h in heads('artifact-paths-details.md')) + ('Progress log',)
 sections = cases('run-trace.md', 'run-trace-details.md') + cases('artifact-paths.md', 'artifact-paths-details.md')
 lost = []
 for f in glob.glob('plugins/atk/**/*.md', recursive=True):
-    parts = re.split(r'(?<! is) in \x60shared/(artifact-paths-details|progress-log)\.md\x60', ' '.join(open(f).read().split()))
+    flat = ' '.join(open(f).read().split())
+    lost += ['%s: ...%s in artifact-paths.md' % (f, b[-50:]) for b in flat.split(' in \x60shared/artifact-paths.md\x60')[:-1] if b.endswith(moved)]
+    parts = re.split(r'(?<! is) in \x60shared/(artifact-paths-details|progress-log)\.md\x60', flat)
     for before, name in zip(parts[::2], parts[1::2]):
         if not before.endswith(tuple(h.split(':')[0] for h in heads(name + '.md'))): lost.append('%s: ...%s in %s.md' % (f, before[-50:], name))
-assert not lost, 'a citation names a section that is not there: %s' % lost
+assert not lost, 'a citation, as a section in shared/<file>.md, names one that is not there: %s' % lost
 held = {'run-trace.md': ['Run trace: off', 'git rev-parse --show-toplevel', 'git check-ignore -q <trace path>', 'date +%y%m%d-%H%M', '<redacted: kind>', 'corrected by hand: ',
                          'the single line \x60*\x60', 'never write to it', 'Six kinds, and no others', 'Never write an email address or a handle', 'given in the prompt, no wait'],
         'artifact-paths.md': ['git check-ignore -q <file>', 'Never create a second parallel tree', 'date +%y%m%d-%H%M', 'the next free suffix', 'is not taken by a new artifact', 'is not overwritten',
-                              'is never updated as an existing file', 'Until a record is committed it may still be corrected', '<record path>#<ID>', 'is outside repository', 'status: SUPERSEDED'],
+                              'is never updated as an existing file', 'Until a record is committed it may still be corrected', '<record path>#<ID>', 'is outside repository', 'status: SUPERSEDED',
+                              'wherever the project or \x60--out\x60 puts it', 'Safe to delete, except an only copy', 'Never staged, whatever the project does', 'the team hears it first', 'A document of a \x60spec\x60 kind differs'],
         'progress-log.md': ['git rev-parse --git-path info/exclude', 'git check-ignore -q <log path>', 'no artifact: superseded by <run-id>', 'It never resumes without the answer', '<redacted: kind>', 'git merge-base --is-ancestor <start> HEAD'],
         'secret-scan.md': ['any other exit is a failed scan', 'the scan has not run: stop and say so', 'A search by hand does not stand in for it']}
 for name, words in held.items():

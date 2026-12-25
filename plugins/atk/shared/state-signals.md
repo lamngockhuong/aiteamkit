@@ -20,7 +20,7 @@ Only some artifacts hold up the next skill while they wait for approval. An arti
 it sits in the Reference or Record group of `shared/artifact-paths.md` and is not one of four kinds:
 
 - The evidence for one change, the fix report and the verification record among them, which
-  `shared/artifact-paths.md` sends into the pull request carrying that change. Its approval is the
+  A project that spans several repositories in `shared/artifact-paths-details.md` sends into the pull request carrying that change. Its approval is the
   review of that pull request, so waiting on it before opening the pull request waits forever.
 - A plan. `atk:plan` leaves a plan at `DRAFT` and lets the work start; the Tech Lead gates one only
   by moving it to `IN REVIEW`.

@@ -23,7 +23,7 @@ Not its subject. Its tense.
 
 The same sentence can appear in both and be correct in one and stale in the other, which is why they
 are two files rather than one document that gets edited. Where they live and how they are named is in
-`shared/artifact-paths.md`, under Persistence and under the kinds table. Do not restate either here
+`shared/artifact-paths.md`, under Persistence, the kinds table and Naming. Do not restate either here
 or in a skill.
 
 The table above is the reference document of a project that writes its code first. A project that

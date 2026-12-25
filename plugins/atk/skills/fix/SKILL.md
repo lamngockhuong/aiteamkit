@@ -85,7 +85,7 @@ Then, before anything else, create this run's trace, `<docs root>/derived/traces
 read the kit's `shared/run-trace.md` and do what it says before the file, at each step, and at the close.
 Then read the newest unfinished progress log of this skill for the same defect and offer to resume
 it, asking first when it looks stale, per Taking up an unfinished log in `shared/progress-log.md`. Through the run,
-add an entry to the log each time a hypothesis is proved or ruled out, and for each review round in
+add an entry to the log, held out of git per Path and masked per What it holds in `shared/progress-log.md`, each time a hypothesis is proved or ruled out, and for each review round in
 step 6.
 
 Under `--findings`, and for a pull request URL or a review report given without it, to ask whether

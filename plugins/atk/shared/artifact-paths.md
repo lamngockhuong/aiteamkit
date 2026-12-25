@@ -10,11 +10,12 @@ more; a section with no file beside it is in `shared/artifact-paths-details.md`.
 |------|---------|
 | The profile's `Shape` names member repositories | A project that spans several repositories |
 | The docs root, or a directory in it, is named after a language code, `ja/` or `vi/` | A root partitioned by language |
-| A kind directory, below, holds `conventions.md`, `index.md` or a file with `template` in its name | Files that are not a subject |
+| A kind directory, below, holds `conventions.md`, `index.md`, a file the profile names as a `Template`, or one with `template` in its name | Files that are not a subject |
 | Someone asks why `init`, `tailor` or `plan` writes outside the docs root | The exceptions: `init`, `tailor`, and `plan` |
 | A kind of file has no row below | Placing a kind |
-| Someone asks what a file under `docs/derived/` is for, or what deleting or ignoring it costs | What losing a derived file costs |
+| A file under `docs/derived/` is to be deleted, or someone asks what it is for | What losing a derived file costs |
 | Names are put in order and one carries no time | Sorting dated names |
+| Someone asks why a rule or a row here is as it is | Why the rules are what they are |
 | The skill is `fix`, `verify`, `implement` or `orchestrate`, which keep a progress log | `shared/progress-log.md`, the whole file |
 
 ## Root
@@ -40,9 +41,9 @@ repository root.
 | `catchup` | `docs/derived/catchup/<date>-<ticket>-<slug>.md`; in document mode, a temporary page at `docs/derived/catchup/documents/<date>-<slug>.md`, never offered to be committed |
 | `estimate` | `docs/records/planning/estimate-<date>-<ticket>.md`, `-<ticket>` the epic when the run was given one, the ticket when it was given exactly one, left out otherwise; the comparables snapshot at `docs/derived/estimate/comparables-<tracker>-<project>.tsv`, which `--out` does not move |
 | `design-doc` | `docs/records/design/<date>-<ticket>-<slug>.md`, ADR at `docs/adr/NNNN-<slug>.md`; under `--spike`, `docs/records/design/<date>-<ticket>-spike-<slug>.md` and no ADR |
-| `spec` | One file per subject, per the kinds table below; `docs/api/conventions.md` and `docs/database/index.md` where the kit's template is the shape or the project already keeps one |
+| `spec` | One file per subject, per the kinds table below; `docs/api/conventions.md` (read beside any `api` document) and `docs/database/index.md` where the kit's template is the shape or the project already keeps one |
 | `breakdown` | `docs/records/planning/breakdown-<epic>.md` |
-| `convention` | `docs/standards/`, an `index.md` plus one `<tech>.md` per technology and a `<layer>/<tech>.md` where its rules differ by layer; `docs/conventions.md` where the kit wrote one before; on request `CONTRIBUTING.md`, the pull request template and `CODEOWNERS`, where the host reads them, per `shared/host-file-locations.md`, which `--out` does not move |
+| `convention` | `docs/standards/`, an `index.md` plus one `<tech>.md` per technology and a `<layer>/<tech>.md` where its rules differ by layer, for a project with nothing written; `docs/conventions.md` where the kit wrote one before; on request `CONTRIBUTING.md`, the pull request template and `CODEOWNERS`, where the host reads them, per `shared/host-file-locations.md`, which `--out` does not move |
 | `plan` | `plans/<YYMMDD-HHMM>-<slug>/` at the project root, or where the project's `CLAUDE.md` or `AGENTS.md` keeps plans, holding `plan.md` and one file per phase; under `--review` no plan file, and a report at `docs/derived/reviews/plan-<slug>-<date>.md` |
 | `implement` | The code; its record is the pull request body, with an optional copy at `docs/derived/implementation/<date>-<ticket>-<slug>.md` |
 | `fix` | `docs/records/fixes/<date>-<ticket>-<slug>.md` |
@@ -58,7 +59,7 @@ repository root.
 | `onboard` | `docs/onboarding-<role>.md` under `--role`, `docs/onboarding.md` without it; a defect found in a setup step at `docs/derived/onboarding/setup-defects.md` |
 | `handover` | `docs/records/handover/<date>-<from>-to-<to>.md` |
 
-Media, raw output and scripts of a `fix`, `verify` or `run-cases` run go to
+Recordings, raw output and scripts of a `fix`, `verify` or `run-cases` run go to
 `docs/derived/<skill>/<run-id>/media/`, per `shared/before-after-evidence.md`. `--out <path>`
 overrides the default on every skill but `help`. A project that already keeps a kind at the top level of
 its docs root, `docs/design/` for one, keeps it there: nothing is moved and no directory is split.
@@ -80,12 +81,13 @@ sends none into a directory the project ignores.
 | Group | Which | After the merge |
 |-------|-------|-----------------|
 | Reference | the `spec` kinds, `docs/qa/`, `docs/security/`, `docs/standards/`, `docs/conventions.md`, the onboarding documents, `docs/runbooks/`, `.atk/` | Committed, and updated in place: it says what the project does today, or under `Contract: first` what it is agreed to do, so a stale line is wrong rather than old |
-| Record | everything under `docs/records/`, and the ADRs | Committed, and left alone, per Before writing: it describes a moment |
-| Derived | everything under `docs/derived/` | Safe to delete, and a project may leave it untracked |
+| Record | every kind whose default is under `docs/records/`, wherever the project or `--out` puts it, and the ADRs | Committed, and left alone, per Before writing: it describes a moment |
+| Derived | every kind whose default is under `docs/derived/`, likewise | Safe to delete, except an only copy, such as a `run-cases` run log with no record; a project may leave it untracked |
 
 Never staged, whatever the project does with `docs/derived/`: a progress log and its run directory, a
 run trace, the document-mode page, the comparables snapshot, the delivery report and its detail file,
-and a `media/` directory. The file that owns each says how it is held out of git.
+a `media/` directory, and the `evidence/` of a `run-cases` run until a person confirms it. The file that
+owns each says how it is held out of git.
 
 A plan under `plans/` is checked like the first two groups, below, and superseded like a record.
 
@@ -95,19 +97,20 @@ Where it is ignored, the project's choice wins, but the team hears it first: nam
 before writing, say the artifact will not be staged and will not travel in the pull request, and let
 the team decide whether to track it, put it elsewhere, or write it there anyway. To name the pattern,
 run `git check-ignore -v <file>` afterwards and read its output, never its exit status, which is 0 on
-a path a pattern starting with `!` re-includes. Where the project root belongs to no repository, nothing
-tracks the file either: say so before writing, the same way.
+a path a pattern starting with `!` re-includes. Where the file's directory belongs to no repository,
+nothing tracks it either: say so before writing, the same way.
 
 ## Naming
 
 - `<date>` is `YYMMDD-HHMM`, from `date +%y%m%d-%H%M`, or `Get-Date -UFormat "%y%m%d-%H%M"` on
   Windows PowerShell, in the machine's local time, never guessed. A sprint in the place of
   `<sprint-or-date>` carries no time. `<run-id>` is `<YYMMDD-HHMM>-<slug>`, the time the run started
-  and the slug of its subject.
+  and the slug of its subject, with the next free suffix where that directory exists; `run-cases` adds a
+  handle, per its own file.
 - `<ticket>` is the key: `PROJ-12` as it is, `#12` as `12`, a link as the key it points at, anything
   else flattened to a hyphen. No `#` or `/` reaches a name. With no ticket, `<ticket>-` is left out.
 - `<slug>` is lowercase kebab-case from the title, six words at most. A reference document is named
-  after its subject instead, with no ticket and no date, and keeps the name when the subject grows.
+  after its subject, in kebab-case too, with no ticket and no date, and keeps the name when the subject grows.
 - **A path that already exists is not taken by a new artifact** of a kind that is never written over, a
   record whose name carries the time and a plan directory among them: add the next free suffix, `-2`,
   `-3`, before `.md` or at the end of a directory name.
@@ -133,7 +136,7 @@ ticket: <id or URL, or none>
 ---
 ```
 
-`status` is the approval state and nothing else. A reference document differs, whoever writes it:
+`status` is the approval state and nothing else. A document of a `spec` kind differs, whoever writes it:
 
 - It carries no `ticket`, since many tickets change it. One left in a front matter that is this block
   alone, with the fields its kind adds, is removed; one beside fields of the project's own is kept.
@@ -179,5 +182,4 @@ Two exceptions to these limits:
 
 **To supersede**, any record and any plan: the old file keeps its content, takes `status: SUPERSEDED`
 and links its replacement, and the new one links back and says which decision changed. Planning the
-same work again always needs it, since a new directory never collides with the old one. Two files that
-both read as current is the failure this prevents.
+same work again always needs it, since the new plan gets its own directory.

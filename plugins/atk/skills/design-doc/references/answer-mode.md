@@ -38,7 +38,7 @@ typed the invocation and answers a later turn brought it, and is named instead.
 ## What it reads
 
 A design under `docs/records/design/`, resolved per `shared/artifact-paths.md` with its language
-branch, and the ADR it links when one was written. Without a path, list the designs at `DRAFT` or
+branch, per A root partitioned by language in `shared/artifact-paths-details.md`, and the ADR it links when one was written. Without a path, list the designs at `DRAFT` or
 `IN REVIEW` and ask which one; a run with nobody to ask lists them and stops. Where there is none,
 say so and stop.
 

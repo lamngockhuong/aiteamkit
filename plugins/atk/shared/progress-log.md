@@ -5,7 +5,7 @@ that is compacted or ends resumes from disk instead of repeating what it had alr
 that only has to keep a log out of a commit needs Path alone. `shared/progress-log.md` is
 `../../shared/progress-log.md` relative to a skill file.
 
-Where another file says a skill that keeps a progress log, it means those four, never `atk:run-cases`,
+Where another file says a skill that keeps a progress log, or one this file names, it means those four, never `atk:run-cases`,
 whose run log keeps its own shape and rules, in `skills/run-cases/references/execution.md`. The log is
 not the run trace: a skill that writes one writes a trace as well.
 

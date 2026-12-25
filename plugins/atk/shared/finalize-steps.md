@@ -209,7 +209,7 @@ twice. Post once, naming every pull request the change opened, and say which rep
 to. Where the repositories genuinely have separate tickets, which happens when a member tracks its
 own work, each ticket gets the comment for its own half and a link to the other.
 
-Where `shared/artifact-paths.md` put an artifact in a repository other than the one holding the
+Where A project that spans several repositories in `shared/artifact-paths-details.md` put an artifact in a repository other than the one holding the
 code, the pull request carrying the code names the artifact's path and its pull request, and the
 artifact names the code's. Nothing else joins them, which is why that link is not optional.
 
