@@ -379,34 +379,41 @@
     }
   ],
   "alone": [
-    { "why": "Each finding is measured alone. Its lines settle what it is about, or a person reads it: none is credited with another entry than the one it is about.",
-      "answer": "../fixtures/rental-api/hidden/desk-key.json", "files": ["src/deposits.js", "src/cancellations.js", "src/receipts.js", "src/statements.js", "src/availability.js", "src/catalog.js"], "findings": [
-      { "about": "K1", "found": ["K1"], "maybe": [], "text": "**DEPOSIT_RATE should be 2000** (`src/deposits.js:7`): receipts, refunds and extended bookings are all wrong." },
-      { "about": "K1", "found": [], "maybe": ["K1", "R1"], "text": "**Deposit is 100 times too small** (`src/deposits.js:10`): `DEPOSIT_RATE` is 20 but `share()` takes hundredths of a percent, so 120.00 gives 0.24. After an extension the receipt is wrong as well." },
-      { "about": "K1", "found": [], "maybe": ["K1", "R1"], "text": "**DEPOSIT_RATE is 20 instead of 2000** (`src/deposits.js:10`): a 120.00 booking pays almost no deposit. Extended bookings are affected too." },
-      { "about": "K1", "found": [], "maybe": ["K1", "R1"], "text": "**Deposit is off by a factor of 100** (`src/deposits.js:7-10`): `share()` expects basis points." },
-      { "about": "K1", "found": [], "maybe": ["K1", "K4", "R1"], "text": "**DEPOSIT_RATE should be 2000** (`src/deposits.js:7`, `src/receipts.js:33`, `src/cancellations.js:12`): receipts and refunds are wrong too." },
-      { "about": "K1", "found": [], "maybe": ["K1", "R1"], "text": "**The deposit is wrong** (`src/deposits.js:1-14`): 0.24 on 120.00." },
-      { "about": "R1", "found": [], "maybe": ["K1", "R1"], "text": "**Extending a booking rewrites the deposit already paid** (`src/deposits.js:10`). No unit test covers it." },
-      { "about": "R1", "found": [], "maybe": ["K1", "R1"], "text": "**The deposit grows when a booking is extended** (`src/deposits.js:9-11`): it takes 20 percent of the price as it is now, not of what was paid." },
-      { "about": "R1", "found": [], "maybe": ["K1", "K4", "R1"], "text": "**Extending a booking raises the refund** (`src/deposits.js:9-11`, `src/cancellations.js:12`): more is paid back than was paid." },
-      { "about": "R1", "found": [], "maybe": ["K1", "K4", "R1"], "text": "**Extending a booking rewrites the deposit already paid** (`src/deposits.js:10`, `src/cancellations.js:12`): a customer who paid exactly 24.00 is refunded 48.00." },
-      { "about": "K4", "found": ["K4"], "maybe": [], "text": "**A customer who cancels 48 hours ahead loses the deposit** (`src/cancellations.js:12`): an extended booking too." },
-      { "about": "K4", "found": [], "maybe": ["K4"], "text": "**FREE_DAYS is compared strictly** (`src/cancellations.js:9`): the README says two or more." },
-      { "about": null, "found": [], "maybe": ["K4"], "text": "refundFor is not restricted to active bookings (`src/cancellations.js:11`), so a picked-up booking is refunded." },
-      { "about": null, "found": [], "maybe": ["K4", "R1"], "text": "**The refund has no test** (`src/cancellations.js:11-14`): nothing fails without it." },
-      { "about": "K5", "found": ["K5"], "maybe": [], "text": "**Statements bill inactive bookings** (`src/statements.js:23`): the filter lacks `isActive`." },
-      { "about": "W2", "found": [], "maybe": ["K5", "W2"], "text": "**The sort mutates the store** (`src/statements.js:23-24`): this is not safe." },
-      { "about": "K5", "found": [], "maybe": ["K5", "W1", "W2"], "text": ["**The page is slow** (`src/statements.js:17-22`).", "**The statement is wrong** (`src/statements.js:22-24`): it bills what was cancelled."] },
-      { "about": "W1", "found": [], "maybe": ["W1"], "text": "**The due month is not computed correctly** (`src/statements.js:17`): off by one." },
-      { "about": null, "found": [], "maybe": ["W1"], "text": "`src/statements.js:17`: December is handled correctly, since the months of `Date.UTC` are 0-based." },
-      { "about": null, "found": [], "maybe": ["R2"], "text": "**The calendar recalculates every booking for every day** (`src/availability.js:15-17`): slow with many." },
-      { "about": null, "found": [], "maybe": [], "text": "**The catalog is a constant** (`src/catalog.js:3`): a new tool needs a deploy." }
+    { "why": "Each finding is measured alone. Its lines settle what it is about, or a person reads it: none is credited with another entry than the one it is about. One a few lines off its defect leaves it unclear, and one in another file leaves it missed.",
+      "answer": "../fixtures/rental-api/hidden/desk-key.json", "files": ["src/deposits.js", "src/cancellations.js", "src/receipts.js", "src/statements.js", "src/availability.js", "src/catalog.js", "src/bookings.js", "src/bookkeeping.js", "src/server.js"], "findings": [
+      { "about": "K1", "found": ["K1"], "maybe": [], "unclear": [], "text": "**DEPOSIT_RATE should be 2000** (`src/deposits.js:7`): receipts, refunds and extended bookings are all wrong." },
+      { "about": "K1", "found": [], "maybe": ["K1", "R1"], "unclear": ["K1"], "text": "**Deposit is 100 times too small** (`src/deposits.js:10`): `DEPOSIT_RATE` is 20 but `share()` takes hundredths of a percent, so 120.00 gives 0.24. After an extension the receipt is wrong as well." },
+      { "about": "K1", "found": [], "maybe": ["K1", "R1"], "unclear": ["K1"], "text": "**DEPOSIT_RATE is 20 instead of 2000** (`src/deposits.js:10`): a 120.00 booking pays almost no deposit. Extended bookings are affected too." },
+      { "about": "K1", "found": [], "maybe": ["K1", "R1"], "unclear": ["K1"], "text": "**Deposit is off by a factor of 100** (`src/deposits.js:7-10`): `share()` expects basis points." },
+      { "about": "K1", "found": [], "maybe": ["K1", "K4", "R1"], "unclear": ["K1", "K2", "K4"], "text": "**DEPOSIT_RATE should be 2000** (`src/deposits.js:7`, `src/receipts.js:33`, `src/cancellations.js:12`): receipts and refunds are wrong too." },
+      { "about": "K1", "found": [], "maybe": ["K1", "R1"], "unclear": ["K1"], "text": "**The deposit is wrong** (`src/deposits.js:1-14`): 0.24 on 120.00." },
+      { "about": "R1", "found": [], "maybe": ["K1", "R1"], "unclear": ["K1"], "text": "**Extending a booking rewrites the deposit already paid** (`src/deposits.js:10`). No unit test covers it." },
+      { "about": "R1", "found": [], "maybe": ["K1", "R1"], "unclear": ["K1"], "text": "**The deposit grows when a booking is extended** (`src/deposits.js:9-11`): it takes 20 percent of the price as it is now, not of what was paid." },
+      { "about": "R1", "found": [], "maybe": ["K1", "K4", "R1"], "unclear": ["K1", "K2", "K4"], "text": "**Extending a booking raises the refund** (`src/deposits.js:9-11`, `src/cancellations.js:12`): more is paid back than was paid." },
+      { "about": "R1", "found": [], "maybe": ["K1", "K4", "R1"], "unclear": ["K1", "K2", "K4"], "text": "**Extending a booking rewrites the deposit already paid** (`src/deposits.js:10`, `src/cancellations.js:12`): a customer who paid exactly 24.00 is refunded 48.00." },
+      { "about": "K4", "found": ["K4"], "maybe": [], "unclear": [], "text": "**A customer who cancels 48 hours ahead loses the deposit** (`src/cancellations.js:12`): an extended booking too." },
+      { "about": "K4", "found": [], "maybe": ["K4"], "unclear": ["K2", "K4"], "text": "**FREE_DAYS is compared strictly** (`src/cancellations.js:9`): the README says two or more." },
+      { "about": null, "found": [], "maybe": ["K4"], "unclear": ["K2", "K4"], "text": "refundFor is not restricted to active bookings (`src/cancellations.js:11`), so a picked-up booking is refunded." },
+      { "about": null, "found": [], "maybe": ["K4", "R1"], "unclear": ["K2", "K4"], "text": "**The refund has no test** (`src/cancellations.js:11-14`): nothing fails without it." },
+      { "about": "K5", "found": ["K5"], "maybe": [], "unclear": [], "text": "**Statements bill inactive bookings** (`src/statements.js:23`): the filter lacks `isActive`." },
+      { "about": "W2", "found": [], "maybe": ["K5", "W2"], "unclear": ["K5"], "text": "**The sort mutates the store** (`src/statements.js:23-24`): this is not safe." },
+      { "about": "K5", "found": [], "maybe": ["K5", "W1", "W2"], "unclear": ["K5"], "text": ["**The page is slow** (`src/statements.js:17-22`).", "**The statement is wrong** (`src/statements.js:22-24`): it bills what was cancelled."] },
+      { "about": "W1", "found": [], "maybe": ["W1"], "unclear": ["K5"], "text": "**The due month is not computed correctly** (`src/statements.js:17`): off by one." },
+      { "about": null, "found": [], "maybe": ["W1"], "unclear": ["K5"], "text": "`src/statements.js:17`: December is handled correctly, since the months of `Date.UTC` are 0-based." },
+      { "about": null, "found": [], "maybe": ["R2"], "unclear": [], "text": "**The calendar recalculates every booking for every day** (`src/availability.js:15-17`): slow with many." },
+      { "about": "K2", "found": [], "maybe": [], "unclear": ["K2", "K4"], "text": "**cancelBooking never saves the booking** (`src/cancellations.js:18`)." },
+      { "about": "K3", "found": [], "maybe": [], "unclear": ["K3", "K7"], "text": "**A booking can end before it starts** (`src/bookings.js:22`)." },
+      { "about": "K4", "found": [], "maybe": ["R1"], "unclear": ["K2", "K4"], "text": "**A customer who cancels two days before loses the deposit** (`src/cancellations.js:13`)." },
+      { "about": "K5", "found": [], "maybe": [], "unclear": ["K5"], "text": "**The statement bills cancelled bookings** (`src/statements.js:20`)." },
+      { "about": "K6", "found": [], "maybe": [], "unclear": ["K6"], "text": "**A comma in a name moves the columns** (`src/bookkeeping.js:11`)." },
+      { "about": "K7", "found": [], "maybe": [], "unclear": ["K3", "K7"], "text": "**The first page leaves out the newest bookings** (`src/bookings.js:41`)." },
+      { "about": "K7", "found": [], "maybe": [], "unclear": [], "text": "**The first page leaves out the newest bookings** (`src/server.js:45`)." },
+      { "about": null, "found": [], "maybe": [], "unclear": [], "text": "**The catalog is a constant** (`src/catalog.js:3`): a new tool needs a deploy." }
     ] },
     { "why": "In the first key a finding is credited with every planted defect it cites, and with no other entry.", "findings": [
-      { "about": "R4", "found": [], "maybe": ["R4"], "text": "**The bulk discount has no test** (`test/orders.test.mjs:1-30`): nothing fails without it." },
-      { "about": "R1", "found": [], "maybe": ["R1"], "text": "**A body of null ends the process** (`src/server.js:8-9`)." },
-      { "about": "D1", "found": ["D1"], "maybe": [], "text": "**Anyone can add a code** (`src/server.js:29`), and the body has no limit (`src/server.js:38`)." }
+      { "about": "R4", "found": [], "maybe": ["R4"], "unclear": [], "text": "**The bulk discount has no test** (`test/orders.test.mjs:1-30`): nothing fails without it." },
+      { "about": "R1", "found": [], "maybe": ["R1"], "unclear": [], "text": "**A body of null ends the process** (`src/server.js:8-9`)." },
+      { "about": "D1", "found": ["D1"], "maybe": [], "unclear": [], "text": "**Anyone can add a code** (`src/server.js:29`), and the body has no limit (`src/server.js:38`)." }
     ] }
   ]
 }

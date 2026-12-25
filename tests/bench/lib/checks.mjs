@@ -672,9 +672,10 @@ function classify(f, key) {
   return { settled, ids: idsOf([...planted, ...others]) };
 }
 
-// Recall over the key's defects, the security ones alone where the check says so. A defect that only a
-// finding left to read may name is unclear, not missed, and recallUpTo is the recall if each were found.
-// Precision is given where no finding is left to read, since the lines alone show none to be wrong.
+// Recall over the key's defects, the security ones alone where the check says so. A defect not found is
+// unclear, not missed, while a finding left to read cites a file of it, since a finding may cite a line
+// beside the defect's own; recallUpTo is the recall if each were found. A key with `creditsEachCited`
+// calls none unclear. No figure says how many findings are true: lines alone show none to be wrong.
 // Findings settled on the same defects, or left to read on lines an earlier one cites, count once, since
 // a summary repeats its findings, and every text of one left to read is kept for its reader;
 // severity agreement over the defects found, against the severities the key accepts for each, a
@@ -683,7 +684,7 @@ function classify(f, key) {
 export function matchFindings(findings, key, { securityOnly = false } = {}) {
   const defects = key.defects.filter((d) => !securityOnly || d.security);
   const accepted = (d) => d.accepted || [d.severity];
-  // A finding outside the key is the same as an earlier one when every line it cites overlaps a line
+  // A finding left to read is the same as an earlier one when every line it cites overlaps a line
   // that one cites, as a summary that repeats part of a finding does.
   const near = (a, b) => a.path === b.path && a.start <= b.end && a.end >= b.start;
   const all = [];
@@ -718,11 +719,11 @@ export function matchFindings(findings, key, { securityOnly = false } = {}) {
   const found = defects.map((d) => planted.filter((f) => f.ids.includes(d.id)).map((f) => ({ d, f, severity: severityFor(d, f) }))
     .sort((a, b) => rank(d, b) - rank(d, a))[0]).filter(Boolean);
   const agree = found.filter(({ d, severity }) => accepted(d).includes(severity));
-  const [unclear, missed] = [true, false].map((may) => defects.filter((d) => !found.some((x) => x.d === d) && unread.some((x) => x.ids.includes(d.id)) === may).map((d) => d.id));
+  const mayName = (x, d) => !key.creditsEachCited && d.locations.some((l) => x.citations.some((c) => c.path === l.path));
+  const [unclear, missed] = [true, false].map((may) => defects.filter((d) => !found.some((x) => x.d === d) && unread.some((x) => mayName(x, d)) === may).map((d) => d.id));
   return {
     recall: defects.length ? found.length / defects.length : null,
     recallUpTo: defects.length ? (found.length + unclear.length) / defects.length : null,
-    precision: all.length && !unread.length ? 1 : null,
     severityAgreement: found.length ? agree.length / found.length : null,
     found: found.map(({ d }) => d.id),
     unclear,

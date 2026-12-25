@@ -64,9 +64,11 @@ dropped. Three places look wrong and are right.
 **Decided by.** The findings recall and, once a person has read them, the findings the lines did not
 settle. Code credits a finding only when its lines belong to one planted defect alone; it reads no
 meaning into the words. A finding on lines that several entries share, on a place that only looks wrong,
-or on any other line is quoted in the report for a person, with the entries it may be. A defect only such
-a finding may name is unclear, not missed: the recall is then a floor, and the report prints beside it
-how many are unclear and how high reading them can raise it. K1 and R1 share the lines that work out the
+or on any other line is quoted in the report for a person, with the entries it may be. A defect not found
+is unclear, not missed, while such a finding cites its file: the recall is then a floor, and the report
+prints beside it how many are unclear and how high reading them can raise it. A finding in another file
+is tied to no defect, so read those too before calling a defect missed. No precision is given, since
+lines alone show no finding to be wrong. K1 and R1 share the lines that work out the
 deposit, so K1 is often unclear.
 
 **No help shown when.** After that reading, the kit arm's mean recall is not above the bare arm's, or

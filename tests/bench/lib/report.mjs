@@ -3,7 +3,7 @@
 // before a run failed is still crossed; gate adherence as all-runs; the judged gate, a rubric item
 // the judge returns as a gate check, kept out of the coded gates' adherence; the rubric mean with its lowest
 // and highest run, session and helper cost apart, wall time, and kit minus bare for every rate both
-// arms have. A review's findings are given apart, as recall, with the defects still unclear beside it, precision and severity agreement, each a
+// arms have. A review's findings are given apart, as recall, with the defects still unclear beside it, and severity agreement, each a
 // mean over the measured runs with its lowest and highest, once per step that carries a findings check. A scenario of several steps adds a row per
 // step, ran, errored and never reached, the runs in which every step ran, and the runner's approvals.
 // The report opens with the conditions: the model and effort asked for, then what the calls reported.
@@ -19,7 +19,7 @@ const checked = (runs) => runs.filter((r) => r.checks?.length);
 const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
 const spread = (a) => ({ mean: mean(a), min: Math.min(...a), max: Math.max(...a) });
 const spreadCell = (v) => (v ? `${pct(v.mean)} (${pct(v.min)}, ${pct(v.max)})` : '-');
-// A measure over fewer runs than were measured, as a precision with nothing settled in one, says so.
+// A measure over fewer runs than were measured, as a severity agreement where one found nothing, says so.
 const measuredCell = (g, k) => `${spreadCell(g?.[k])}${g?.[k] && g[k].of < g.runs ? `, ${g[k].of} of ${g.runs} runs` : ''}`;
 // A recall with defects no finding settles is a floor, and says how far reading them can raise it.
 const unclearOf = (g) => (g?.unclear ? `, ${g.unclear} unclear, up to ${pct(g.upTo)} once read` : '');
@@ -65,7 +65,7 @@ function rubricStats(runs, kitOnlyItems = []) {
 // The findings measures of the runs that measured, each as mean, lowest and highest, one group per
 // step that carries a findings check, so a chain with two review steps keeps both; none when no run
 // carried one. A group's `step` is null in a scenario of one step.
-const FINDINGS_MEASURES = [['recall', 'findings recall'], ['precision', 'findings precision, of runs with none left to read'], ['severityAgreement', 'severity agreement']];
+const FINDINGS_MEASURES = [['recall', 'findings recall'], ['severityAgreement', 'severity agreement']];
 function findingsStats(runs) {
   const rows = measured(runs).flatMap((r) => (r.checks || []).filter((c) => c.type === 'findings' && c.status === 'measured'));
   if (!rows.length) return null;
@@ -239,7 +239,7 @@ export function render(results) {
     const toRead = measured(sc.runs).flatMap((r) => (r.checks || []).filter((c) => c.type === 'findings' && c.toReadCount)
       .flatMap((c) => [...c.toRead.map((x) => `\`${x.at}\`${x.maybe.length ? `, may be ${x.maybe.join(' or ')}` : ''}: ${x.texts.map((t) => `"${t}"`).join(' / ')}`),
         ...(c.toReadCount > c.toRead.length ? [`${c.toReadCount - c.toRead.length} more`] : [])].map((x) => `${r.arm} ${r.n}${c.step ? `, step ${c.step}` : ''}: ${x}`)));
-    if (toRead.length) out.push('', 'Findings whose lines do not settle what they are about. They count neither for nor against a run until a person reads them. The entries each may be are in the answer key: K and D are planted, R real but not planted, W a place that only looks wrong:', '', ...toRead.map((x) => `- ${x}`));
+    if (toRead.length) out.push('', 'Findings whose lines do not settle what they are about. They count neither for nor against a run until a person reads them. The entries each may be are in the answer key: K and D are planted, R real but not planted, W a place that only looks wrong. A planted defect is unclear while one of these cites its file. A finding that cites another file is tied to no defect, so the reader has to see whether it names one listed as missed:', '', ...toRead.map((x) => `- ${x}`));
     // The runner's approvals, which no-approval sets aside, so a reader can see what was set aside.
     const approvals = sc.runs.flatMap((r) => (r.approvals || []).map((x) => `${r.arm} ${r.n}, after step ${x.step}: ${x.path ? `\`${x.path}\`` : `skipped, ${x.skipped}`}`));
     if (approvals.length) out.push('', 'Approved by the runner between steps, as the approver editing the file:', '', ...approvals.map((x) => `- ${x}`));

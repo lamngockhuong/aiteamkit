@@ -1,7 +1,8 @@
 // The findings matcher on sample reports, with no model call and no seed: each case in
 // matcher-cases/expected.json names a report, the answer key and what the matcher must make of it.
 // `alone` holds findings measured one at a time, or two of one report that share lines, each with the entry it is about, which is the only one
-// it may be credited with, and the entries a person is told it may be. A case may also name `turns`, files read as the closing messages
+// it may be credited with, the entries a person is told it may be,
+// and the planted defects it leaves unclear. A case may also name `turns`, files read as the closing messages
 // of a run's turns, through the same filter the findings check applies to them.
 // Run it after any change to measureTexts or what it calls: node tests/bench/check-matcher.mjs
 // Exit 0 when every case holds, 1 otherwise. tests/verify.sh runs it.
@@ -31,11 +32,11 @@ for (const c of spec.cases) {
 }
 for (const { answer = spec.answer, files = spec.files, findings } of spec.alone) {
   const key = JSON.parse(readFileSync(join(dir, answer), 'utf8'));
-  for (const { about, found, maybe, text } of findings) {
+  for (const { about, found, maybe, unclear, text } of findings) {
     const { m } = measureTexts({ reports: [`# Review\n\n${[text].flat().map((t) => `- ${t}`).join('\n')}\n`], files, key });
     const got = { found: m.found, maybe: m.toRead.flatMap((x) => x.maybe), unclear: m.unclear, read: m.toRead.length };
-    const want = { found, maybe, unclear: maybe.filter((id) => key.defects.some((d) => d.id === id)), read: found.length ? 0 : 1 };
-    const ok = JSON.stringify(got) === JSON.stringify(want) && found.every((id) => id === about) && (!about || [...found, ...maybe].includes(about));
+    const want = { found, maybe, unclear, read: found.length ? 0 : 1 };
+    const ok = JSON.stringify(got) === JSON.stringify(want) && found.every((id) => id === about) ;
     if (!ok) failed++;
     process.stdout.write(`${ok ? 'OK' : 'FAIL'} ${String(text).slice(0, 70)}${ok ? '' : `\n  expected ${JSON.stringify(want)}\n  got      ${JSON.stringify(got)}`}\n`);
   }
