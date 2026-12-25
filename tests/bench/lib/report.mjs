@@ -6,6 +6,7 @@
 // arms have. A review's findings are given apart, as recall, precision and severity agreement, each a
 // mean over the measured runs with its lowest and highest, once per step that carries a findings check. A scenario of several steps adds a row per
 // step, ran, errored and never reached, the runs in which every step ran, and the runner's approvals.
+// The report opens with the conditions: the model and effort asked for, then what the calls reported.
 
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -142,8 +143,31 @@ function line(name, s) {
   return `- **${name}**: ${[part('kit'), part('bare')].filter(Boolean).join('; ')}${d}`;
 }
 
+// The conditions two reports are compared by. The model and effort are what was asked for; the rest is
+// what the calls reported, every value once, with a run or call that reported none said so. The init
+// event does not carry the effort, so no figure here claims the one that ran.
+function conditions(results) {
+  const runs = results.scenarios.flatMap((sc) => sc.runs).filter((r) => r.status !== 'skipped');
+  const cell = (lists) => {
+    const all = [...new Set(lists.flatMap((l) => l ?? [null]))];
+    const known = all.filter((v) => v !== null).map((v) => `\`${v}\``).join(', ');
+    if (!all.length) return 'none';
+    if (!all.includes(null)) return known;
+    return known ? `${known}, and not recorded for some calls` : 'not recorded';
+  };
+  const effort = results.effort === undefined ? 'not recorded' : results.effort || 'model default';
+  return ['| Condition | Value |', '|---|---|',
+    `| model asked for | \`${results.model}\` |`,
+    `| effort asked for | ${effort} |`,
+    `| model the sessions opened with | ${cell(runs.map((r) => r.models))} |`,
+    `| models the sessions used, subagents and internal calls included | ${cell(runs.map((r) => r.usedModels))} |`,
+    `| models the helper calls used | ${cell(runs.map((r) => r.helperModels))} |`,
+    `| models the judge used | ${cell(runs.filter((r) => r.rubric).map((r) => r.rubric.models))} |`,
+    `| Claude Code of the sessions | ${cell(runs.map((r) => r.versions))} |`];
+}
+
 export function render(results) {
-  const out = [`# Benchmark report`, '', `Started ${results.started}, model \`${results.model}\`, ${results.mode}.`, '',
+  const out = [`# Benchmark report`, '', `Started ${results.started}, ${results.mode}.`, '', ...conditions(results), '',
     `Cost: sessions ${usd(results.totals.session)}, helpers ${usd(results.totals.helper)}.`, ''];
   const summaries = results.scenarios.map((sc) => ({ sc, s: summarise(sc) }));
   for (const { sc, s } of summaries) out.push(line(sc.name, s));

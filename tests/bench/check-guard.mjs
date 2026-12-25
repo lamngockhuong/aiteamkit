@@ -119,6 +119,16 @@ report('denials: every result event of a call, each refusal once', ids.join() ==
 const firstFailed = readStream([{ type: 'result', subtype: 'error_max_budget_usd', is_error: true }, { type: 'result', subtype: 'success' }]
   .map((e) => JSON.stringify(e)).join('\n')).failed;
 report('failure: an earlier result event that failed is kept', firstFailed === 'error_max_budget_usd', 'error_max_budget_usd', firstFailed);
+// What a stream says of the model: the init event's, the models every result event counts, and null for
+// each a stream leaves out.
+const conditions = (events) => { const { model, version, usedModels } = readStream(events.map((e) => JSON.stringify(e)).join('\n')); return { model, version, usedModels }; };
+const same = (label, got, expect) => report(label, JSON.stringify(got) === JSON.stringify(expect), expect, got);
+const result = { type: 'result', subtype: 'success' };
+same('conditions: the init event and the usage of every result event', conditions([
+  { type: 'system', subtype: 'init', model: 'model-a', claude_code_version: '1.2.3' },
+  { ...result, modelUsage: { 'model-a': {} } }, { ...result, modelUsage: { 'model-a': {}, 'model-b': {} } }]),
+{ model: 'model-a', version: '1.2.3', usedModels: ['model-a', 'model-b'] });
+same('conditions: null where the stream does not say', conditions([{ type: 'system', subtype: 'init' }, result]), { model: null, version: null, usedModels: null });
 
 const runs = [];
 try {

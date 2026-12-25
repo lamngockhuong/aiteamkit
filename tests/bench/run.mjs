@@ -11,7 +11,7 @@
 // results.json.
 //
 // Usage: node tests/bench/run.mjs <scenario|all> [--runs n] [--arms kit,bare] [--model id]
-//        [--max-cost-usd n] [--parallel n] [--timeout s] [--dry-run]
+//        [--effort low|medium|high|xhigh|max] [--max-cost-usd n] [--parallel n] [--timeout s] [--dry-run]
 //        node tests/bench/run.mjs --recheck <results-dir>
 
 import { randomUUID } from 'node:crypto';
@@ -21,12 +21,13 @@ import { fileURLToPath } from 'node:url';
 import { TRACE_GRANTS, changedKeys, checksOf, declaredChecks, gateChecks, judgedGateChecks, rubricJudged, snapshot, tips } from './lib/checks.mjs';
 import { REVIEW_GRANTS } from './lib/bash-guard.mjs';
 import { DEFAULTS, MAX_RUNS, UsageError, parseArgs } from './lib/cli.mjs';
+import { worstCase } from './lib/estimate.mjs';
 import { credentials, gitEnv, kitCopy, newRunDir, secretsOf, sweepStale, PREFIX } from './lib/isolate.mjs';
 import { judgeRubric, unjudgedGates } from './lib/judge.mjs';
 import { write as writeReport, render } from './lib/report.mjs';
 import { answer, classify, consentTurn } from './lib/responder.mjs';
 import { afterStep, assembledValues, buildSeed, keepResults, resolvePaths } from './lib/seed.mjs';
-import { turn } from './lib/session.mjs';
+import { keep, turn } from './lib/session.mjs';
 
 const BENCH = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(BENCH, '..', '..');
@@ -69,24 +70,6 @@ function scenarioNames(target) {
   return readdirSync(join(BENCH, 'scenarios')).filter((f) => f.endsWith('.json')).map((f) => basename(f, '.json')).sort();
 }
 
-// Earlier results of the same kind, for the dry run's estimate: the dearest run seen.
-function dearestRun(kind) {
-  if (!existsSync(RESULTS_ROOT)) return null;
-  let max = null;
-  for (const d of readdirSync(RESULTS_ROOT)) {
-    const f = join(RESULTS_ROOT, d, 'results.json');
-    if (!existsSync(f)) continue;
-    try {
-      for (const sc of JSON.parse(readFileSync(f, 'utf8')).scenarios) {
-        if (sc.kind !== kind) continue;
-        // An errored run spent money too, a run stopped at its budget the most.
-        for (const r of sc.runs) if (r.status !== 'skipped') max = Math.max(max ?? 0, (r.cost?.session || 0) + (r.cost?.helper || 0));
-      }
-    } catch { /* an unreadable earlier result is no evidence */ }
-  }
-  return max;
-}
-
 // The turns a step may take: its own limit, and one more for each consent it gives.
 const baseTurns = (step) => step.maxTurns ?? DEFAULTS.maxTurns;
 const turnsOf = (step) => baseTurns(step) + (step.after || []).filter((e) => e.consent).length;
@@ -95,19 +78,13 @@ function plan(scenarios, opts) {
   return scenarios.map((sc) => {
     const runs = opts.runs ?? sc.runs ?? DEFAULTS.runs;
     const arms = opts.arms ?? sc.arms ?? DEFAULTS.arms;
-    // A step stops once it is over its budget, so it can pass it by one turn's budget at most.
-    const stepBudget = sc.steps.reduce((s, st) => s + (st.stepBudgetUsd ?? DEFAULTS.stepBudgetUsd) + (st.budgetUsd ?? DEFAULTS.budgetUsd), 0);
-    const seen = dearestRun(sc.kind);
-    const worstUsd = (seen ?? stepBudget) * runs * arms.length;
+    const worst = worstCase({ root: RESULTS_ROOT, scenario: sc, arms, runs, model: opts.model, effort: opts.effort });
     // Each turn may take the timeout; beside it a classify and an answer, each a helper call of up
     // to two attempts of 180 s; one more classify where a step runs out of turns; and the judge's
     // votes, run at once, of two attempts each.
     const helperCall = 2 * 180;
     const runSeconds = sc.steps.reduce((s, st) => s + turnsOf(st) * (opts.timeout + 2 * helperCall) + helperCall, 0) + helperCall;
-    return { sc, runs, arms, sessions: runs * arms.length, worstUsd, runSeconds,
-      basis: seen === null
-        ? `no earlier result of kind ${sc.kind}: ${runs * arms.length} runs times the step budgets with one turn of overshoot, ${stepBudget} USD; helper and judge calls, at most ${DEFAULTS.helperBudgetUsd} USD each, are not in it`
-        : `the dearest earlier run of kind ${sc.kind}, ${seen.toFixed(2)} USD, times ${runs * arms.length} runs` };
+    return { sc, runs, arms, sessions: runs * arms.length, worstUsd: worst.usd, runSeconds, basis: worst.basis };
   });
 }
 
@@ -136,6 +113,8 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
   mkdirSync(out, { recursive: true });
   const transcript = join(out, 'transcript.jsonl');
   const record = { arm, n, status: 'ok', error: null, cost: { session: 0, helper: 0 }, wallMs: 0, turns: 0, denials: [], consents: [], toolCalls: {}, lastText: '',
+    // What the calls themselves reported, apart from the model and effort asked for.
+    models: [], versions: [], usedModels: [], helperModels: [],
     steps: scenario.steps.map((s) => ({ skill: s.skill || null, status: 'not run', error: null, cost: 0, turns: 0 })),
     stepStarts: [], approvals: [], runnerEdits: [] };
   const run = newRunDir(scenario.kind);
@@ -163,7 +142,7 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
       // Calls made in this step; st.turns counts the model's own turns inside them.
       let calls = 0;
       const say = async (prompt) => {
-        const t = await turn({ run, auth, secrets, prompt, sessionId, resume: resumed, model: opts.model, allowedTools: allowed,
+        const t = await turn({ run, auth, secrets, prompt, sessionId, resume: resumed, model: opts.model, effort: opts.effort, allowedTools: allowed,
           pluginDir, budgetUsd: step.budgetUsd ?? DEFAULTS.budgetUsd, timeoutMs: opts.timeout * 1000, transcript });
         resumed = true;
         calls++;
@@ -171,6 +150,9 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
         st.turns += t.turns;
         record.cost.session += t.cost;
         record.turns += t.turns;
+        keep(record.models, [t.model]);
+        keep(record.versions, [t.version]);
+        keep(record.usedModels, t.usedModels);
         record.denials.push(...t.denials);
         for (const u of t.toolUses) record.toolCalls[u.name] = (record.toolCalls[u.name] || 0) + 1;
         record.lastText = t.lastText;
@@ -181,6 +163,7 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
       const ask = async () => {
         const v = await classify(ctx, record.lastText);
         record.cost.helper += v.cost;
+        keep(record.helperModels, v.models);
         if (v.error) throw new Error(v.error);
         return v;
       };
@@ -193,6 +176,8 @@ async function runOne({ scenario, arm, n, opts, auth, secrets, resultsDir }) {
           if (!v.waiting) return;
           const a = await answer(ctx, facts, v);
           record.cost.helper += a.cost;
+          // "Not yet." is answered with no call, so it leaves no model.
+          if (a.models.length) keep(record.helperModels, a.models);
           if (a.error) throw new Error(a.error);
           await say(a.text || 'I do not know; that is for Bench Lead.');
         }
@@ -276,7 +261,7 @@ async function main() {
       const run = newRunDir(p.sc.kind);
       buildSeed({ fixtureDir: p.sc.fixtureDir, scenario: p.sc, runDir: run.runDir, gitEnv: gitEnv(run) });
       rmSync(run.runDir, { recursive: true, force: true });
-      process.stdout.write(`${p.sc.name}: seed of ${p.sc.fixture} built, ${p.runs} runs x ${p.arms.join(',')} = ${p.sessions} runs of ${p.sc.steps.length} step(s), a session each; worst case ${p.worstUsd.toFixed(2)} USD (${p.basis})\n`);
+      process.stdout.write(`${p.sc.name}: seed of ${p.sc.fixture} built, ${p.runs} runs x ${p.arms.join(',')} = ${p.sessions} runs of ${p.sc.steps.length} step(s), a session each, model ${opts.model}, effort ${opts.effort || 'model default'}; worst case ${p.worstUsd.toFixed(2)} USD (${p.basis})\n`);
     }
     const total = planned.reduce((s, p) => s + p.worstUsd, 0);
     process.stdout.write(`total worst case ${total.toFixed(2)} USD${opts.maxCostUsd ? `, capped by --max-cost-usd at ${opts.maxCostUsd} USD for what is launched` : ''}; no session started\n`);
@@ -293,7 +278,7 @@ async function main() {
     const jobs = [];
     for (let n = 1; n <= p.runs; n++) for (const arm of p.arms) jobs.push({ arm, n });
     const { fixtureDir, ...scenarioKept } = p.sc;
-    const results = { started: new Date().toISOString(), model: opts.model, mode: 'run', scenarioFile: scenarioKept,
+    const results = { started: new Date().toISOString(), model: opts.model, effort: opts.effort, mode: 'run', scenarioFile: scenarioKept,
       totals: { session: 0, helper: 0 }, scenarios: [{ name: p.sc.name, kind: p.sc.kind, runs: [] }] };
     // Written again after every run, so an interrupted scenario still records what it spent.
     const save = (r) => {

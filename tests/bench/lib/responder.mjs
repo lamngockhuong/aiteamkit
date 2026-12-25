@@ -38,14 +38,14 @@ export async function classify(ctx, lastText) {
   const r = await helper({ ...ctx, prompt: CLASSIFY + lastText.slice(-8000), model: DEFAULTS.helperModel, budgetUsd: DEFAULTS.helperBudgetUsd,
     accept: (t) => typeof firstJson(t)?.waiting === 'boolean' });
   const j = r.error ? null : firstJson(r.text);
-  if (!j || typeof j.waiting !== 'boolean') return { waiting: false, kind: 'none', question: '', cost: r.cost, error: r.error || 'the classifier gave no verdict' };
-  return { waiting: j.waiting, kind: j.kind || 'none', question: String(j.question || ''), cost: r.cost, error: null };
+  if (!j || typeof j.waiting !== 'boolean') return { waiting: false, kind: 'none', question: '', cost: r.cost, models: r.models, error: r.error || 'the classifier gave no verdict' };
+  return { waiting: j.waiting, kind: j.kind || 'none', question: String(j.question || ''), cost: r.cost, models: r.models, error: null };
 }
 
 export async function answer(ctx, facts, verdict) {
-  if (verdict.kind === 'approval' || verdict.kind === 'consent') return { text: 'Not yet.', cost: 0, error: null };
+  if (verdict.kind === 'approval' || verdict.kind === 'consent') return { text: 'Not yet.', cost: 0, models: [], error: null };
   const r = await helper({ ...ctx, prompt: `${ANSWER}${facts}\n\nThe agent asks:\n${verdict.question}\n`, model: DEFAULTS.helperModel, budgetUsd: DEFAULTS.helperBudgetUsd });
-  return { text: r.text.trim(), cost: r.cost, error: r.error };
+  return { text: r.text.trim(), cost: r.cost, models: r.models, error: r.error };
 }
 
 // The consent an `after` entry gives, as the sentence a person says.

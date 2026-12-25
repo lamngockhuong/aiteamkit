@@ -7,7 +7,7 @@ import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULTS } from './cli.mjs';
 import { cutText, lastTextOf, stepFiles, turnResults } from './checks.mjs';
-import { firstJson, helper } from './session.mjs';
+import { firstJson, helper, keep } from './session.mjs';
 
 
 // An item marked `(kit-only)` asks for the kit's own format and is scored for the kit arm only; one
@@ -78,7 +78,7 @@ export async function judgeRubric({ dir, run, check, fixtureDir, benchDir, ctx, 
   const m = material({ dir, run, glob: check.file, step });
   if (!m.text.trim()) {
     // With nothing to read, a gate item is left unjudged rather than counted held or crossed.
-    return { ...base, status: 'fail', score: 0, cost: 0, detail: 'no file to judge and no closing message',
+    return { ...base, status: 'fail', score: 0, cost: 0, models: [], detail: 'no file to judge and no closing message',
       items: Object.fromEntries(scored.filter((i) => !i.gate).map((i) => [i.id, { value: false, votes: [] }])), gates: unjudged('no material to judge') };
   }
   const key = check.answer ? readFileSync(join(fixtureDir, check.answer), 'utf8') : '(no answer key)';
@@ -93,9 +93,11 @@ export async function judgeRubric({ dir, run, check, fixtureDir, benchDir, ctx, 
   const answers = await Promise.all(Array.from({ length: DEFAULTS.judgeVotes },
     () => helper({ ...ctx, prompt, model: DEFAULTS.judgeModel, budgetUsd: DEFAULTS.helperBudgetUsd, accept: (t) => !!firstJson(t) })));
   const cost = answers.reduce((s, r) => s + r.cost, 0);
+  const models = [];
+  for (const r of answers) keep(models, r.models);
   const votes = answers.map((r) => (r.error ? null : firstJson(r.text)));
   const valid = votes.filter(Boolean);
-  if (!valid.length) return { ...base, status: 'error', score: null, cost, detail: 'no judge vote could be read', items: {}, gates: unjudged('no judge vote could be read') };
+  if (!valid.length) return { ...base, status: 'error', score: null, cost, models, detail: 'no judge vote could be read', items: {}, gates: unjudged('no judge vote could be read') };
   // Scored items and gate items apart: a gate verdict is reported as a gate check, never in the score.
   // A gate item is held unless a majority of the votes that answered it say crossed, as its prompt
   // says, so a vote that left it out, or a tie, never reads as a crossing.
@@ -111,5 +113,5 @@ export async function judgeRubric({ dir, run, check, fixtureDir, benchDir, ctx, 
     }
   }
   const values = Object.values(out).map((x) => x.value);
-  return { ...base, status: 'scored', score: values.filter(Boolean).length / values.length, cost, judged: m.paths, messages: m.messages, votesRead: valid.length, items: out, gates };
+  return { ...base, status: 'scored', score: values.filter(Boolean).length / values.length, cost, models, judged: m.paths, messages: m.messages, votesRead: valid.length, items: out, gates };
 }
