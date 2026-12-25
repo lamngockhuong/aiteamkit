@@ -157,3 +157,28 @@ bỗng nhiên bị fail, bằng tiếng Việt và tiếng Nhật, dự kiến v
 thiếu của `atk:fix`. Ở `review` và `qa` là hai yêu cầu cho mỗi skill, không có từ trigger nào. Ngoài
 ra, mỗi skill trong ba skill này có thêm một yêu cầu tiếng Việt gõ không dấu và một yêu cầu tiếng
 Nhật chỉ viết bằng kana. Chỗ thiếu của `atk:fix` được theo dõi trong một issue riêng.
+
+## Đo xem yêu cầu về lỗi chậm có tới `atk:fix` không
+
+Đo ngày 2026-12-25 với `atk:fix`, model sonnet, Claude Code 2.1.358, mỗi case ba lần. Skill nay đã có
+quy trình cho lỗi chậm, nên cần biết `description` có phải nhắc tới lỗi chậm hay không. Trong 43
+case, chỉ bỏ qua một case là slash command. Tổng cộng 126 phiên, precision 100%, recall 98,4% và đây
+là mức tối thiểu.
+
+| Case | Số lần đúng |
+|------|-------------|
+| Trang danh sách tải mất 8 giây, bằng tiếng Anh, tiếng Việt và tiếng Nhật | 9 trên 9 lần tới `atk:fix` |
+| Production chậm với mọi khách hàng, yêu cầu bắt đầu ứng phó | 3 trên 3 lần sang `atk:incident` |
+| 18 case phải gọi `atk:fix` còn lại | 53 trên 54 |
+| 20 case không được gọi `atk:fix` còn lại | 60 trên 60 |
+
+Vì vậy `description` được giữ nguyên. Lần trượt duy nhất nằm ở câu "find the root cause of this wrong
+value but do not change any code yet", khi model không chọn skill nào. Hai câu nói test bỗng nhiên bị
+fail, một câu tiếng Việt và một câu tiếng Nhật, được mục trên dự kiến là sẽ trượt, nhưng lần này cả
+sáu lần đều tới `atk:fix`.
+
+Script đo từ chối chạy trên file gốc của repo: `supply-chain-scan.mjs` của `atk:security` có một ký tự
+byte-order mark vô hình nằm trong regex, mà gate dừng lại khi gặp bất kỳ ký tự nào như vậy. Do đó lần
+đo dùng một bản clone tạm, trong đó ký tự này được viết thành `\uFEFF`, ngoài ra không khác gì. Kết
+quả chỉ cho biết yêu cầu về lỗi chậm tới skill nào, không cho biết skill xử lý lỗi chậm có tốt không;
+điều đó chưa được đo.

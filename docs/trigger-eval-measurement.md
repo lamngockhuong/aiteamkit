@@ -160,3 +160,28 @@ started failing, in Vietnamese and Japanese, which is expected to miss until the
 closed, and in `review` and `qa`, two requests each without a trigger word. Beside them, each of
 the three holds a Vietnamese request typed without diacritics and a Japanese one in kana only. A
 follow-up issue holds the `atk:fix` gap.
+
+## Slowness reaching `atk:fix`, measured
+
+Run on 2026-12-25, `atk:fix`, model sonnet, Claude Code 2.1.358, three runs per case, to decide
+whether the `description` needs a word about slowness now that the skill has a procedure for it. All
+43 cases ran but one slash command, skipped: 126 sessions, precision 100%, recall 98.4% as a lower
+bound.
+
+| Cases | Runs correct |
+|-------|--------------|
+| A list page that takes 8 seconds, in English, Vietnamese, and Japanese | 9 of 9 reached `atk:fix` |
+| Production slow for every customer, asking to start the response | 3 of 3 went to `atk:incident` |
+| The other 18 positive cases | 53 of 54 |
+| The other 20 negative cases | 60 of 60 kept away |
+
+So the `description` stays as it was. The one miss, on "find the root cause of this wrong value but
+do not change any code yet", selected no skill. The two phrasings of a test that suddenly started
+failing, one Vietnamese and one Japanese, which the section above expected to miss, reached
+`atk:fix` in all six runs.
+
+The runner refused the repository's own files: `supply-chain-scan.mjs` of `atk:security` holds an
+invisible byte-order mark inside a regular expression, and the gate stops on any such character. The
+run used a temporary clone with that character written as `\uFEFF`, and nothing else differed. It
+says which skill a request about slowness reaches, not whether the skill then handles the slowness
+well; that has not been measured.

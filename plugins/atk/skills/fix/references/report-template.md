@@ -28,6 +28,14 @@ not finished, and a reader who sees `IN REVIEW` will assume it is. So is the dra
 before its review: After the last round and sections 5 to 8 are still missing, and step 7 sets
 `IN REVIEW` when it completes the file.
 
+In this file a ceiling stop is a run the hypothesis ceiling ended with no change kept, or one that
+stopped because slowness could not be measured, whose section 2 carries what was read in the code,
+what is missing, and who was asked for it. Where a change for slowness was kept before the ceiling
+or the intent check stopped the run, per `references/slow-symptom.md`, every section is written and
+the status is `IN REVIEW`: the title and `In short` say the target was not met, with both numbers and
+who has to look or answer, and section 2 gives the cause that was removed, then the hypotheses ruled
+out.
+
 The `<record path>#<ID>` form, several references, and a record that is not committed follow Front
 matter in `shared/artifact-paths.md`.
 
@@ -119,16 +127,17 @@ When the decision conflict gate stopped the work, in either form, this section c
 parts the gate demands and the report goes no further: the decision with its source as `path:line`,
 a test name, a commit, or an issue and its comment, and in the second form both decisions; the
 concern raised now; the trade-off; and the two to four options, each with its cost. The report then
-stops here and waits for the person who owns the decision, or for both owners in the second form.
+stops here and waits for the person who owns the decision, or for both owners in the second form,
+unless a change for slowness was already kept, whose sections are still written.
 
 When the records said nothing on a choice and the work stopped for their owner, this section carries
 the question, the person it was put to, and whether they answered, and the report goes no further
-until they do.
+until they do, with the same exception.
 
 ## 5. The change
 
-**Skipped under `--investigate-only`, when the intent check stopped the work, at the conflict gate
-or waiting on the owner of a silent record, and when the hypothesis ceiling did.** There is no change to describe, and a section with a plan in it reads like
+**Skipped under `--investigate-only`, when the intent check stopped the work with no change kept, at the conflict gate
+or waiting on the owner of a silent record, and after a ceiling stop.** There is no change to describe, and a section with a plan in it reads like
 a change that was made.
 
 What changed, in one paragraph, and why this is the smallest change that removes the cause. Where a
@@ -153,6 +162,9 @@ fix of that kind to record.
 
 Per layer: the command run, taken from `.atk/profile.md`, and what its result proves. Include the
 re-run of the captured reproduction, showing it no longer reproduces.
+
+For a defect of time, that re-run is the last measurement against the target, and What the report
+shows in `references/slow-symptom.md` adds to sections 5, 6c and 7.
 
 A pass is reported as what it covers, not as "tests pass".
 
@@ -183,6 +195,7 @@ The form follows the defect:
 | The defect shows as | Before | After |
 |---------------------|--------|-------|
 | Runtime output: a log line, a response, a screen | the baseline side of `atk:verify --baseline` when it ran, otherwise the runtime sample of step 0 in `references/investigate.md` | the same case on the fix |
+| Time: a result that is right and too slow | the measurement of `references/slow-symptom.md` on the original code | the same measurement on the fix, with the target beside it |
 | A build or type error | the compiler's output on the original code | its output on the fix |
 | A defect seen only on a deployed environment | the report of `atk:verify --env` that reproduced it | `atk:verify --env --baseline <that report>` once the fix is deployed; until then the row says "fix not yet deployed" |
 | Neither can be obtained | the reason, in the row | the reason, in the row |
