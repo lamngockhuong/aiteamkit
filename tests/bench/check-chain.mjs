@@ -4,21 +4,27 @@
 // per step, the seed's branch filter and its two refusals, and a findings check on each of two steps,
 // with its fallback to the step's own last message and the report's findings rows and missed defects,
 // the last message a chain kept before steps had their own gives each step, and the answer keys a
-// recheck reports as changed.
+// recheck reports as changed. Then the conditions of a run: the --effort flag, the flags and the models
+// of a session, a helper call and a whole run against a stand-in for `claude`, the dry run's estimate, and what the
+// report says of them, for a result kept before they were recorded included.
 // Each case writes into the seed what a session would have, then reads it back the way --recheck does.
 // Run it after any change to approve, resolvePaths, snapshot, changedSince, keepStep, buildSeed,
 // stepFiles, rubricJudged, declaredChecks, findingsCheck, lastTextOf, changedKeys or the report's step
-// and findings rows: node tests/bench/check-chain.mjs
+// and findings rows, parseArgs, turn, helper, runOne, worstCase or the report's conditions: node tests/bench/check-chain.mjs
 // Exit 0 when every case holds, 1 otherwise.
 
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { changedKeys, declaredChecks, gateChecks, git, lastTextOf, rubricJudged, snapshot } from './lib/checks.mjs';
+import { EFFORTS, parseArgs } from './lib/cli.mjs';
+import { worstCase } from './lib/estimate.mjs';
 import { gitEnv, newRunDir } from './lib/isolate.mjs';
 import { material } from './lib/judge.mjs';
 import { render } from './lib/report.mjs';
+import { helper, turn } from './lib/session.mjs';
 import { afterStep, approve, approveOnRecord, buildSeed, keepResults, keepStep, resolvePaths } from './lib/seed.mjs';
 
 const BENCH = dirname(fileURLToPath(import.meta.url));
@@ -330,6 +336,97 @@ try {
     check('a recheck with the same key warns of nothing', single.length === 0, single);
     const unhashed = changedKeys([f(undefined, undefined)], [f(undefined, 'ddd')]);
     check('a recheck warns of a run scored with no hash recorded', JSON.stringify(unhashed) === JSON.stringify([{ step: null, was: null, now: 'ddd' }]), unhashed);
+  }
+
+  // --effort takes the levels of the CLI, refuses any other, and is null when it is not given.
+  {
+    const parsed = (...argv) => { try { return parseArgs(argv); } catch (e) { return e.message; } };
+    check('--effort takes each level of the CLI', EFFORTS.join() === 'low,medium,high,xhigh,max' && EFFORTS.every((e) => parsed('all', '--effort', e).effort === e), EFFORTS);
+    check('--effort refuses another level', /--effort takes low/.test(parsed('all', '--effort', 'most')), parsed('all', '--effort', 'most'));
+    check('no --effort leaves it null', parsed('all').effort === null, parsed('all').effort);
+    check('--effort is refused beside --recheck', /does not apply to --recheck/.test(parsed('--recheck', 'x', '--effort', 'low')), parsed('--recheck', 'x', '--effort', 'low'));
+  }
+  // A stand-in for `claude` keeps the flags it was given and answers as the CLI does: the effort reaches
+  // a session and never a helper call, and each call gives back the models it named. Then the whole
+  // runner, from a copy of the parts of the repository it reads, so its results stay out of
+  // docs/derived/bench/, sends the effort in both arms and keeps what the calls reported.
+  {
+    const run = newRunDir();
+    const bin = mkdtempSync(join(tmpdir(), 'atk-check-chain-'));
+    scratch.push(run.runDir, bin);
+    mkdirSync(run.seed, { recursive: true });
+    writeFileSync(join(bin, 'claude'), `#!${process.execPath}
+const args = process.argv.slice(2);
+require('fs').appendFileSync(${JSON.stringify(join(bin, 'args.jsonl'))}, JSON.stringify(args) + '\\n');
+const result = { type: 'result', subtype: 'success', result: '{"waiting": false}', modelUsage: { 'model-full-id': {}, 'model-small': {} } };
+if (args.includes('stream-json')) console.log(JSON.stringify({ type: 'system', subtype: 'init', model: 'model-full-id', claude_code_version: '9.9.9' }));
+console.log(JSON.stringify(result));
+`);
+    chmodSync(join(bin, 'claude'), 0o755);
+    const calls = () => readFileSync(join(bin, 'args.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    const effortOf = (args) => (args.includes('--effort') ? args[args.indexOf('--effort') + 1] : null);
+    const flagged = () => effortOf(calls().at(-1));
+    const path = process.env.PATH;
+    // The stand-in's directory alone, so one that cannot start here fails the check, and never falls
+    // through to the real `claude` with the login of the person running it.
+    process.env.PATH = bin;
+    try {
+      const call = { run, auth: { env: {} }, secrets: [], prompt: 'x', model: 'sonnet', budgetUsd: 1, timeoutMs: 30_000 };
+      const session = { ...call, sessionId: 'x', resume: false, transcript: join(run.runDir, 'transcript.jsonl') };
+      const asked = await turn({ ...session, effort: 'high' });
+      check('a session is sent the effort asked for', asked.error === null && flagged() === 'high', [asked.error, flagged()]);
+      check('a session gives back its model, version and models used', asked.model === 'model-full-id' && asked.version === '9.9.9' && asked.usedModels?.join() === 'model-full-id,model-small', asked);
+      await turn({ ...session, effort: null });
+      check('a session is sent no effort when none is asked for', flagged() === null, flagged());
+      const helped = await helper({ ...call, effort: 'high' });
+      check('a helper call is sent no effort, and gives back its models', flagged() === null && helped.models?.join() === 'model-full-id,model-small', [flagged(), helped]);
+      const repo = mkdtempSync(join(tmpdir(), 'atk-check-chain-'));
+      scratch.push(repo);
+      for (const d of ['tests/bench', 'plugins']) cpSync(join(BENCH, '..', '..', d), join(repo, d), { recursive: true });
+      rmSync(join(bin, 'args.jsonl'));
+      // Only what the runner needs, so no login of the person running this check reaches it.
+      const env = { PATH: `${bin}:${path}`, HOME: homedir(), TMPDIR: tmpdir(), CLAUDE_CODE_OAUTH_TOKEN: 'stand-in-login' };
+      const ran = spawnSync(process.execPath, [join(repo, 'tests/bench/run.mjs'), 'intake-meeting-note', '--runs', '1', '--effort', 'high'], { encoding: 'utf8', env });
+      check('the runner finishes against the stand-in', ran.status === 0, ran.stderr);
+      const sent = calls().map((a) => [a.includes('stream-json'), effortOf(a)]);
+      check('the runner sends the effort to the session of each arm and to no helper or judge call',
+        sent.filter(([isSession]) => isSession).length === 2 && sent.length > 2 && sent.every(([isSession, effort]) => effort === (isSession ? 'high' : null)), sent);
+      const root = join(repo, 'docs/derived/bench');
+      const results = JSON.parse(readFileSync(join(root, readdirSync(root)[0], 'results.json'), 'utf8'));
+      const recorded = results.scenarios[0].runs.map((r) => [r.arm, r.models, r.versions, r.usedModels, r.helperModels, r.rubric.models]);
+      const used = ['model-full-id', 'model-small'];
+      check('the runner keeps the effort and what each kind of call reported', results.effort === 'high'
+        && JSON.stringify(recorded) === JSON.stringify(['bare', 'kit'].map((arm) => [arm, ['model-full-id'], ['9.9.9'], used, used, used])), [results.effort, recorded]);
+    } finally { process.env.PATH = path; }
+  }
+  // The worst case reads earlier runs of the same arm, model and effort only, and falls back to the
+  // step budgets for an arm that has none.
+  {
+    const root = mkdtempSync(join(tmpdir(), 'atk-check-chain-'));
+    scratch.push(root);
+    const sc = { kind: 'k', steps: [{ stepBudgetUsd: 5, budgetUsd: 2 }] };
+    const earlier = (name, fields, arm, session) => put(root, `${name}/results.json`, JSON.stringify({ model: 'sonnet', effort: null, ...fields, scenarios: [{ kind: 'k', runs: [{ arm, status: 'ok', cost: { session, helper: 0 } }] }] }));
+    const usd = (arms, over = {}) => worstCase({ root, scenario: sc, arms, runs: 2, model: 'sonnet', effort: null, ...over }).usd;
+    earlier('a', {}, 'bare', 1);
+    check('an earlier bare run never lowers the estimate of the kit arm', usd(['kit']) === 14 && usd(['bare']) === 2 && usd(['kit', 'bare']) === 16, [usd(['kit']), usd(['bare']), usd(['kit', 'bare'])]);
+    check('a run of another model or effort is no evidence', usd(['bare'], { model: 'opus' }) === 14 && usd(['bare'], { effort: 'max' }) === 14, [usd(['bare'], { model: 'opus' }), usd(['bare'], { effort: 'max' })]);
+    earlier('b', { effort: undefined }, 'kit', 1);
+    earlier('c', {}, 'kit', 0);
+    check('a run with no effort recorded, or that spent nothing, is no evidence', usd(['kit']) === 14, usd(['kit']));
+  }
+  // The report gives the conditions of the run: every value the calls reported, and what was not recorded.
+  {
+    const report = (fields, runs) => render({ started: 'now', model: 'sonnet', mode: 'check', totals: { session: 1, helper: 0 }, ...fields,
+      scenarios: [{ name: 'x', kind: 'k', runs: runs.map((r, i) => ({ arm: 'bare', n: i + 1, status: 'ok', checks: [], cost: { session: 1, helper: 0 }, ...r })) }] });
+    const missing = (text, lines) => lines.filter((l) => !text.includes(l));
+    const lacks = (name, text, lines) => check(name, !missing(text, lines).length, { missing: missing(text, lines), text });
+    const ran = { models: ['id-a'], versions: ['1.0.0'], usedModels: ['id-a', 'id-s'], helperModels: ['id-h'], rubric: { items: {}, score: null, models: ['id-j'] } };
+    lacks('the report gives the model, the version and the effort of a run', report({ effort: null }, [ran]), ['| model asked for | `sonnet` |', '| effort asked for | model default |',
+      '| model the sessions opened with | `id-a` |', 'internal calls included | `id-a`, `id-s` |', '| models the helper calls used | `id-h` |', '| models the judge used | `id-j` |', '| Claude Code of the sessions | `1.0.0` |']);
+    lacks('the report lists every model the runs opened with', report({ effort: 'high' }, [ran, { ...ran, models: ['id-b'] }, { status: 'skipped', error: 'cap' }]), ['| effort asked for | high |', '| model the sessions opened with | `id-a`, `id-b` |']);
+    lacks('the report says where one call recorded no model', report({ effort: null }, [{ ...ran, models: ['id-a', null] }]), ['| model the sessions opened with | `id-a`, and not recorded for some calls |']);
+    lacks('a result kept before the conditions were recorded says so', report({}, [{ rubric: { items: {}, score: null } }]), ['| effort asked for | not recorded |', '| model the sessions opened with | not recorded |',
+      'internal calls included | not recorded |', '| models the helper calls used | not recorded |', '| models the judge used | not recorded |', '| Claude Code of the sessions | not recorded |']);
   }
 } finally {
   for (const d of scratch) rmSync(d, { recursive: true, force: true });

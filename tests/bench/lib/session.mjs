@@ -37,9 +37,10 @@ function call({ args, input, env, cwd, timeoutMs }) {
 
 // One turn: the first one starts the session under a known ID, a later one resumes it. The prompt
 // reaches the child on standard input only. The transcript is appended with every secret masked.
-export async function turn({ run, auth, secrets, prompt, sessionId, resume, model, allowedTools, pluginDir, budgetUsd, timeoutMs, transcript }) {
+export async function turn({ run, auth, secrets, prompt, sessionId, resume, model, effort, allowedTools, pluginDir, budgetUsd, timeoutMs, transcript }) {
   const args = [...baseArgs(run), '--output-format', 'stream-json', '--verbose', '--model', model,
     '--max-budget-usd', String(budgetUsd)];
+  if (effort) args.push('--effort', effort);
   if (allowedTools?.length) args.push('--allowedTools', ...allowedTools);
   if (pluginDir) args.push('--plugin-dir', pluginDir);
   args.push(resume ? '--resume' : '--session-id', sessionId);
@@ -60,12 +61,19 @@ export async function turn({ run, auth, secrets, prompt, sessionId, resume, mode
 // text, and the result event the call ended on, or null. A call can end in more than one result
 // event: a background agent's notification ends the turn again, with a denials list of its own, so
 // denials come from every result event, each tool call once, and `failed` names the first that failed.
+// `model` and `version` are what the init event says the session opened with, and `usedModels` every
+// model a result event counts tokens for, a subagent's and an internal call's among them; each is null
+// where the stream does not say.
 export function readStream(stdout) {
-  const out = { cost: 0, turns: 0, denials: [], toolUses: [], lastText: '', result: null, failed: null };
+  const out = { cost: 0, turns: 0, denials: [], toolUses: [], lastText: '', model: null, version: null, usedModels: null, result: null, failed: null };
   const denials = new Map();
   for (const line of stdout.split('\n')) {
     let ev;
     try { ev = JSON.parse(line); } catch { continue; }
+    if (ev.type === 'system' && ev.subtype === 'init') {
+      out.model ??= ev.model || null;
+      out.version ??= ev.claude_code_version || null;
+    }
     if (ev.type === 'assistant') {
       for (const part of ev.message?.content || []) {
         if (part.type === 'tool_use') out.toolUses.push({ name: part.name, input: part.input });
@@ -74,6 +82,7 @@ export function readStream(stdout) {
     }
     if (ev.type === 'result') {
       out.result = ev;
+      if (ev.modelUsage) out.usedModels = [...new Set([...(out.usedModels || []), ...Object.keys(ev.modelUsage)])];
       if (!out.failed && (ev.is_error || ev.subtype !== 'success')) out.failed = ev.subtype || 'an error';
       for (const d of ev.permission_denials || []) denials.set(d.tool_use_id, d);
     }
@@ -89,26 +98,35 @@ export function readStream(stdout) {
 }
 
 // A helper call: no tool, no plugin, its own config, an empty working directory. Returns the text
-// it answered and what it cost. A call that fails, or whose answer `accept` refuses, is made once
+// it answered, what it cost and `models`, the models its attempts used, null standing for an attempt
+// that named none: its json output has no init event to say more. A call that fails, or whose answer `accept` refuses, is made once
 // more, since one bad helper answer would otherwise end a paid run.
 export async function helper({ run, auth, secrets, prompt, model, budgetUsd, timeoutMs = 180_000, accept = () => true }) {
   const args = [...baseArgs(run), '--tools', '', '--output-format', 'json', '--model', model, '--max-budget-usd', String(budgetUsd)];
   let cost = 0;
   let error = null;
+  const models = [];
   for (let attempt = 0; attempt < 2; attempt++) {
     const r = await call({ args, input: prompt, env: claudeEnv(run, auth, { helper: true }), cwd: run.helperDir, timeoutMs });
     let parsed = null;
     try { parsed = JSON.parse(r.stdout); } catch { parsed = null; }
     cost += Number(parsed?.total_cost_usd) || 0;
+    keep(models, parsed?.modelUsage && Object.keys(parsed.modelUsage).map((m) => mask(m, secrets)));
     if (!parsed || parsed.is_error) {
       error = `helper call failed: ${r.timedOut ? 'timed out' : mask((parsed?.subtype) || r.stderr.trim().split('\n').pop() || `exit ${r.code}`, secrets)}`;
       continue;
     }
     const text = mask(String(parsed.result || ''), secrets);
-    if (accept(text)) return { text, cost, error: null };
+    if (accept(text)) return { text, cost, models, error: null };
     error = 'helper answer could not be read';
   }
-  return { text: '', cost, error };
+  return { text: '', cost, models, error };
+}
+
+// Adds to a list what one call recorded, each value once, and null for a call that recorded none, so a
+// gap stays visible beside the values the other calls gave.
+export function keep(list, values) {
+  for (const v of values?.length ? values : [null]) if (!list.includes(v)) list.push(v);
 }
 
 // The first JSON object in a model's answer, which may carry prose around it.

@@ -23,13 +23,17 @@ export const DEFAULTS = {
 // The design caps runs at three per scenario and refuses a higher value.
 export const MAX_RUNS = 3;
 
+// The levels `claude --effort` takes. With none asked for, no flag is sent and the model's own default
+// applies.
+export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+
 export class UsageError extends Error {}
 
 export const USAGE = 'node tests/bench/run.mjs <scenario|all> [--runs n] [--arms kit,bare] [--model id] '
-  + '[--max-cost-usd n] [--parallel n] [--timeout s] [--dry-run] | --recheck <results-dir>';
+  + '[--effort level] [--max-cost-usd n] [--parallel n] [--timeout s] [--dry-run] | --recheck <results-dir>';
 
 export function parseArgs(argv) {
-  const opts = { target: null, runs: null, arms: null, model: DEFAULTS.model, maxCostUsd: null, parallel: DEFAULTS.parallel,
+  const opts = { target: null, runs: null, arms: null, model: DEFAULTS.model, effort: null, maxCostUsd: null, parallel: DEFAULTS.parallel,
     timeout: DEFAULTS.timeout, dryRun: false, recheck: null };
   const value = (i, flag) => {
     if (i >= argv.length || argv[i].startsWith('--')) throw new UsageError(`${flag} needs a value`);
@@ -51,6 +55,9 @@ export function parseArgs(argv) {
     else if (a === '--model') {
       opts.model = value(++i, a);
       if (!/^[\w.:[\]-]+$/.test(opts.model)) throw new UsageError('--model needs a model name');
+    } else if (a === '--effort') {
+      opts.effort = value(++i, a);
+      if (!EFFORTS.includes(opts.effort)) throw new UsageError(`--effort takes ${EFFORTS.join(', ')}`);
     } else if (a === '--arms') {
       opts.arms = [...new Set(value(++i, a).split(','))];
       if (!opts.arms.length || opts.arms.some((x) => !DEFAULTS.arms.includes(x))) throw new UsageError('--arms takes kit, bare or kit,bare');
@@ -65,5 +72,6 @@ export function parseArgs(argv) {
   if (opts.recheck ? opts.target || opts.dryRun : !opts.target) throw new UsageError(USAGE);
   // A recheck pays only for the judge's votes, one rubric per run, and has no cap to stop them by.
   if (opts.recheck && opts.maxCostUsd) throw new UsageError('--max-cost-usd does not apply to --recheck, which starts no session');
+  if (opts.recheck && opts.effort) throw new UsageError('--effort does not apply to --recheck, which starts no session');
   return opts;
 }

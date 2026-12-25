@@ -901,7 +901,8 @@ puts before a measurement, read through its free `--dry-run`, so a stray invisib
 fails here rather than at the next measurement; that gate still reports a real `scp` call, and `nc`
 written as a shell command or started by an argument list; the benchmark's findings matcher gives the counts its
 sample reports expect, its Bash guard gives each fixed command the verdict it expects, and its chain
-machinery builds, approves and scores each step as its checks expect.
+machinery builds, approves and scores each step, and records the model and effort of a run, as its
+checks expect.
 
 The five checks kept beside their own rules, `ak:`, `atkx`, the em-dash, `fill:#`, and symlinks
 under `plugins/`, also run inside the script, over the tracked files, so the required job holds
