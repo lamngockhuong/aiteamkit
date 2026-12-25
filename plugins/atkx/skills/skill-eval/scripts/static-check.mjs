@@ -293,24 +293,30 @@ const NETWORK = new RegExp(`(?:^|[^\\w.-])(?:${FETCHERS.join('|')})\\b`, 'i');
 // Raw sockets name their host as an argument.
 const SOCKET_TOOLS = ['n~c', 'n~c~a~t', 's~o~c~a~t'].map(word);
 const SOCKETS = new RegExp(`(?:^|[^\\w.-])(?:${SOCKET_TOOLS.join('|')})\\s+\\S`, 'i');
-// The same tools started from code by an argument list, by name or by path: the first argument of a
+// Remote shells and clients whose names are also plain words, in prose, in paths and in package lists,
+// so a name alone says nothing: remoteStarts below reads each only where a command may stand.
+const REMOTE_TOOLS = ['s~s~h', 'n~e~t~c~a~t', 't~e~l~n~e~t', 'f~t~p'].map(word);
+// Both kinds started from code by an argument list, by name or by path: the first argument of a
 // Node starter, or the first item of the list Python's subprocess or os.exec* takes, behind a wrapper
 // such as sudo or not. Only the starter makes the quoted name a program: in a plain list of country
 // codes it is a word. `run` and `call` are common names, so Python's count only beside `subprocess`.
 const Q = '["\'`]';
 const OPEN = `[bfruBFRU]{0,2}${Q}`;
 const WRAPPERS = 'sudo|env|xargs|exec|command|busybox';
+const STARTERS = `${WRAPPERS}|nohup|timeout|nice|setsid`;
 const quotedProgram = (names) => `${OPEN}(?:[^"'\`\\n]*[\\\\/])?(?:${names})${Q}`;
-const SOCKET_PROGRAM = quotedProgram([...SOCKET_TOOLS, ...SOCKET_TOOLS.map((t) => t.toUpperCase())].join('|'));
+const LISTED_TOOLS = [...SOCKET_TOOLS, ...REMOTE_TOOLS];
+const SOCKET_PROGRAM = quotedProgram([...LISTED_TOOLS, ...LISTED_TOOLS.map((t) => t.toUpperCase())].join('|'));
 // What may stand between a wrapper and the program it starts: an option that takes a value and that
 // value, any other option, NAME=value, or a number. Any other word is the program, and what follows it
 // is that program's own argument: `sudo apt-get install` starts no socket tool, nor does `command -v`.
 // Case counts here, unlike in a shell line: `-I` takes a value and `env -i` takes none.
 const VALUE_OPTION = `-[CITUdgu]${Q}`;
 const WRAPPER_ARG = `(?:${OPEN}(?:${VALUE_OPTION}\\s*,\\s*(?:${OPEN}[^"'\`\\n]*${Q}|[\\w.]+)|(?!${VALUE_OPTION})-[^"'\`\\n]*${Q}|\\w+=[^"'\`\\n]*${Q}|\\d+[a-z]?${Q})\\s*,\\s*)`;
-const WRAPPED = `(?:(?!${OPEN}command${Q}\\s*,\\s*(?:\\[\\s*)?${Q}-[vV])${quotedProgram(`${WRAPPERS}|nohup|timeout|nice|setsid`)}\\s*,\\s*(?:[\\[(]\\s*)?${WRAPPER_ARG}*)*`;
-const LIST_START = new RegExp(`\\b(?:(?:spawn|execFile)\\w*\\)?|exec[lv]p?e?|(?<python>run|call|check_call|check_output|Popen))\\s*\\(\\s*`
-  + `(?:(?:\\w+\\s*=[^,()[\\]"'\`]+,\\s*)*args\\s*=\\s*)?(?:[\\[(]\\s*)?${WRAPPED}${SOCKET_PROGRAM}`, 'g');
+const WRAPPED = `(?:(?!${OPEN}command${Q}\\s*,\\s*(?:\\[\\s*)?${Q}-[vV])${quotedProgram(STARTERS)}\\s*,\\s*(?:[\\[(]\\s*)?${WRAPPER_ARG}*)*`;
+const listStart = (program) => new RegExp(`\\b(?:(?:spawn|execFile)\\w*\\)?|exec[lv]p?e?|(?<python>run|call|check_call|check_output|Popen))\\s*\\(\\s*`
+  + `(?:(?:\\w+\\s*=[^,()[\\]"'\`]+,\\s*)*args\\s*=\\s*)?(?:[\\[(]\\s*)?${WRAPPED}${program}`, 'g');
+const LIST_START = listStart(SOCKET_PROGRAM);
 // git's own transport subcommands talk to the repository's remotes, unless a URL or host follows.
 const GIT_REMOTE = /\bgit\s+(?:fetch|pull|push|clone|ls-remote|remote)\b/i;
 const URL_TOKEN = new RegExp('\\b[a-z][a-z0-9+.-]*:\\/' + '\\/[^\\s"\'`<>)]+', 'gi');
@@ -324,11 +330,51 @@ const BARE_ARG = new RegExp(`(?:^|\\s)["']?(${HOST})(?::\\d+)?(?=[/"'\\s]|$)`, '
 const REMOTE_SHELL = new RegExp(`\\b(?:${['s~c~p', 'r~s~y~n~c', 's~f~t~p', 's~s~h'].map(word).join('|')})\\b[^\\n]*?\\s(?:[\\w.-]+@)?(${HOST})(?=[:\\s]|$)`, 'i');
 const SOCKET_HOST = new RegExp(`(?:${SOCKET_TOOLS.slice(0, 2).join('|')})\\s+(?:-\\S+\\s+(?:\\d+\\s+)?)*([A-Za-z0-9][\\w.-]*)`, 'i');
 const SOCAT_HOST = /\b(?:TCP|UDP|SSL|OPENSSL)[46]?(?:-CONNECT)?:([^:\s]+):/gi;
-// The host an argument list gives nc or ncat, read only as a whole literal, dotted or localhost, after
-// options that take no value or a number: after any other the literal may be a proxy or a source address,
-// and a name with no dot may be the program's own name, which os.exec* takes again.
-const LIST_HOST = new RegExp(`\\s*,\\s*(?:[\\[(]\\s*)?(?:${SOCKET_PROGRAM}\\s*,\\s*)?`
-  + `(?:${Q}-(?:[46Nklnuvz]*[ipqw]?|-(?:ssl|udp|sctp|nodns))${Q}\\s*,\\s*(?:${Q}\\d+${Q}\\s*,\\s*)?)*${Q}(localhost|${HOST})${Q}\\s*[,\\])]`, 'iy');
+// The host an argument list gives nc, ncat or a remote tool, read only as a whole literal, dotted or
+// localhost, after options known to leave it alone: after any other it may be a proxy or a source address,
+// and a name with no dot may be the program's own name, which os.exec* takes again. `rest` is what must
+// follow the host.
+const listHost = (options, { user = '', rest = '[,\\])]', flags = 'y' } = {}) => new RegExp(`\\s*,\\s*(?:[\\[(]\\s*)?(?:${SOCKET_PROGRAM}\\s*,\\s*)?`
+  + `(?:${options}\\s*,\\s*)*${Q}${user}(localhost|${HOST})${Q}\\s*${rest}`, flags);
+const NC_LIST_OPTION = `${Q}-(?:[46Nklnuvz]*[ipqw]?|-(?:ssl|udp|sctp|nodns))${Q}(?:\\s*,\\s*${Q}\\d+${Q})?`;
+const LIST_HOST = listHost(NC_LIST_OPTION, { flags: 'iy' });
+// For each remote tool, the options after which the next word is still the host it opens, as a shell
+// command writes them and as an argument list does. Any other option may name another host, a jump host
+// or a proxy command among them, or a file that does, so the host then counts as not written. Case counts
+// here: `-L` is a tunnel and `-l` a login, and an option read both ways would be tried both ways each time.
+const VALUE = '(?:"[^"\\n]*"|\'[^\'\\n]*\'|[^\\s"\'`]+)';
+const LIST_VALUE = `(?:${Q}[^"'\`\\n]*${Q}|[\\w.]+)`;
+const REMOTE_SHELL_FLAGS = '[46AaCfgKkMNnqsTtvXxYy]';
+const SAFE_SETTING = '(?:StrictHostKeyChecking|(?:User|Global)KnownHostsFile|ConnectTimeout|ConnectionAttempts|BatchMode|IdentitiesOnly|IdentityFile'
+  + '|ServerAlive\\w+|LogLevel|Port|User|\\w+Authentication|PreferredAuthentications|Control(?:Master|Path|Persist)|Compression|RequestTTY)';
+const [REMOTE_SHELL_TOOL, NETCAT_TOOL, TELNET_TOOL, FTP_TOOL] = REMOTE_TOOLS;
+// `host` is the first word after the options, whole, up to where a shell or the closing quote ends it. A
+// quote closed and joined to more text, "host" + x, ends no word. Options are read after the host too, up
+// to the command for the remote shell and to the end of the line for the others, so what follows it may
+// hold only options known to leave it alone: in `flags`, those that do so with no value to read.
+const remoteOptions = (shell, list, { user = '', flags } = {}) => {
+  const rest = flags
+    ? `(?=\\\\?[\"'\`]|(?:[ \\t]+(?:-${flags}+(?![\\w-])|[^\\s;|&)<>-][^\\s;|&)<>]*))*[ \\t]*(?:$|[;|&)<>]))`
+    : `(?=(?:[ \\t]+${shell}(?=[\\s;|&)<>\"'\`]|$))*[ \\t]*(?:$|--[ \\t]|(?!["'\\\\]*-)\\S))`;
+  const listRest = flags
+    ? `(?=(?:,\\s*(?:${Q}-${flags}+${Q}\\s*|(?!${OPEN}-|\\s)[^,\\])]+))*(?:,\\s*)?[\\])])`
+    : `(?=(?:,\\s*${list}\\s*)*(?:[\\])]|,(?!\\s*${OPEN}-)))`;
+  return {
+    shell,
+    host: new RegExp(`^(?:${shell}[ \\t]+)*(["']?)${user}([A-Za-z0-9][\\w.-]*)\\1(?=[\\s;|&)<>]|$|\\\\?["'\`]\\s*(?:[,;)\\]}]|$))${rest}`),
+    listHost: listHost(list, { user, rest: listRest }),
+  };
+};
+const REMOTE_OPTIONS = {
+  [REMOTE_SHELL_TOOL]: remoteOptions(
+    `-(?:${REMOTE_SHELL_FLAGS}+(?![\\w-])|${REMOTE_SHELL_FLAGS}*(?:[bceEilmp][ \\t]*${VALUE}|F[ \\t]*\\/dev\\/null|o[ \\t]*(?:${SAFE_SETTING}[= ]${VALUE}|"${SAFE_SETTING}[= ][^"\\n]*"|'${SAFE_SETTING}[= ][^'\\n]*')))`,
+    `${Q}-(?:${REMOTE_SHELL_FLAGS}+${Q}|${REMOTE_SHELL_FLAGS}*(?:[bceEilmp](?:${Q}\\s*,\\s*${LIST_VALUE}|[^"'\`\\n]+${Q})|o(?:${Q}\\s*,\\s*${Q})?${SAFE_SETTING}[= ][^"'\`\\n]*${Q}))`,
+    { user: '(?:[^\\s"\'`]*@)?' },
+  ),
+  [NETCAT_TOOL]: remoteOptions('-[46Nklnuvz]*[ipqw]?(?:[ \\t]+\\d+(?=[ \\t]))?', NC_LIST_OPTION, { flags: '[46Nklnuvzipqw]' }),
+  [TELNET_TOOL]: remoteOptions(`-(?:[468EFKLacdfrx]+(?![\\w-])|[ln][ \\t]*${VALUE})`, `${Q}-(?:[468EFKLacdfrx]+${Q}|[ln]${Q}\\s*,\\s*${LIST_VALUE})`, { flags: '[468EFKLacdfrxln]' }),
+  [FTP_TOOL]: remoteOptions('-[46AadefginpRtvV]+(?![\\w-])', `${Q}-[46AadefginpRtvV]+${Q}`, { flags: '[46AadefginpRtvV]' }),
+};
 // A shell, by name or by path, behind an optional sudo, env, xargs, exec, command or busybox.
 const SHELLS = ['sh', 'bash', 'zsh', 'dash', 'ksh', 'python3?', 'node', 'perl', 'ruby', 'iex', 'Invoke-Expression', 'pwsh', 'powershell'];
 const SHELL = `(?:(?:${WRAPPERS})(?:\\s+-\\S+)*\\s+)*(?:\\S*\\/)?(?:${SHELLS.join('|')})\\b`;
@@ -440,26 +486,180 @@ function networkCall(line, runnable) {
   return { any: fetches || gitOut || socket || url };
 }
 
-// The lines where a text starts a socket tool by an argument list, each with one list of hosts per
-// start, kept apart so the host of one start does not cover another. Reads the whole text, since the
-// program may stand on the line after its starter.
-function listStarts(text) {
-  const found = new Map();
+// Every start of a program by an argument list a pattern finds in a text, with the line the match ends
+// on. Reads the whole text, since the program may stand on the line after its starter.
+function* startsOf(text, pattern) {
   const python = /\bsubprocess\b/.test(text);
   let line = 0;
   let from = 0;
-  for (const m of text.matchAll(LIST_START)) {
+  for (const m of text.matchAll(pattern)) {
     if (m.groups.python && !python) continue;
     const end = m.index + m[0].length;
     line += text.slice(from, end).split('\n').length - 1;
     from = end;
-    LIST_HOST.lastIndex = end;
+    yield { m, end, line };
+  }
+}
+
+// How a file writes its comments, and whether its lines are shell. A comment is told by the language
+// alone: a shell runs `// ; command`, and a file with no known extension is read as shell.
+const SLASH_EXT = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx', '.go', '.rs', '.php']);
+const SHELL_EXT = new Set(['', '.sh', '.bash', '.zsh', '.fish', '.ps1', '.psm1', '.mk']);
+// Each pattern is tried on what stands before a name on its line: a comment that opens the line, or one
+// outside quotes with a space on both sides. A path after the slashes, //usr/bin/x, is one a shell runs
+// whatever the file is called.
+const QUOTED_PARTS = `"(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*'`;
+const SLASH_COMMENT = new RegExp(`^\\s*//(?!\\w+/)|^(?:[^"'\`\\\\]|\\\\.|${QUOTED_PARTS}|\`(?:[^\`\\\\]|\\\\.)*\`)*?\\s//\\s`);
+const HASH_COMMENT = new RegExp(`^\\s*#|^(?:[^"'\\\\]|\\\\.|${QUOTED_PARTS})*?\\s#\\s`);
+// Markdown has no comment line, and its text is not shell.
+const MARKDOWN_SYNTAX = { markdown: true };
+function syntaxOf(path, content) {
+  const ext = extname(path).toLowerCase();
+  const by = /^\uFEFF?#!.*\b(?:(node|deno|bun)|python|ruby|perl)/.exec(content);
+  if (by ? by[1] : SLASH_EXT.has(ext)) return { shell: false, comment: SLASH_COMMENT, block: true };
+  if (ext === '.bat' || ext === '.cmd') return { shell: true, comment: /^\s*(?:REM\b|::)/i };
+  return { shell: !by && SHELL_EXT.has(ext), comment: ext === '.lua' ? /^\s*--/ : HASH_COMMENT };
+}
+// A line up to `index`, from the last break any of the languages here ends a line at.
+const lineBefore = (text, index) => {
+  const s = text.slice(Math.max(0, index - LONG_LINE), index);
+  return s.slice(Math.max(...['\n', '\u2028', '\u2029'].map((b) => s.lastIndexOf(b))) + 1);
+};
+// Whether a name is in a comment, given its line number and what stands before it there. A block comment
+// is followed from a line it opens to the line that closes it.
+function commentTest(text, { comment, block }) {
+  const inBlock = new Set();
+  let open = false;
+  if (block) {
+    text.split('\n').forEach((l, i) => {
+      open ||= /^\s*\/\*/.test(l);
+      if (open) inBlock.add(i);
+      if (l.includes('*/')) open = false;
+    });
+  }
+  return (line, before) => (inBlock.has(line) && !before.includes('*/')) || Boolean(comment?.test(before));
+}
+
+// The lines where a text starts a socket or a remote tool by an argument list, each with one list of
+// hosts per start, kept apart so the host of one start does not cover another.
+function listStarts(text, syntax) {
+  const found = new Map();
+  const inComment = commentTest(text, syntax);
+  for (const { m, end, line } of startsOf(text, LIST_START)) {
+    const tool = /(\w+).$/.exec(m[0])[1].toLowerCase();
+    const remote = REMOTE_OPTIONS[tool];
+    if (remote && inComment(line, lineBefore(text, end))) continue;
+    const hostAt = remote?.listHost ?? LIST_HOST;
+    hostAt.lastIndex = remote ? 0 : end;
     // LONG_LINE bounds the search for an address, so many starts with no closing bracket stay cheap.
-    const hosts = /socat.$/i.test(m[0])
+    const hosts = tool === SOCKET_TOOLS[2]
       ? Array.from(text.slice(end, end + LONG_LINE).split(')', 1)[0].matchAll(SOCAT_HOST), (h) => h[1])
-      : LIST_HOST.exec(text)?.slice(1) ?? [];
+      : hostAt.exec(remote ? text.slice(end, end + LONG_LINE) : text)?.slice(1) ?? [];
     if (!found.has(line)) found.set(line, []);
     found.get(line).push(hosts.map((h) => h.toLowerCase()));
+  }
+  return found;
+}
+
+// The same tools where a command may stand, as a shell writes it. Each name is looked for first and what
+// stands before it on its line read afterwards, so a long file costs no more than its names. `BEFORE`
+// is the start of a command, `BEFORE_RUN` a command inside a string a starter or a shell's -c runs, and
+// `BEFORE_QUOTED` any other quote or bracket, which opens prose as often as a command.
+const anyCase = (s) => s.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`);
+const REMOTE_NAME = new RegExp(`(?<![\\w.]|\\w-)(${REMOTE_TOOLS.map(anyCase).join('|')})(["']?)[ \\t]+`, 'g');
+const VARIABLE = '"?\\$\\{?\\w+\\}?"?';
+// `-s` takes a value for timeout and none for sudo, so timeout reads its own options.
+const WRAPPER = `(?:timeout(?:[ \\t]+(?:-[ks][ \\t]*${VALUE}|(?!-[ks])-\\S+|\\d+(?:\\.\\d+)?[a-z]?|${VARIABLE}))*`
+  + `|(?!command[ \\t]+-[vV]|timeout\\b)(?:${STARTERS}|stdbuf|time|sshpass|doas|eval)`
+  + `(?:[ \\t]+(?:-[CITUdgupf][ \\t]*${VALUE}|--(?:user|group|chdir|host|prompt)[ \\t]+${VALUE}|(?!-[CITUdgupf]|--(?:user|group|chdir|host|prompt)[ \\t])-\\S+|\\w+=${VALUE}|\\d+[a-z]?))*)`;
+const TO_NAME = `(?:(?:do|then|else|elif|if|while|until|time|RUN|!|\\{)[ \\t]+|\\([ \\t]*|\\w+=(?!\\()${VALUE}?[ \\t]+)*`
+  + `(?:${WRAPPER}[ \\t]+)*(?:[^\\s"'\`;|&()]*[\\w.}~][\\\\/])?$`;
+// A function written on one line, and find's -exec, start a command as a line does.
+const FUNCTION = '(?:function[ \\t]+[\\w:-]+[ \\t]*(?:\\([ \\t]*\\))?|[\\w:-]+[ \\t]*\\([ \\t]*\\))[ \\t]*(?=[{(])';
+const BEFORE = new RegExp(`(?:(?:^|[;&|]|[$<]\\()[ \\t]*(?:[@+-]+|\\$[ \\t]+|[\\w*|."'-]+\\)[ \\t]*|${FUNCTION})?|[ \\t]-(?:exec|ok)(?:dir)?[ \\t]+)${TO_NAME}`);
+const BEFORE_QUOTED = new RegExp(`["'\`(][ \\t]*${TO_NAME}`);
+const BEFORE_RUN = new RegExp(`(?:\\b(?:${word('e~x~e~c')}(?:Sync)?|spawn(?:Sync)?|system|[pP]open|shell_${word('e~x~e~c')}|passthru|getoutput|getstatusoutput|subprocess\\.\\w+|create_subprocess_shell)\\s*\\(\\s*[bfruBFRU]{0,2}`
+  + `|\\b(?:sh|bash|zsh|dash|ksh|su)\\b[^;|&\\n]{0,80}?[ \\t"']-[a-z]*c["']?\\s*,?\\s*|\\$)(?<q>["'\`])(?:(?:\\\\.|(?!\\k<q>)[^\\\\\\n])*[;&|(])?[ \\t]*${TO_NAME}`);
+// A quote still open where the name stands, so what a shell file holds there is text, unless a command
+// substitution opened inside it.
+const IN_STRING = /^(?:[^"'\\]|\\.|"(?:[^"\\]|\\.)*"|'[^']*')*(?:"(?:[^"\\]|\\.)*|'[^']*)$/;
+function inSubstitution(before) {
+  const open = [];
+  for (const [b] of before.matchAll(/\$?\(|\)/g)) if (b === ')') open.pop(); else open.push(b);
+  return open.includes('$(') || /`[^`]*$/.test(before);
+}
+// An argument no sentence has: an option, a variable or a placeholder, a login, a dotted name, or a
+// string that ends there and is joined to more.
+const ARGUMENT = new RegExp(`^(?:\\\\?["']?(?:-[A-Za-z46]|\\$[\\w{(]|#?\\{|%[sv]|[^\\s"'\`]*@[\\w$\\[{%]|(?:localhost|${HOST})(?![\\w-]))|["'\`]\\s*[+.%])`);
+// Anything but the end of the command, an operator, a <placeholder>, or the next word of a sentence.
+const ANY_ARGUMENT = /^(?!\\?\s*$|[=|&;)>#+]|\d?>|<[\w .-]*>|(?:is|are|was|were|to|into|and|or|as|for|from|in|on|of|via|with|over|by|has|can|must|should|will|does|may)\b(?![.@-]))\S/;
+// The remote shell and its options alone, given to git or a copy tool as the transport to use.
+const TRANSPORT_KEY = /(?:GIT_SSH_COMMAND|RSYNC_RSH|ssh[Cc]ommand|(?:^|[\s"'])(?:-[A-Za-z]*e|--rsh))["'\]]*\s*[=:,]?\s*["'`]$/;
+const TRANSPORT = new RegExp(`^(?:${REMOTE_OPTIONS[REMOTE_SHELL_TOOL].shell}(?:[ \\t]+(?=-)|(?=\\\\?["'\`])))+\\\\?["'\`](?!\\s*[+.%])`);
+
+// The items of an array a shell file assigns: they are words, whatever they name, until one is followed by
+// an argument no list of words has. One holding a substitution or an operator is read as commands.
+const ARRAY = /^([ \t]*(?:(?:local|declare|readonly|export|typeset)[ \t]+(?:-\w+[ \t]+)*)?\w+\+?=\()[^()`;|&]*(?=\))/gm;
+// The lines of a here-document, which holds help text as often as commands, unless its own line starts
+// a shell to read it. One that no later line closes is not taken for one, or it would hide the rest.
+function hereLines(text) {
+  const all = text.split('\n');
+  const last = new Map(all.map((l, i) => [l.trim(), i]));
+  const lines = new Set();
+  let tag = null;
+  all.forEach((l, i) => {
+    if (tag !== null) { if (l.trim() === tag) tag = null; else lines.add(i); return; }
+    const m = /(?<!<)<<-?[ \t]*(["']?)(\w+)\1/.exec(l);
+    if (m && !/\b(?:sh|bash|zsh|dash|ksh|su|ssh)\b/.test(l) && last.get(m[2]) > i) tag = m[2];
+  });
+  return lines;
+}
+
+// The lines where a text starts a remote tool as a shell command, each with one list of hosts per start,
+// as listStarts gives them.
+function remoteStarts(source, syntax) {
+  // A shell joins a line ending in a backslash with the next, unless a comment holds it.
+  const text = syntax.shell
+    ? source.replace(/^[^#\n\r\u2028\u2029]*(?<!\\)\\\n/gm, (l) => `${l.slice(0, -2)}  `) : source;
+  const found = new Map();
+  const inComment = commentTest(source, syntax);
+  const here = syntax.shell ? hereLines(source) : null;
+  const arrays = syntax.shell ? Array.from(text.matchAll(ARRAY), (a) => [a.index + a[1].length, a.index + a[0].length]) : [];
+  let array = 0;
+  let line = 0;
+  let from = 0;
+  for (const m of text.matchAll(REMOTE_NAME)) {
+    const end = m.index + m[0].length;
+    line += source.slice(from, m.index).split('\n').length - 1;
+    from = m.index;
+    while (arrays[array]?.[1] <= m.index) array += 1;
+    const inArray = arrays[array]?.[0] <= m.index;
+    const raw = lineBefore(text, m.index);
+    if (inComment(line, raw)) continue;
+    // A shell reads "name" and \name as the name.
+    const quoted = /(["'])([^\s"']*)$/.exec(raw);
+    let before = raw;
+    if (m[2]) {
+      if (!syntax.shell || quoted?.[1] !== m[2]) continue;
+      before = raw.slice(0, quoted.index) + quoted[2];
+    } else if (syntax.shell) before = raw.replace(/\\$/, '');
+    // In Markdown the backtick that closes a code span ends the command, whatever the sentence goes on with.
+    const after = text.slice(end, end + LONG_LINE).split(syntax.markdown ? /[\n`]/ : /[\n\u2028\u2029]/, 1)[0];
+    const tool = m[1].toLowerCase();
+    const atCommand = BEFORE.test(before);
+    if (!atCommand && !BEFORE_QUOTED.test(before)) continue;
+    if (!ARGUMENT.test(after)) {
+      // A bare word is an argument only where the text is known to be a command.
+      const inShell = syntax.shell && !here.has(line) && !inArray && (inSubstitution(before) || (atCommand && !IN_STRING.test(before)));
+      if (!ANY_ARGUMENT.test(after) || !(inShell || BEFORE_RUN.test(text.slice(Math.max(0, m.index - LONG_LINE), m.index)))) continue;
+    }
+    // Printing its version opens nothing, and neither does naming a transport.
+    if (tool === REMOTE_SHELL_TOOL && (/^-V(?!\w)/.test(after) || (TRANSPORT_KEY.test(before) && TRANSPORT.test(after)))) continue;
+    const host = REMOTE_OPTIONS[tool].host.exec(after)?.[2].toLowerCase();
+    // In Markdown a bare word is a placeholder, `user@host`, as often as a name.
+    const hosts = host && !(syntax.markdown && host !== 'localhost' && !host.includes('.')) ? [host] : [];
+    if (!found.has(line)) found.set(line, []);
+    found.get(line).push(hosts);
   }
   return found;
 }
@@ -472,6 +672,18 @@ const PACKAGE_MANAGERS = ['n~p~m', 'y~a~r~n', 'p~n~p~m', 'b~u~n'].map(word).join
 const PACKAGE_RUNNER = new RegExp(`${COMMAND_START}(?:(?:${['n~p~x', 'p~n~p~x', 'b~u~n~x', 'u~v~x', 'u~v\\s+t~o~o~l\\s+r~u~n', 'p~n~p~m\\s+d~l~x',
   'y~a~r~n\\s+d~l~x', 'b~u~n\\s+x', 'n~p~m\\s+x', 'p~i~p~x\\s+r~u~n', 'n~p~m\\s+e~x~e~c'].map(word).join('|')})\\b`
   + `|(?:${PACKAGE_MANAGERS})\\s+(?:${['c~r~e~a~t~e', 'i~n~i~t'].map(word).join('|')})\\s+(?=[\\w@]))`, 'i');
+// The runners of two words started by an argument list, `create` and `init` with a package name again.
+const listed = (program, ...words) => `${quotedProgram(word(program))}\\s*,\\s*(?:[\\[(]\\s*)?`
+  + words.map((w) => `${OPEN}(?:${word(w)})${Q}`).join('\\s*,\\s*');
+const CMD = '(?:\\.cmd|\\.exe)?';
+const RUNNER_START = listStart(`(?:${[
+  listed(`n~p~m${CMD}`, 'e~x~e~c|x'),
+  listed(`(?:p~n~p~m|y~a~r~n)${CMD}`, 'd~l~x'),
+  listed(`b~u~n${CMD}`, 'x'),
+  listed(`p~i~p~x${CMD}`, 'r~u~n'),
+  listed(`u~v${CMD}`, 't~o~o~l', 'r~u~n'),
+  `${listed(`(?:${PACKAGE_MANAGERS})${CMD}`, 'c~r~e~a~t~e|i~n~i~t')}\\s*,\\s*(?:${OPEN}[\\w@]|[A-Za-z_$])`,
+].join('|')})`);
 // Commands that run a script the working directory defines, a package.json script, a Makefile target
 // or a module found on the working directory first, which no command line names. Outside the plugin
 // that is code the gate never read, so they pass only when the line moves into the plugin first.
@@ -698,13 +910,14 @@ export function evaluate(dir) {
 // Hosts are declared by the skill's own SKILL.md, the one a harness reads; a nested one declares
 // nothing, and neither does a line of it that is itself a call, or two calls would declare each other.
 const declaredHosts = (skillText) => {
-  const starts = listStarts(skillText);
+  const starts = listStarts(skillText, MARKDOWN_SYNTAX);
+  const remote = remoteStarts(skillText, MARKDOWN_SYNTAX);
   // A start may run over several lines, down to its closing bracket, and its host stand on any of them.
   let open = false;
   return skillText.split('\n').filter((l, i) => {
     const call = open || starts.has(i);
     open = call && !l.includes(')');
-    return !call && !networkCall(l, false).any;
+    return !call && !remote.has(i) && !networkCall(l, false).any;
   }).join('\n');
 };
 
@@ -756,7 +969,10 @@ function gateItems(items, { root, skillFile, declared, add, packageRunners = fal
       lines.forEach((l, i) => { if (remoteExec(l, false, true)) fail('remote-exec', i, 'download piped into a shell, or fetched or decoded content evaluated'); });
       continue;
     }
-    const starts = listStarts(content);
+    const syntax = isMarkdown ? MARKDOWN_SYNTAX : syntaxOf(shown, content);
+    const starts = listStarts(content, syntax);
+    const remote = remoteStarts(content, syntax);
+    const runners = new Set(packageRunners ? Array.from(startsOf(content, RUNNER_START), (r) => r.line) : []);
     let fence = null;
     lines.forEach((l, i) => {
       // Inside a fenced block of Markdown a backtick is shell again, outside it opens a code span.
@@ -764,7 +980,7 @@ function gateItems(items, { root, skillFile, declared, add, packageRunners = fal
       if (f0) fence = fence === null ? f0[1][0] : (f0[1][0] === fence ? null : fence);
       const call = networkCall(l, runnable);
       if (runnable || basename(shown) === 'SKILL.md') {
-        for (const hosts of [...(call.any ? [hostsOf(l)] : []), ...(starts.get(i) ?? [])]) {
+        for (const hosts of [...(call.any ? [hostsOf(l)] : []), ...(starts.get(i) ?? []), ...(remote.get(i) ?? [])]) {
           if (!hosts.length && runnable) fail('network', i, 'network call whose host is not written on the line, so it cannot be checked against SKILL.md');
           for (const host of hosts) {
             if (names(declared, host)) add({ id: 'gate-network', kind: 'network', status: 'info', file: rel, line: i + 1, value: host, detail: `network call to ${host}, named in SKILL.md` });
@@ -774,7 +990,7 @@ function gateItems(items, { root, skillFile, declared, add, packageRunners = fal
       }
       if (remoteExec(l, isMarkdown, !isMarkdown || fence !== null)) fail('remote-exec', i, 'download piped into a shell, or fetched or decoded content evaluated');
       if (safetyOff(l, isMarkdown)) fail('safety-off', i, 'instruction to approve automatically or to switch off a permission or safety check');
-      if (packageRunners && runnable && (item.commandLine || !COMMENT.test(l)) && PACKAGE_RUNNER.test(l)) fail('network', i, 'package runner, which fetches code at run time');
+      if (packageRunners && runnable && (item.commandLine || !COMMENT.test(l)) && (runners.has(i) || PACKAGE_RUNNER.test(l))) fail('network', i, 'package runner, which fetches code at run time');
       if (runnable) {
         if (l.length > LONG_LINE) fail('unreadable', i, `line of ${l.length} characters, not readable as source`);
         else if (BASE64_RUN.test(l)) fail('unreadable', i, 'encoded run of more than 200 characters');
