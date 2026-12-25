@@ -14,7 +14,7 @@ const PUBLIC_NPM = new Set(['registry.npmjs.org', 'registry.npmjs.com', 'registr
 const DEP_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
 const JSON_KEY = /("(?:[^"\\]|\\.)*")\s*:/g;
 
-// The host of a URL or an scp-style `user@host:path`, lowercased, with any `user[:password]@` taken
+// The host of a URL or a scheme-less `user@host:path`, lowercased, with any `user[:password]@` taken
 // out. Named only when that is certain: the value has at most one `@`, inside the authority, and what
 // is left is a host name or an address. Anything else is null: a value from a variable, a login
 // holding `/`, `?`, `#` or `@` (which moves the cut), and so also a path holding `@`, `/@scope`
@@ -28,7 +28,7 @@ export function hostOf(url) {
   if ((rest.match(/@/g) || []).length > 1 || rest.slice(auth.length).includes('@')) return null;
   if (!scheme && !auth.includes('@') && /:(?!\d+$)/.test(auth)) return null; // `word:word`, a login or nothing
   const bare = auth.slice(auth.indexOf('@') + 1);
-  const host = /^\[[0-9a-f:.]+\](:\d+)?$/i.test(bare) ? bare : bare.replace(/:(?!\d+$).*$/, ''); // `host:path` of scp
+  const host = /^\[[0-9a-f:.]+\](:\d+)?$/i.test(bare) ? bare : bare.replace(/:(?!\d+$).*$/, ''); // a scheme-less `host:path`
   return /^([a-z0-9_-]+\.)*[a-z0-9_-]+(:\d+)?$|^\[[0-9a-f:.]+\](:\d+)?$/i.test(host) ? host.toLowerCase() : null;
 }
 

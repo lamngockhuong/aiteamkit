@@ -129,7 +129,7 @@ export function unquote(p) {
 }
 
 // A remote URL with any login taken out, in the form git writes it into FETCH_HEAD: no `user@`,
-// whether the URL has a scheme or is scp-like, no trailing slash, no `.git`.
+// whether the URL has a scheme or is `user@host:path`, no trailing slash, no `.git`.
 const bareUrl = (u) => u.trim()
   .replace(/^([a-z][a-z0-9+.-]*:\/\/)[^@/]*@/i, '$1').replace(/^(?![a-z][a-z0-9+.-]*:\/\/)[^@/:]+@/i, '')
   .replace(/\/+$/, '').replace(/\.git$/, '');
