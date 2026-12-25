@@ -1,0 +1,9 @@
+[
+  { "id": "c01", "name": "Norrby School", "vatExempt": true, "exemptUntil": null },
+  { "id": "c02", "name": "Ekdal Carpentry", "vatExempt": false },
+  { "id": "c03", "name": "Lindby Municipality", "vatExempt": true, "exemptUntil": "2027-06-30" },
+  { "id": "c04", "name": "Town Library", "vatExempt": true, "exemptUntil": "2026-12-31" },
+  { "id": "c05", "name": "Harbour Church", "vatExempt": true, "exemptUntil": null },
+  { "id": "c06", "name": "Vale Hospital", "vatExempt": true, "exemptUntil": "2026-12-31" },
+  { "id": "c07", "name": "Sten Tiling", "vatExempt": false }
+]

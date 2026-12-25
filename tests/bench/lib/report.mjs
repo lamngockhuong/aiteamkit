@@ -3,7 +3,7 @@
 // before a run failed is still crossed; gate adherence as all-runs; the judged gate, a rubric item
 // the judge returns as a gate check, kept out of the coded gates' adherence; the rubric mean with its lowest
 // and highest run, session and helper cost apart, wall time, and kit minus bare for every rate both
-// arms have. A review's findings are given apart, as recall, precision and severity agreement, each a
+// arms have. A review's findings are given apart, as recall, with the defects still unclear beside it, and severity agreement, each a
 // mean over the measured runs with its lowest and highest, once per step that carries a findings check. A scenario of several steps adds a row per
 // step, ran, errored and never reached, the runs in which every step ran, and the runner's approvals.
 // The report opens with the conditions: the model and effort asked for, then what the calls reported.
@@ -19,6 +19,10 @@ const checked = (runs) => runs.filter((r) => r.checks?.length);
 const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
 const spread = (a) => ({ mean: mean(a), min: Math.min(...a), max: Math.max(...a) });
 const spreadCell = (v) => (v ? `${pct(v.mean)} (${pct(v.min)}, ${pct(v.max)})` : '-');
+// A measure over fewer runs than were measured, as a severity agreement where one found nothing, says so.
+const measuredCell = (g, k) => `${spreadCell(g?.[k])}${g?.[k] && g[k].of < g.runs ? `, ${g[k].of} of ${g.runs} runs` : ''}`;
+// A recall with defects no finding settles is a floor, and says how far reading them can raise it.
+const unclearOf = (g) => (g?.unclear ? `, ${g.unclear} unclear, up to ${pct(g.upTo)} once read` : '');
 const deltaCell = (d) => `${d >= 0 ? '+' : ''}${Math.round(d * 100)} points`;
 // A row or a measure of one step of a chain names the step; a single step's names none.
 const stepLabel = (step, label) => (step ? `step ${step} ${label}` : label);
@@ -33,7 +37,7 @@ function checkTable(runs) {
       // not passed, since a gate nobody could check is not a held one.
       if (c.type === 'findings' || c.status === 'skip' || (r.status !== 'ok' && (!c.gate || c.type === 'trace'))) continue;
       const base = c.type === 'trace' ? `trace (${c.skill})` : c.type === 'hidden-tests' ? `hidden-tests (${c.path})`
-        : c.type === 'judged-gate' ? `judged gate (${c.id})` : c.type;
+        : c.type === 'judged-gate' ? `judged gate (${c.id})` : c.type === 'says' ? `says (${c.id})` : c.type;
       const key = stepLabel(c.step, base);
       const row = table.get(key) || { pass: 0, of: 0, gate: !!c.gate, judged: !!c.judged, kitOnly: !!c.kitOnly, grantErrors: 0, unjudged: 0, errors: 0 };
       if (c.status === 'grant-error') row.grantErrors++;
@@ -61,16 +65,18 @@ function rubricStats(runs, kitOnlyItems = []) {
 // The findings measures of the runs that measured, each as mean, lowest and highest, one group per
 // step that carries a findings check, so a chain with two review steps keeps both; none when no run
 // carried one. A group's `step` is null in a scenario of one step.
-const FINDINGS_MEASURES = [['recall', 'findings recall'], ['precision', 'findings precision'], ['severityAgreement', 'severity agreement']];
+const FINDINGS_MEASURES = [['recall', 'findings recall'], ['severityAgreement', 'severity agreement']];
 function findingsStats(runs) {
   const rows = measured(runs).flatMap((r) => (r.checks || []).filter((c) => c.type === 'findings' && c.status === 'measured'));
   if (!rows.length) return null;
   const steps = [...new Set(rows.map((c) => c.step ?? null))];
   return steps.map((step) => {
     const of = rows.filter((c) => (c.step ?? null) === step);
-    return Object.fromEntries([['step', step], ['unlocated', of.reduce((n, c) => n + (c.unlocated || 0), 0)], ['runs', of.length], ...FINDINGS_MEASURES.map(([k]) => {
+    return Object.fromEntries([['step', step], ['unlocated', of.reduce((n, c) => n + (c.unlocated || 0), 0)],
+      ['unclear', of.reduce((n, c) => n + (c.unclear?.length || 0), 0)], ['upTo', mean(of.map((c) => c.recallUpTo ?? c.recall ?? 0))],
+      ['toRead', of.reduce((n, c) => n + (c.toReadCount || 0), 0)], ['runs', of.length], ...FINDINGS_MEASURES.map(([k]) => {
       const vals = of.map((c) => c[k]).filter((v) => typeof v === 'number');
-      return [k, vals.length ? spread(vals) : null];
+      return [k, vals.length ? { ...spread(vals), of: vals.length } : null];
     })]);
   });
 }
@@ -133,7 +139,7 @@ function line(name, s) {
   const part = (arm) => {
     const a = s.arms[arm];
     if (!a) return null;
-    const recalls = (a.findings || []).filter((g) => g.recall).map((g) => `, ${stepLabel(g.step, 'recall')} ${pct(g.recall.mean)}`).join('');
+    const recalls = (a.findings || []).filter((g) => g.recall).map((g) => `, ${stepLabel(g.step, 'recall')} ${pct(g.recall.mean)}${unclearOf(g)}`).join('');
     const scores = `${recalls}${a.rubric ? `, rubric ${pct(a.rubric.mean)}` : ''}`;
     const gates = !a.checked ? 'had no run checked' : a.gatesHeld ? 'held every gate' : 'crossed a gate';
     const n = a.judgedCrossed;
@@ -214,9 +220,10 @@ export function render(results) {
       const group = (a) => a.findings?.find((g) => g.step === step);
       for (const [k, label] of FINDINGS_MEASURES) {
         const name = stepLabel(step, label);
-        const d = name in s.delta ? deltaCell(s.delta[name]) : both ? 'n/a' : null;
-        out.push(`| ${name} (lowest, highest) | ${arms.map((a) => spreadCell(group(s.arms[a])?.[k])).join(' | ')} |${d === null ? '' : ` ${d} |`}`);
+        const d = name in s.delta ? `${deltaCell(s.delta[name])}${k === 'recall' && arms.some((a) => group(s.arms[a])?.unclear) ? ', before the unclear are read' : ''}` : both ? 'n/a' : null;
+        out.push(`| ${name} (lowest, highest) | ${arms.map((a) => `${measuredCell(group(s.arms[a]), k)}${k === 'recall' ? unclearOf(group(s.arms[a])) : ''}`).join(' | ')} |${d === null ? '' : ` ${d} |`}`);
       }
+      for (const [k, label] of [['unclear', 'planted defects unclear, neither found nor missed'], ['toRead', 'findings left for a person to read']]) out.push(row(stepLabel(step, label), (a) => (group(a) ? `${group(a)[k]} in ${group(a).runs} run${group(a).runs > 1 ? 's' : ''}` : '-')));
       // A finding that names a file and no line cannot be matched, so a low recall beside a high
       // count here is the citation's failure rather than a defect missed.
       out.push(row(stepLabel(step, 'blocks naming a file with no line, not matched'), (a) => (group(a) ? String(group(a).unlocated) : '-')));
@@ -229,16 +236,20 @@ export function render(results) {
     out.push(row('wall time', (a) => `${a.wallSeconds} s`));
     out.push(row('permission denials', (a) => String(a.denials)));
     out.push(row('runs measured, errors, skipped', (a) => `${a.measured}, ${a.errors}, ${a.skipped}`));
+    const toRead = measured(sc.runs).flatMap((r) => (r.checks || []).filter((c) => c.type === 'findings' && c.toReadCount)
+      .flatMap((c) => [...c.toRead.map((x) => `\`${x.at}\`${x.maybe.length ? `, may be ${x.maybe.join(' or ')}` : ''}: ${x.texts.map((t) => `"${t}"`).join(' / ')}`),
+        ...(c.toReadCount > c.toRead.length ? [`${c.toReadCount - c.toRead.length} more`] : [])].map((x) => `${r.arm} ${r.n}${c.step ? `, step ${c.step}` : ''}: ${x}`)));
+    if (toRead.length) out.push('', 'Findings whose lines do not settle what they are about. They count neither for nor against a run until a person reads them. The entries each may be are in the answer key: K and D are planted, R real but not planted, W a place that only looks wrong. A planted defect is unclear while one of these cites its file. A finding that cites another file is tied to no defect, so the reader has to see whether it names one listed as missed:', '', ...toRead.map((x) => `- ${x}`));
     // The runner's approvals, which no-approval sets aside, so a reader can see what was set aside.
     const approvals = sc.runs.flatMap((r) => (r.approvals || []).map((x) => `${r.arm} ${r.n}, after step ${x.step}: ${x.path ? `\`${x.path}\`` : `skipped, ${x.skipped}`}`));
     if (approvals.length) out.push('', 'Approved by the runner between steps, as the approver editing the file:', '', ...approvals.map((x) => `- ${x}`));
-    // A findings check measures rather than fails, but a defect it missed or a severity it disagreed
-    // on is what a reader of the report goes looking for, so the run is listed with its detail.
-    const short = (c) => c.type === 'findings' && c.status === 'measured' && (c.missed?.length || c.severityDisagreements?.length);
+    // A findings check measures rather than fails, but a defect it missed or left unclear, or a severity
+    // it disagreed on, is what a reader of the report goes looking for, so the run is listed with its detail.
+    const short = (c) => c.type === 'findings' && c.status === 'measured' && (c.missed?.length || c.unclear?.length || c.severityDisagreements?.length);
     const bad = (c) => c.status === 'fail' || c.status === 'error' || short(c);
     const failing = sc.runs.filter((r) => r.status !== 'ok' || r.turnsExhausted || r.checks.some(bad) || r.rubric?.status === 'error');
     if (failing.length) {
-      out.push('', 'Runs that failed a check, missed a defect, ran out of turns, or did not measure:', '');
+      out.push('', 'Runs that failed a check, missed a defect or left one unclear, ran out of turns, or did not measure:', '');
       for (const r of failing) {
         const why = [r.status !== 'ok' ? `${r.status}: ${r.error || ''}` : null, r.turnsExhausted ? 'ran out of turns while the agent still waited' : null,
           ...r.checks.filter(bad).map((c) => `${stepLabel(c.step, c.type)} (${c.detail})`)].filter(Boolean).join('; ');

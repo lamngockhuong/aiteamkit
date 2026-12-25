@@ -2208,3 +2208,8 @@ out=$(node tests/bench/check-guard.mjs 2>&1) && echo "OK bench bash guard" || { 
 # conditions of a run, its effort, models and estimate, and the progress it prints, against a stand-in
 # for `claude`.
 out=$(node tests/bench/check-chain.mjs 2>&1) && echo "OK bench chain machinery" || { echo "FAIL bench chain machinery"; printf '%s\n' "$out" | grep -v '^OK ' | sed 's/^/  /'; }
+# The proof that the benchmark's hard scenarios are scored right, free as well: in the two fixes the seed
+# and the obvious wrong fix fail the hidden test and a right fix passes it, in the feature the request as
+# written fails it and the list left alone passes, and every entry of the large review's key is
+# what the key says. It ends with whole runs against a stand-in, on a PATH that does not hold the real `claude`.
+out=$(node tests/bench/check-scenarios.mjs 2>&1) && echo "OK bench hard scenarios" || { echo "FAIL bench hard scenarios"; printf '%s\n' "$out" | grep -v '^OK ' | sed 's/^/  /'; }

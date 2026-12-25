@@ -9,11 +9,11 @@ import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { KEPT_GIT, frontMatter, git, globFiles, refs, runHidden, statuses, stepSeedDir } from './checks.mjs';
 
-function edit(seed, e) {
+export function edit(seed, e) {
   const p = join(seed, e.path);
   const text = readFileSync(p, 'utf8');
   const at = text.indexOf(e.find);
-  if (at < 0 || text.indexOf(e.find, at + 1) >= 0) throw new Error(`history edit of ${e.path}: the text to find must occur exactly once`);
+  if (at < 0 || text.indexOf(e.find, at + 1) >= 0) throw new Error(`edit of ${e.path}: the text to find must occur exactly once`);
   writeFileSync(p, text.slice(0, at) + e.replace + text.slice(at + e.find.length));
 }
 
@@ -69,7 +69,9 @@ export function buildSeed({ fixtureDir, scenario, runDir, gitEnv }) {
   for (const b of (history.branches || []).filter((x) => needed.has(x.name))) {
     git(seed, ['checkout', '-q', '-b', b.name, b.from], gitEnv);
     for (const c of b.commits) {
-      for (const e of c.edits) edit(seed, e);
+      // An overlay is a directory of the fixture laid over the seed, for a commit that adds whole files.
+      if (c.overlay) cpSync(join(fixtureDir, c.overlay), seed, { recursive: true });
+      for (const e of c.edits || []) edit(seed, e);
       git(seed, ['add', '-A'], gitEnv);
       git(seed, ['commit', '-q', '-m', c.message], env(b.author));
     }
