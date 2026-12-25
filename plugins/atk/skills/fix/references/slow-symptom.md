@@ -76,6 +76,9 @@ change. Run the tests once the change is faster, since one that is not is revert
 | It fell by less, did not fall, or a test fails because of the change | Revert it, and count one hypothesis ruled out |
 | It could not be measured again, a stack nobody restarted on the change | Ask the person to restart it. Until it is measured, no other change goes on top, and the report says the effect is unknown, never that it is faster |
 
+To revert, undo only the edits of the change that failed, never by restoring the file from git: the
+changes already kept and the person's uncommitted work may be in the same file.
+
 After a kept change, compare with the target. **Met**: stop. Any other slow part goes into section 9
 of the report. **Not met**: split the time again, since the costliest part is now a different one, and
 go on with the next change, after the blast radius and the intent check for it.
