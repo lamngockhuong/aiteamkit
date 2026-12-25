@@ -105,7 +105,7 @@ function quotedPart(raw) {
 }
 
 export function parseFrontmatter(text) {
-  const lines = text.replace(/^﻿/, '').split(/\r?\n/);
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
   if (lines[0].trimEnd() !== '---') return { ok: false, error: 'SKILL.md does not open with a --- line' };
   const end = lines.findIndex((l, i) => i > 0 && l.trimEnd() === '---');
   if (end < 0) return { ok: false, error: 'no closing --- line' };
