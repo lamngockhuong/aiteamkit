@@ -72,6 +72,15 @@ request also came as text or a ticket, the run carries on from those and records
 connection kept the design out; under `--no-interview` any question the reading raises is marked
 `OPEN` rather than asked.
 
+Where the request has two sources or more, several messages, a ticket beside a mail, text beside a
+design, compare them, and list every point where they say different things, one entry per point, in
+the Sources that disagree block of `references/requirement-template.md`, each side quoted with its
+source. Never pick a side, whichever source is newer or looks more official. Three things are not a
+disagreement: a correction, a later message that says it changes an earlier one and comes from the
+same person or from whoever owns that decision, where the later value stands; sample content on a
+design, per What the design does not show in `shared/design-sources.md`; and a request that differs
+from what the code does today, which belongs in section 2 of the template.
+
 ### 2. Scan the repository
 
 Find what already exists: matching features, similar endpoints, existing entities, prior
@@ -80,16 +89,23 @@ say what an existing screen already shows and does. A request is often a change 
 
 ### 3. Interview the gaps
 
-Ask only what neither the request nor the repository answers, one question at a time, with two to
-four concrete options and a recommendation. Stop at the first material answer per topic. Skip this
-step under `--no-interview` and mark each gap `OPEN` with a suggested owner.
+Ask only what neither the request nor the repository answers, and each disagreement step 1 listed,
+one question at a time, with two to four concrete options and a recommendation. Stop at the first
+material answer per topic. Skip this step under `--no-interview` and mark each of these `OPEN` with a
+suggested owner.
+
+For a disagreement, the options are what each source says. The answer goes into its line of the
+Sources that disagree block, with who chose and when; one nobody in the session can settle becomes a
+question in section 6.
 
 ### 4. Draft stories and criteria
 
 One story per user-visible outcome. From a design, each behaviour the user can see on it is a
 candidate story: a control that does something, a transition, a message. What the design does not
 show, a limit, a rule, what happens on failure, is never read into it: it is proposed or asked, per
-What the design does not show in `shared/design-sources.md`.
+What the design does not show in `shared/design-sources.md`. While a disagreement from step 1 is not
+settled, no criterion and no assumption takes one side of it: what it holds up goes in the `Blocks`
+column of its question.
 
 Acceptance criteria are `Given / When / Then` and each one must
 be checkable by a person who did not write it. Vague criteria such as "works correctly" or "is fast"
@@ -127,6 +143,9 @@ first; create nothing without a yes.
 - [ ] Every story has at least one testable acceptance criterion.
 - [ ] Every assumption is labelled as an assumption, not stated as a fact.
 - [ ] Every open question names the person who must answer it.
+- [ ] Every point where two sources of the request disagree quotes both sides with their sources, and
+      was settled by a named person or is an open question; no criterion or assumption takes one side
+      of an unsettled one.
 - [ ] The out-of-scope list is non-empty, or its emptiness is explained.
 - [ ] Nothing is marked `APPROVED` without the approver actually saying so.
 - [ ] A design given as the request is recorded by source, frames, node IDs, fingerprint, and date,

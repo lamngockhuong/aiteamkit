@@ -201,7 +201,9 @@ dòng, và team chưa thể bắt tay vào làm. Cũng dùng khi hai người đ
 nhau, hoặc khi yêu cầu là một thiết kế Figma: `--design <figma-url>` đọc thiết kế, ghi lại đã đọc
 những frame nào và chuyển những gì người dùng nhìn thấy trên đó thành story. Chỗ thiết kế không thể
 hiện thì skill đề xuất kèm nguồn, hoặc hỏi lại. Bảng thành phần của màn hình là việc của
-`atk:spec --kind screen`, không phải của skill này.
+`atk:spec --kind screen`, không phải của skill này. Khi yêu cầu đến từ nhiều nguồn mà các nguồn nói
+khác nhau, chẳng hạn tin nhắn ghi 5 ảnh còn thiết kế ghi 10 ảnh, tài liệu trích cả hai và hỏi đích
+danh người quyết định; skill không tự chọn bên nào.
 
 **Không dùng khi.** Yêu cầu đã thống nhất và đã viết ra; hoặc bạn đang cần con số ước lượng
 (`atk:estimate`) hay hướng kỹ thuật (`atk:design-doc`).
