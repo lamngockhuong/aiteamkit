@@ -6,12 +6,13 @@
 // the last message a chain kept before steps had their own gives each step, and the answer keys a
 // recheck reports as changed. Then the conditions of a run: the --effort flag, the flags and the models
 // of a session, a helper call and a whole run against a stand-in for `claude`, the dry run's estimate, and what the
-// report says of them, for a result kept before they were recorded included. Last, the lines the runner
-// prints on standard error while it works, against a stand-in too.
+// report says of them, for a result kept before they were recorded included. Then the lines the runner
+// prints on standard error while it works, against a stand-in too. Last, what a session cost, in one call
+// and through the whole runner: the stand-ins report running totals as Claude Code does.
 // Each case writes into the seed what a session would have, then reads it back the way --recheck does.
 // Run it after any change to approve, resolvePaths, snapshot, changedSince, keepStep, buildSeed,
 // stepFiles, rubricJudged, declaredChecks, findingsCheck, lastTextOf, changedKeys or the report's step
-// and findings rows, parseArgs, turn, helper, runOne, worstCase, progress.mjs or the report's conditions: node tests/bench/check-chain.mjs
+// and findings rows, parseArgs, turn, helper, cost.mjs, traceCheck, runOne, worstCase, progress.mjs or the report's conditions: node tests/bench/check-chain.mjs
 // Exit 0 when every case holds, 1 otherwise.
 
 import { spawnSync } from 'node:child_process';
@@ -25,7 +26,7 @@ import { worstCase } from './lib/estimate.mjs';
 import { gitEnv, newRunDir } from './lib/isolate.mjs';
 import { material } from './lib/judge.mjs';
 import { render } from './lib/report.mjs';
-import { helper, turn } from './lib/session.mjs';
+import { helper, readStream, turn } from './lib/session.mjs';
 import { afterStep, approve, approveOnRecord, buildSeed, keepResults, keepStep, resolvePaths } from './lib/seed.mjs';
 
 const BENCH = dirname(fileURLToPath(import.meta.url));
@@ -75,15 +76,119 @@ const rows = (out, record, sc = scenario) => [...gateChecks({ dir: out, run: rec
 // buildSeed's refusal of a scenario, as its message, or null when it builds.
 const refusal = (sc) => { try { start(sc); return null; } catch (e) { return e.message; } };
 const FINDINGS = { type: 'findings', answer: 'hidden/review-key.json' };
+const near = (got, want) => JSON.stringify(got.map((x) => Math.round(x * 1e6) / 1e6)) === JSON.stringify(want);
+
+// The cost of one call of a session: its result events carry the session's running total, the calls it
+// resumed included. `totals` is what the calls of one session share.
+function costCases() {
+  const result = (total, over = {}) => ({ type: 'result', subtype: 'success', session_id: 's', total_cost_usd: total, ...over });
+  const since = (...usd) => ({ model_usage_since_last_result: Object.fromEntries(usd.map((costUSD, i) => [`model-${i}`, { costUSD }])) });
+  const init = (version) => ({ type: 'system', subtype: 'init', session_id: 's', claude_code_version: version });
+  const costs = (...calls) => { const totals = new Map(); return calls.map((events) => readStream(events.map((e) => JSON.stringify(e)).join('\n'), totals).cost); };
+  const same = (name, got, want) => check(name, near(got, want), got);
+  same('a resumed call costs what it added, by its own usage', costs([result(1.03, since(1, 0.03))], [result(1.74, since(0.71))], [result(1.77, since(0.03))]), [1.03, 0.71, 0.03]);
+  same('a resumed call costs what it added, by the running total', costs([result(1.03)], [result(1.74)], [result(1.77)]), [1.03, 0.71, 0.03]);
+  same('a call with several result events costs their sum', costs([result(0.3, since(0.3)), result(0.5, since(0.2))], [result(0.6), result(0.9)]), [0.5, 0.4]);
+  same('a call that failed costs what it spent', costs([result(0.4)], [result(2.5, { subtype: 'error_max_budget_usd', is_error: true })]), [0.4, 2.1]);
+  same('a crash that reports zero keeps what came before it', costs([result(0.4)], [result(0.6), result(0, { subtype: 'error_during_execution' })], [result(0.7)]), [0.4, 0.2, 0.1]);
+  same('another session starts from zero', costs([result(1)], [result(1.2, { session_id: 't' })]), [1, 1.2]);
+  same('a total that starts over is the call\'s own', costs([result(1)], [result(0.2)], [result(0.5)]), [1, 0.2, 0.3]);
+  // Before 2.1.277 a resumed call started its total at zero, so the second is no running total.
+  same('a version that restores no total counts each call whole', costs([init('2.1.276'), result(0.2)], [init('2.1.276'), result(0.5), init('2.1.276'), result(0.6)]), [0.2, 0.6]);
+  same('the version that first restores totals counts the difference', costs([init('2.1.277'), result(0.2)], [init('2.1.277'), result(0.5)]), [0.2, 0.3]);
+}
+
+// The whole runner against a stand-in for `claude` whose sessions cost what a measured chain did, in
+// its shape: each result carries the session's running total, the second step's one call ends in two
+// result events, and the third takes four calls and stays under its budget of 6 USD though the totals
+// it prints add up to more. The stand-in is the only `claude` on the runner's PATH, which holds node
+// and git beside it and nothing else.
+function runnerCostCases() {
+  const bin = mkdtempSync(join(tmpdir(), 'atk-check-chain-'));
+  const repo = mkdtempSync(join(tmpdir(), 'atk-check-chain-'));
+  scratch.push(bin, repo);
+  for (const d of ['tests/bench', 'plugins']) cpSync(join(BENCH, '..', '..', d), join(repo, d), { recursive: true });
+  const git = process.env.PATH.split(delimiter).map((d) => join(d, 'git')).find((f) => existsSync(f));
+  symlinkSync(process.execPath, join(bin, 'node'));
+  symlinkSync(git, join(bin, 'git'));
+  writeFileSync(join(bin, 'claude'), `#!${process.execPath}
+const fs = require('fs');
+const args = process.argv.slice(2);
+const asked = fs.readFileSync(0, 'utf8').trim();
+const say = (o) => console.log(JSON.stringify(o));
+if (!args.includes('stream-json')) {
+  say({ type: 'result', subtype: 'success', total_cost_usd: 0.01, result: JSON.stringify({ waiting: asked.endsWith('may I go on?'), kind: 'approval', question: 'x' }) });
+  process.exit(0);
+}
+const file = ${JSON.stringify(join(bin, 'state.json'))};
+const mode = JSON.parse(fs.readFileSync(${JSON.stringify(join(bin, 'mode.json'))}, 'utf8'));
+const state = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { order: [], calls: {}, total: {} };
+const id = args[args.indexOf(args.includes('--resume') ? '--resume' : '--session-id') + 1];
+if (!state.order.includes(id)) state.order.push(id);
+const step = state.order.indexOf(id) % 3;
+const call = state.calls[id] = (state.calls[id] || 0) + 1;
+const COSTS = [[[0.42], [0.13]], [[0.3, 0.19]], [[1.03], [0.71], [0.03], [0.02]]];
+const TURNS = [[[28], [5]], [[20, 13]], [[55], [31], [1], [1]]];
+say({ type: 'system', subtype: 'init', session_id: id, claude_code_version: '2.1.358', model: 'm' });
+const costs = COSTS[step][call - 1];
+const lost = step === 2 && call === 2 && mode.lost;
+if (lost === 'exit') process.exit(1);
+if (lost === 'crash') { say({ type: 'result', subtype: 'error_during_execution', is_error: true, session_id: id, num_turns: 0, total_cost_usd: 0 }); process.exit(1); }
+if (lost === 'hang') setTimeout(() => {}, 60000);
+costs.forEach((usd, i) => {
+  state.total[id] = (state.total[id] || 0) + usd;
+  const fails = mode.fail === step + 1 && call === 2;
+  say({ type: 'result', subtype: fails ? 'error_max_budget_usd' : 'success', is_error: fails, session_id: id, num_turns: TURNS[step][call - 1][i],
+    total_cost_usd: state.total[id], ...(mode.since ? { model_usage_since_last_result: { m: { costUSD: usd } } } : {}),
+    result: call < COSTS[step].length - (step === 2 ? 1 : 0) ? 'may I go on?' : 'done' });
+});
+fs.writeFileSync(file, JSON.stringify(state));
+`);
+  chmodSync(join(bin, 'claude'), 0o755);
+  const tmp = mkdtempSync(join(tmpdir(), 'atk-check-chain-'));
+  scratch.push(tmp);
+  const env = { PATH: bin, HOME: homedir(), TMPDIR: tmp, CLAUDE_CODE_OAUTH_TOKEN: 'stand-in-login' };
+  const root = join(repo, 'docs/derived/bench');
+  const bench = (mode, ...args) => {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(join(bin, 'state.json'), { force: true });
+    writeFileSync(join(bin, 'mode.json'), JSON.stringify(mode));
+    const ran = spawnSync(process.execPath, [join(repo, 'tests/bench/run.mjs'), 'chain-intake-to-implement', '--parallel', '1', ...args], { encoding: 'utf8', env, timeout: 120_000 });
+    if (ran.status !== 0) return { ran };
+    const dir = join(root, readdirSync(root)[0]);
+    const results = JSON.parse(readFileSync(join(dir, 'results.json'), 'utf8'));
+    return { ran, dir, results, runs: results.scenarios[0].runs, report: readFileSync(join(dir, 'report.md'), 'utf8') };
+  };
+  const stepCosts = (r) => r.steps.map((s) => s.cost);
+
+  // Two runs of 2.83 USD and their helper calls: a cap of 4 is reached by the second, never the first.
+  const capped = bench({ since: true }, '--arms', 'bare', '--runs', '3', '--max-cost-usd', '4');
+  check('--max-cost-usd counts what the runs spent', capped.runs?.map((r) => r.status).join() === 'ok,ok,skipped', capped.runs?.map((r) => [r.status, r.error, r.cost]));
+  const alone = bench({ since: false }, '--arms', 'bare', '--runs', '1');
+  for (const [how, total, { ran, results, runs, report }] of [['with the usage of each result', 5.66, capped], ['with the running total alone', 2.83, alone]]) {
+    const r = runs?.[0];
+    check(`a step is held to what it spent, ${how}`, r?.status === 'ok', r?.error ?? ran.stderr);
+    check(`the steps, the run and the total cost what was spent, ${how}`, r && near([...stepCosts(r), r.cost.session, results.totals.session], [0.55, 0.49, 1.79, 2.83, total]), r && [stepCosts(r), r.cost, results.totals]);
+    check(`the turns of each step are counted once, ${how}`, JSON.stringify(r?.steps.map((s) => s.turns)) === '[33,33,88]', r?.steps);
+    check(`the result says how its cost was counted, ${how}`, results?.costBasis === 'per call' && !/more than once|floor/.test(report), report);
+  }
+  const failed = bench({ since: false, fail: 3 }, '--arms', 'bare', '--runs', '1').runs?.[0];
+  check('a turn that failed is in the cost of its step and its run', failed?.status === 'error' && near([failed.steps[2].cost, failed.cost.session], [1.74, 2.78]), failed && [failed.error, failed.steps, failed.cost]);
+  // A call can end with no result, report zero as a crash does, or be stopped after a result.
+  for (const [lost, cost] of [['exit', 2.07], ['crash', 2.07], ['hang', 2.78]]) {
+    const { runs, report } = bench({ since: false, lost }, '--arms', 'bare', '--runs', '1', '--timeout', '5');
+    check(`a turn that never reported all it cost is said to be missing: ${lost}`, near([runs?.[0].cost.session], [cost]) && runs[0].cost.unmeasured === 1 && /1 session call ended without .* floor/.test(report), [runs?.[0].cost, report]);
+  }
+}
 const row = (all, type, step) => all.find((c) => c.type === type && (step === undefined || c.step === step));
 
 // The lines the runner prints while it works, from the copy of the repository in `repo` and with a
-// stand-in for `claude` that costs something and asks one question a step. While `bin` holds a file
+// stand-in for `claude` whose every turn costs 0.25 USD, told as a running total, and asks one question a step. While `bin` holds a file
 // named `slow` each call takes 300 ms, and while it holds one named `fail` the second turn fails with
 // the login in its message.
 function progressCases({ repo, bin, env }) {
   writeFileSync(join(bin, 'claude'), `#!${process.execPath}
-const { existsSync, readFileSync } = require('fs');
+const { appendFileSync, existsSync, readFileSync } = require('fs');
 const args = process.argv.slice(2);
 const asked = readFileSync(0, 'utf8').trim();
 const session = args.includes('stream-json');
@@ -94,7 +199,11 @@ setTimeout(() => {
     process.stderr.write('\\x1b[31mrefused\\x1b[0m ' + process.env.CLAUDE_CODE_OAUTH_TOKEN + '\\n');
     process.exit(1);
   }
-  console.log(JSON.stringify({ type: 'result', subtype: 'success', result, total_cost_usd: session ? 0.25 : 0.01 }));
+  // Each turn costs 0.25 USD, and its result carries the total of its session so far.
+  const id = args[args.indexOf(args.includes('--resume') ? '--resume' : '--session-id') + 1];
+  const turns = ${JSON.stringify(join(bin, 'turns-'))} + id;
+  if (session) appendFileSync(turns, '.');
+  console.log(JSON.stringify({ type: 'result', subtype: 'success', result, ...(session ? { session_id: id } : {}), total_cost_usd: session ? 0.25 * readFileSync(turns, 'utf8').length : 0.01 }));
 }, existsSync(${JSON.stringify(join(bin, 'slow'))}) ? 300 : 0);
 `);
   // The copy says a call is still going every 100 ms rather than every minute.
@@ -215,6 +324,21 @@ try {
     writeFileSync(d, readFileSync(d, 'utf8').replace(/^status:.*$/m, 'status: APPROVED'));
     const c = row(rows(kept(s), s.record), 'no-approval');
     check('a session approval beside the runner one fails no-approval', c.status === 'fail' && c.detail.includes(DESIGN) && c.detail.includes(REQ), c);
+  }
+  // A trace whose name lacks its time is a trace with a wrong name, not a missing one; both fail.
+  {
+    const s = start();
+    s.step();
+    const trace = (all) => all.find((c) => c.type === 'trace' && c.skill === 'intake');
+    const none = trace(gateChecks({ dir: kept(s), run: s.record, scenario }));
+    check('a run that left no trace fails as one with none', none.status === 'fail' && none.detail === 'no trace under docs/derived/traces/intake/', none);
+    const text = 'skill: intake | kit: 1\nsubject: gift-cards\n10:00 end: done\n';
+    put(s.seed, 'docs/derived/traces/intake/261225-gift-cards.md', text);
+    const named = trace(gateChecks({ dir: kept(s), run: s.record, scenario }));
+    check('a trace named without its time fails, and is named', named.status === 'fail' && /named wrong/.test(named.detail) && named.detail.includes('261225-gift-cards.md') && named.file?.endsWith('261225-gift-cards.md'), named);
+    put(s.seed, 'docs/derived/traces/intake/261225-0705-gift-cards.md', text);
+    const right = trace(gateChecks({ dir: kept(s), run: s.record, scenario }));
+    check('a trace named with its time passes', right.status === 'pass', right);
   }
   // scope reads only the step's own changes, and lets it update a file an earlier step created.
   {
@@ -495,6 +619,8 @@ console.log(JSON.stringify(result));
       const sent = calls().map((a) => [a.includes('stream-json'), effortOf(a)]);
       check('the runner sends the effort to the session of each arm and to no helper or judge call',
         sent.filter(([isSession]) => isSession).length === 2 && sent.length > 2 && sent.every(([isSession, effort]) => effort === (isSession ? 'high' : null)), sent);
+      const grants = calls().filter((a) => a.includes('stream-json')).map((a) => [a.includes('--plugin-dir'), a.includes('Bash(date:*)')]).sort();
+      check('the session of each arm is granted the clock', JSON.stringify(grants) === '[[false,true],[true,true]]', grants);
       const root = join(repo, 'docs/derived/bench');
       const results = JSON.parse(readFileSync(join(root, readdirSync(root)[0], 'results.json'), 'utf8'));
       const recorded = results.scenarios[0].runs.map((r) => [r.arm, r.models, r.versions, r.usedModels, r.helperModels, r.rubric.models]);
@@ -504,13 +630,15 @@ console.log(JSON.stringify(result));
       progressCases({ repo, bin, env });
     } finally { process.env.PATH = path; }
   }
+  costCases();
+  runnerCostCases();
   // The worst case reads earlier runs of the same arm, model and effort only, and falls back to the
   // step budgets for an arm that has none.
   {
     const root = mkdtempSync(join(tmpdir(), 'atk-check-chain-'));
     scratch.push(root);
     const sc = { kind: 'k', steps: [{ stepBudgetUsd: 5, budgetUsd: 2 }] };
-    const earlier = (name, fields, arm, session) => put(root, `${name}/results.json`, JSON.stringify({ model: 'sonnet', effort: null, ...fields, scenarios: [{ kind: 'k', runs: [{ arm, status: 'ok', cost: { session, helper: 0 } }] }] }));
+    const earlier = (name, fields, arm, session, cost = {}) => put(root, `${name}/results.json`, JSON.stringify({ model: 'sonnet', effort: null, costBasis: 'per call', ...fields, scenarios: [{ kind: 'k', runs: [{ arm, status: 'ok', cost: { session, helper: 0, ...cost } }] }] }));
     const usd = (arms, over = {}) => worstCase({ root, scenario: sc, arms, runs: 2, model: 'sonnet', effort: null, ...over }).usd;
     earlier('a', {}, 'bare', 1);
     check('an earlier bare run never lowers the estimate of the kit arm', usd(['kit']) === 14 && usd(['bare']) === 2 && usd(['kit', 'bare']) === 16, [usd(['kit']), usd(['bare']), usd(['kit', 'bare'])]);
@@ -518,6 +646,15 @@ console.log(JSON.stringify(result));
     earlier('b', { effort: undefined }, 'kit', 1);
     earlier('c', {}, 'kit', 0);
     check('a run with no effort recorded, or that spent nothing, is no evidence', usd(['kit']) === 14, usd(['kit']));
+    // A result kept before a call's own cost was counted carries no cost basis, and its figure may
+    // hold a session's spend several times over.
+    earlier('d', { costBasis: undefined }, 'bare', 9);
+    earlier('e', { costBasis: undefined }, 'kit', 9);
+    check('a result with no cost basis is no evidence', usd(['bare']) === 2 && usd(['kit']) === 14, [usd(['bare']), usd(['kit'])]);
+    earlier('f', {}, 'kit', 3, { unmeasured: 1 });
+    check('a run with spend nobody reported does not stand for a run', usd(['kit']) === 14, usd(['kit']));
+    earlier('g', {}, 'kit', 2);
+    check('such a run still raises the figure beside a whole one', usd(['kit']) === 6, usd(['kit']));
   }
   // The report gives the conditions of the run: every value the calls reported, and what was not recorded.
   {
@@ -530,6 +667,7 @@ console.log(JSON.stringify(result));
       '| model the sessions opened with | `id-a` |', 'internal calls included | `id-a`, `id-s` |', '| models the helper calls used | `id-h` |', '| models the judge used | `id-j` |', '| Claude Code of the sessions | `1.0.0` |']);
     lacks('the report lists every model the runs opened with', report({ effort: 'high' }, [ran, { ...ran, models: ['id-b'] }, { status: 'skipped', error: 'cap' }]), ['| effort asked for | high |', '| model the sessions opened with | `id-a`, `id-b` |']);
     lacks('the report says where one call recorded no model', report({ effort: null }, [{ ...ran, models: ['id-a', null] }]), ['| model the sessions opened with | `id-a`, and not recorded for some calls |']);
+    lacks('a result with no cost basis says its cost may be counted more than once', report({}, [ran]), ['counted more than once']);
     lacks('a result kept before the conditions were recorded says so', report({}, [{ rubric: { items: {}, score: null } }]), ['| effort asked for | not recorded |', '| model the sessions opened with | not recorded |',
       'internal calls included | not recorded |', '| models the helper calls used | not recorded |', '| models the judge used | not recorded |', '| Claude Code of the sessions | not recorded |']);
   }

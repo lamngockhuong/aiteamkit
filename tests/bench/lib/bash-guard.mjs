@@ -78,7 +78,14 @@ const SHAPES = {
   wc: { flags: ['-l', '-c', '-w', '-m'], max: 99 },
   'node --test': { flags: ['--test-reporter=spec', '--test-reporter=tap', '--test-only'], max: 99 },
   'npm test': { exact: [[], ['--silent']] },
+  // The one form plugins/atk/shared/artifact-paths.md takes a file name's date and time from.
+  date: { exact: [['+%y%m%d-%H%M']] },
 };
+
+// The permission rule that form needs, given to every session of both arms: with no clock a session
+// leaves the time out of a file's name or makes one up. The rule is wider than the form, which this
+// guard holds, as with every other grant.
+export const CLOCK_GRANTS = ['Bash(date:*)'];
 
 // The shapes only a review scenario is granted.
 const REVIEW_SHAPES = {

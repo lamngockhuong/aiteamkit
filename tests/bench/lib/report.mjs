@@ -10,6 +10,7 @@
 
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { COST_BASIS } from './cost.mjs';
 
 export const usd = (x) => `${(x || 0).toFixed(2)} USD`;
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -166,9 +167,19 @@ function conditions(results) {
     `| Claude Code of the sessions | ${cell(runs.map((r) => r.versions))} |`];
 }
 
+// What a reader has to know before trusting the session costs: a result kept before they were counted per
+// call, and calls whose spend nothing reported.
+function costNotes(results) {
+  const lost = results.scenarios.flatMap((sc) => sc.runs).reduce((s, r) => s + (r.cost?.unmeasured || 0), 0);
+  return [
+    ...(results.costBasis === COST_BASIS ? [] : ['Kept before the cost of each call was counted apart: the spend of a session of several turns may be counted more than once.', '']),
+    ...(lost ? [`${lost} session call${lost > 1 ? 's' : ''} ended without reporting all of the spend, so the session cost is a floor.`, ''] : []),
+  ];
+}
+
 export function render(results) {
   const out = [`# Benchmark report`, '', `Started ${results.started}, ${results.mode}.`, '', ...conditions(results), '',
-    `Cost: sessions ${usd(results.totals.session)}, helpers ${usd(results.totals.helper)}.`, ''];
+    `Cost: sessions ${usd(results.totals.session)}, helpers ${usd(results.totals.helper)}.`, '', ...costNotes(results)];
   const summaries = results.scenarios.map((sc) => ({ sc, s: summarise(sc) }));
   for (const { sc, s } of summaries) out.push(line(sc.name, s));
   for (const { sc, s } of summaries) {

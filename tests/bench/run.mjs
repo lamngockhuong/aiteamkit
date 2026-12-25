@@ -22,8 +22,9 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TRACE_GRANTS, changedKeys, checksOf, declaredChecks, gateChecks, judgedGateChecks, rubricJudged, snapshot, tips } from './lib/checks.mjs';
-import { REVIEW_GRANTS } from './lib/bash-guard.mjs';
+import { CLOCK_GRANTS, REVIEW_GRANTS } from './lib/bash-guard.mjs';
 import { DEFAULTS, MAX_RUNS, UsageError, parseArgs } from './lib/cli.mjs';
+import { COST_BASIS } from './lib/cost.mjs';
 import { worstCase } from './lib/estimate.mjs';
 import { credentials, gitEnv, kitCopy, newRunDir, secretsOf, sweepStale, PREFIX } from './lib/isolate.mjs';
 import { judgeRubric, unjudgedGates } from './lib/judge.mjs';
@@ -130,7 +131,7 @@ async function runOne({ scenario, arm, n, runs, label, opts, auth, secrets, resu
   let before = null;
   try {
     ({ before } = buildSeed({ fixtureDir: scenario.fixtureDir, scenario, runDir: run.runDir, gitEnv: gitEnv(run) }));
-    const allowed = [...new Set([...(scenario.allowedTools || []), ...(arm === 'kit' ? TRACE_GRANTS : []), ...(scenario.kind === 'reviews' ? REVIEW_GRANTS : [])])];
+    const allowed = [...new Set([...(scenario.allowedTools || []), ...CLOCK_GRANTS, ...(arm === 'kit' ? TRACE_GRANTS : []), ...(scenario.kind === 'reviews' ? REVIEW_GRANTS : [])])];
     // The kit is loaded from a copy in the run directory, since the session is denied the repository.
     const pluginDir = arm === 'kit' ? kitCopy(run, KIT) : null;
     // Each step is a session of its own in the same seed, as a person invoking the next skill starts
@@ -158,6 +159,7 @@ async function runOne({ scenario, arm, n, runs, label, opts, auth, secrets, resu
         st.cost += t.cost;
         st.turns += t.turns;
         record.cost.session += t.cost;
+        if (t.unmeasured) record.cost.unmeasured = (record.cost.unmeasured || 0) + 1;
         record.turns += t.turns;
         keep(record.models, [t.model]);
         keep(record.versions, [t.version]);
@@ -295,7 +297,7 @@ async function main() {
     const jobs = [];
     for (let n = 1; n <= p.runs; n++) for (const arm of p.arms) jobs.push({ arm, n });
     const { fixtureDir, ...scenarioKept } = p.sc;
-    const results = { started: new Date().toISOString(), model: opts.model, effort: opts.effort, mode: 'run', scenarioFile: scenarioKept,
+    const results = { started: new Date().toISOString(), model: opts.model, effort: opts.effort, costBasis: COST_BASIS, mode: 'run', scenarioFile: scenarioKept,
       totals: { session: 0, helper: 0 }, scenarios: [{ name: p.sc.name, kind: p.sc.kind, runs: [] }] };
     // Written again after every run, so an interrupted scenario still records what it spent.
     const save = (r) => {

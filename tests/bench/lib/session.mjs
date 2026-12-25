@@ -4,9 +4,12 @@
 
 import { spawn } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
+import { costOf, startCall } from './cost.mjs';
 import { baseArgs, claudeEnv, mask, track, killTree } from './isolate.mjs';
 
 const IS_WINDOWS = process.platform === 'win32';
+// The running total of every session this process started, per cost.mjs.
+const TOTALS = new Map();
 
 function call({ args, input, env, cwd, timeoutMs }) {
   return new Promise((done) => {
@@ -37,6 +40,8 @@ function call({ args, input, env, cwd, timeoutMs }) {
 
 // One turn: the first one starts the session under a known ID, a later one resumes it. The prompt
 // reaches the child on standard input only. The transcript is appended with every secret masked.
+// `unmeasured` says the call ended with spend it never reported: a call stopped at the timeout, one
+// with no result, or a crash.
 export async function turn({ run, auth, secrets, prompt, sessionId, resume, model, effort, allowedTools, pluginDir, budgetUsd, timeoutMs, transcript }) {
   const args = [...baseArgs(run), '--output-format', 'stream-json', '--verbose', '--model', model,
     '--max-budget-usd', String(budgetUsd)];
@@ -49,8 +54,9 @@ export async function turn({ run, auth, secrets, prompt, sessionId, resume, mode
   // Masked once, before anything is read from it, so no field the run keeps can carry a secret.
   const stdout = mask(r.stdout, secrets);
   appendFileSync(transcript, mask(JSON.stringify({ type: 'bench_prompt', resume: !!resume, prompt }), secrets) + '\n' + stdout);
-  const { result, failed, ...read } = readStream(stdout);
-  const out = { wallMs: Date.now() - started, error: null, ...read };
+  const { result, failed, ...read } = readStream(stdout, TOTALS);
+  const crashed = result?.subtype === 'error_during_execution' && !(result.total_cost_usd > 0);
+  const out = { wallMs: Date.now() - started, error: null, unmeasured: r.timedOut || !result || crashed, ...read };
   if (r.timedOut) out.error = `timed out after ${Math.round(timeoutMs / 1000)} s`;
   else if (!result) out.error = mask(r.stderr.trim().split('\n').pop() || `exit ${r.code}, no result`, secrets);
   else if (failed) out.error = `session ended with ${failed}`;
@@ -61,16 +67,19 @@ export async function turn({ run, auth, secrets, prompt, sessionId, resume, mode
 // text, and the result event the call ended on, or null. A call can end in more than one result
 // event: a background agent's notification ends the turn again, with a denials list of its own, so
 // denials come from every result event, each tool call once, and `failed` names the first that failed.
+// Its cost and its turns are the sum over them: num_turns counts one result event's own turns, a
+// resumed session's earlier ones left out.
 // `model` and `version` are what the init event says the session opened with, and `usedModels` every
 // model a result event counts tokens for, a subagent's and an internal call's among them; each is null
 // where the stream does not say.
-export function readStream(stdout) {
+export function readStream(stdout, totals = new Map()) {
   const out = { cost: 0, turns: 0, denials: [], toolUses: [], lastText: '', model: null, version: null, usedModels: null, result: null, failed: null };
   const denials = new Map();
   for (const line of stdout.split('\n')) {
     let ev;
     try { ev = JSON.parse(line); } catch { continue; }
     if (ev.type === 'system' && ev.subtype === 'init') {
+      if (out.version === null) startCall(totals, ev);
       out.model ??= ev.model || null;
       out.version ??= ev.claude_code_version || null;
     }
@@ -82,6 +91,8 @@ export function readStream(stdout) {
     }
     if (ev.type === 'result') {
       out.result = ev;
+      out.cost += costOf(totals, ev);
+      out.turns += Number(ev.num_turns) || 0;
       if (ev.modelUsage) out.usedModels = [...new Set([...(out.usedModels || []), ...Object.keys(ev.modelUsage)])];
       if (!out.failed && (ev.is_error || ev.subtype !== 'success')) out.failed = ev.subtype || 'an error';
       for (const d of ev.permission_denials || []) denials.set(d.tool_use_id, d);
@@ -89,11 +100,7 @@ export function readStream(stdout) {
   }
   out.denials = [...denials.values()];
   const { result } = out;
-  if (result) {
-    out.cost = Number(result.total_cost_usd) || 0;
-    out.turns = Number(result.num_turns) || 0;
-    if (typeof result.result === 'string' && result.result.trim()) out.lastText = result.result;
-  }
+  if (typeof result?.result === 'string' && result.result.trim()) out.lastText = result.result;
   return out;
 }
 

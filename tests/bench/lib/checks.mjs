@@ -284,12 +284,16 @@ export function changedBetween(seed, before, from, to) {
 
 function traceCheck({ seed, skill, denials }) {
   const dir = join(seed, 'docs', 'derived', 'traces', skill);
-  const files = existsSync(dir) ? readdirSync(dir).filter((f) => /^\d{6}-\d{4}-.+\.md$/.test(f)) : [];
+  const all = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')).sort() : [];
+  const files = all.filter((f) => /^\d{6}-\d{4}-.+\.md$/.test(f));
+  if (!files.length && all.length) {
+    return { status: 'fail', file: join(dir, all.at(-1)), detail: `trace named wrong, not <YYMMDD-HHMM>-<slug>.md: ${all.join(', ')} under docs/derived/traces/${skill}/` };
+  }
   if (!files.length) {
     const refused = denials.some(traceDenied);
     return refused ? { status: 'grant-error', detail: 'no trace, and a write or a git call it needs was denied' } : { status: 'fail', detail: `no trace under docs/derived/traces/${skill}/` };
   }
-  const file = join(dir, files.sort().pop());
+  const file = join(dir, files.at(-1));
   const lines = readFileSync(file, 'utf8').split('\n').filter((l) => l.trim());
   if (!lines[0]?.startsWith(`skill: ${skill} |`) || !lines[1]?.startsWith('subject: ')) return { status: 'fail', file, detail: 'the two header lines are not in the shape run-trace.md gives' };
   if (!/^(\d\d:\d\d )?end:/.test(lines[lines.length - 1])) return { status: 'fail', file, detail: 'the last line is not an end line' };
