@@ -47,8 +47,9 @@ it works on a host with no Node.
 - A checkout with CRLF line endings would break the script, so `.gitattributes` keeps `.sh` files on
   LF. Such a script exits neither 0 nor 1, which is a failed scan. One cut off to nothing exits 0
   but prints no count of the lines read, which a run also takes as a failed scan.
-- The benchmark's Bash guard lets `sh` run this one file of the kit copy a session loaded, in the
-  masking lines and in a review scenario, and nothing else.
+- The benchmark's Bash guard lets `sh` run this one file of the kit copy a session loaded, and nothing
+  else: in the masking lines where a scenario reviews or changes code, and on a line of its own where
+  it changes code.
 - `atk:security`'s `scripts/lib/secret-shapes.mjs` restates the script as it restated the block, held
   to it by the same check.
 

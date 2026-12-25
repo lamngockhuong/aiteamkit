@@ -48,8 +48,8 @@ có Node vẫn dùng được.
 - Checkout với kiểu xuống dòng CRLF sẽ làm hỏng script, nên `.gitattributes` giữ file `.sh` ở LF.
   Script như vậy thoát với mã khác 0 và 1, tức là lần quét thất bại. Script bị cắt cụt đến rỗng thì
   thoát với mã 0 nhưng không in số dòng đã đọc, và lần chạy cũng coi là quét thất bại.
-- Bash guard của benchmark chỉ cho `sh` chạy đúng file này, trong bản sao kit mà phiên đã nạp, đúng dạng
-  hai dòng che diff và chỉ ở kịch bản review.
+- Bash guard của benchmark chỉ cho `sh` chạy đúng file này, trong bản sao kit mà phiên đã nạp: dạng hai
+  dòng che diff ở kịch bản review hoặc sửa code, và thêm dạng một dòng ở kịch bản sửa code.
 - `scripts/lib/secret-shapes.mjs` của `atk:security` vẫn viết lại các dạng như trước, và vẫn do phép kiểm
   tra cũ giữ cho khớp.
 

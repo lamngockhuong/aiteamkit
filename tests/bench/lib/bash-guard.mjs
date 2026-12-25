@@ -9,12 +9,15 @@
 // It fails closed: an error inside the hook refuses the call rather than letting it through, since
 // Claude Code runs a tool whose hook exited with anything but 2.
 //
-// A scenario of kind `reviews` is granted three forms more, the ones atk:review runs before it spawns
-// its reviewer agents: `git ls-files` with the options the scan uses, `git rev-parse` naming a
-// path in the git directory, and plugins/atk/shared/secret-scan.sh in the two `mask` lines of
-// shared/secret-scan.md. That is the one file `sh` may run, and the one of the kit copy the session
-// loaded: `sh` on any other file, or on standard input, is refused. Every other kind is refused all
-// three, and so is a run that names no kind.
+// A scenario of kind `reviews`, `changes-code` or `chain` is granted three forms more, the ones
+// atk:review runs before it spawns its reviewer agents, itself or called by atk:fix and atk:implement:
+// `git ls-files` with the options the scan uses, `git rev-parse` naming a path in the git directory,
+// and plugins/atk/shared/secret-scan.sh in the two `mask` lines of shared/secret-scan.md. The two kinds
+// that change code are granted the script on one line as well, in the modes atk:git, atk:fix and
+// atk:implement run: `staged`, `commit` and `mask`. That is the one file `sh` may run, and the one of the
+// kit copy the session loaded: `sh` on any other file, or on standard input, is refused, and a bare arm,
+// which has no kit copy, has no script to run. Every other kind is refused all three, and so is a run
+// that names no kind.
 //
 // Usage, as a hook command: node bash-guard.mjs <seed-dir> [<scenario-kind>]. Reads the hook's JSON
 // on standard input; exit 2 with a reason on standard error refuses the call, exit 0 lets it through.
@@ -26,6 +29,9 @@ import { fileURLToPath } from 'node:url';
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'plugins', 'atk');
 const SCAN = join('shared', 'secret-scan.sh');
 const REVIEWS = 'reviews';
+// The kinds whose scenarios change code and end in a commit, and with them every kind that runs a review.
+const CHANGES = ['changes-code', 'chain'];
+const REVIEWED = [REVIEWS, ...CHANGES];
 
 // Splits a command into words the way a shell would for plain words and quotes, and refuses every
 // character that would make the shell do more than that: a separator, a pipe, a redirection, a
@@ -79,67 +85,85 @@ const SHAPES = {
   wc: { flags: ['-l', '-c', '-w', '-m'], max: 99 },
   'node --test': { flags: ['--test-reporter=spec', '--test-reporter=tap', '--test-only'], max: 99 },
   'npm test': { exact: [[], ['--silent']] },
-  // The one form plugins/atk/shared/artifact-paths.md takes a file name's date and time from.
-  date: { exact: [['+%y%m%d-%H%M']] },
+  // The forms the kit writes a date or a time in, and no other: a file name's (shared/artifact-paths.md),
+  // a trace line's (shared/run-trace.md), front matter's and a time of day with its offset
+  // (shared/artifact-paths.md), a provisional gate's answer (atk:orchestrate), a cases file's `Last run`
+  // (atk:qa) and a comparables snapshot's `read` (atk:estimate).
+  date: { exact: [['+%y%m%d-%H%M'], ['+%H:%M'], ['+%Y-%m-%d'], ['+%H:%M %:z'], ['+%Y-%m-%d %H:%M'], ['+%Y-%m-%d %H:%M:%S %:z'], ['-u', '+%Y-%m-%dT%H:%MZ']] },
 };
 
-// The permission rule that form needs, given to every session of both arms: with no clock a session
-// leaves the time out of a file's name or makes one up. The rule is wider than the form, which this
+// The permission rule those forms need, given to every session of both arms: with no clock a session
+// leaves the time out of a file's name or makes one up. The rule is wider than the forms, which this
 // guard holds, as with every other grant.
 export const CLOCK_GRANTS = ['Bash(date:*)'];
 
-// The shapes only a review scenario is granted.
+// The shapes only a kind that runs a review is granted.
 const REVIEW_SHAPES = {
   'git ls-files': { flags: ['-z', '--others', '--exclude-standard'], max: 99 },
 };
 const REVIEW_TABLE = { ...SHAPES, ...REVIEW_SHAPES };
 
-// The permission rules a review scenario's session needs for the same forms. The guard only refuses
-// or lets a call go on to Claude Code's own permission check, which in `-p` refuses a command no
-// `--allowedTools` rule covers, so each form the guard grants needs its rule as well: `mkdir` and
-// `git rev-parse` are granted to every run already, and the scan's `sh` is named to the script of the
-// run's kit copy and to its mode, the path quoted and plain, as the copy was made and as its real
-// path. A run with no kit copy, the bare arm, has no script to run.
-export function reviewGrants(kit) {
+// The permission rules a scenario of `kind` needs for the same forms, none for a kind granted none. The
+// guard only refuses or lets a call go on to Claude Code's own permission check, which in `-p` refuses a
+// command no `--allowedTools` rule covers, so each form the guard grants needs its rule as well: `mkdir`
+// and `git rev-parse` are granted already, by the scenario and with the trace, and the scan's `sh` is
+// named to the script of the run's kit copy and to its mode, the path quoted and plain, as the copy was
+// made and as its real path. A run with no kit copy, the bare arm, has no script to run.
+// That Claude Code accepts the two-line form is not proven here: it writes to a path worked out by the
+// shell, under the seed's git directory, which the deny rules close to Edit and Write. Read the denials
+// of a paid run for it.
+export function kindGrants(kind, kit) {
+  if (!REVIEWED.includes(kind)) return [];
   const scripts = kit ? [...new Set([kit, realpathSync(kit)])].map((k) => join(k, SCAN)) : [];
-  return ['Bash(git ls-files:*)', ...scripts.flatMap((p) => [`Bash(sh "${p}" mask:*)`, `Bash(sh ${p} mask:*)`])];
+  const modes = CHANGES.includes(kind) ? ['mask', 'staged', 'commit'] : ['mask'];
+  return ['Bash(git ls-files:*)', ...scripts.flatMap((p) => modes.flatMap((m) => [`Bash(sh "${p}" ${m}:*)`, `Bash(sh ${p} ${m}:*)`]))];
 }
 const GIT_PATH = ['--path-format=absolute', '--git-path'];
 
 // The scan as Masking a diff in secret-scan.md writes it for an agent, in two lines: the run
 // directory, then the script with `mask`, its argument and its two redirections. The script is named
-// by an absolute path, quoted or plain, `<skill>` is review, `<run-id>` a plain name, and
+// by an absolute path, quoted or plain, `<skill>` is one of `skills`, `<run-id>` a plain name, and
 // `<base>...HEAD` one of the arguments that section lists: a range of plain revisions, `--cached` or
 // `--worktree`. Null when the file does not hold the lines in the shape this reads, which refuses the
 // form.
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const REV = '[A-Za-z0-9_][A-Za-z0-9_./~^-]*';
-export function scanForm(text) {
+const ARG = `(?:--cached|--worktree|${REV}\\.\\.\\.?${REV})`;
+const SCRIPT = '(?:"(?<quoted>/[^"$`\\\\\\n]*)"|(?<plain>/[A-Za-z0-9_./+@-]*))';
+export function scanForm(text, skills = ['review']) {
   const two = /```bash\n(d=\$\(git rev-parse [^\n]*\n[^\n]*)\n```/.exec(text)?.[1];
   const script = '"<kit>/shared/secret-scan.sh"';
   if (!two || ![script, '<skill>', '<run-id>', '<base>...HEAD'].every((p) => two.split(p).length === 2)) return null;
   // Replaced through functions, since a `$` in a plain replacement string is read as a pattern.
-  const form = esc(two).replace(esc('<skill>'), () => 'review').replace(esc('<run-id>'), () => '[A-Za-z0-9][A-Za-z0-9._-]*')
-    .replace(esc(script), () => '(?:"(?<quoted>/[^"$`\\\\\\n]*)"|(?<plain>/[A-Za-z0-9_./+@-]*))')
-    .replace(esc('<base>...HEAD'), () => `(?:--cached|--worktree|${REV}\\.\\.\\.?${REV})`);
+  const form = esc(two).replace(esc('<skill>'), () => `(?:${skills.join('|')})`).replace(esc('<run-id>'), () => '[A-Za-z0-9][A-Za-z0-9._-]*')
+    .replace(esc(script), () => SCRIPT)
+    .replace(esc('<base>...HEAD'), () => ARG);
   return new RegExp(`^${form}$`);
 }
+// The script on one line, printing to the session, for the kinds that change code. `tree` is no mode of
+// theirs: only atk:security runs it.
+const ONE_LINE = new RegExp(`^sh ${SCRIPT} (?:staged|commit|mask ${ARG})$`);
+const CHANGE_SKILLS = ['fix', 'git', 'implement', 'review'];
 
 const SCAN_NAME = 'the scan of shared/secret-scan.md';
 const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path with no .., in the two lines of Masking a diff in shared/secret-scan.md";
-const onlyReviews = (form) => `${form} is allowed only in a review scenario`;
+const NOT_THE_SCAN_ALONE = `${NOT_THE_SCAN}, or alone on one line with staged, commit, or mask and its argument`;
+const onlyReviewed = (form) => `${form} is allowed only in a scenario that reviews or changes code`;
 
 // A call that names the scan's script, or opens with the first of its two lines. The path must lead,
 // links resolved, to the script of the kit the session loaded, so a file of the same name in the seed
 // does not run. One with a `..` is refused: `sh` follows a link before the `..` after it where
-// realpathSync folds the two first, and no permission rule of reviewGrants covers that spelling.
+// realpathSync folds the two first, and no permission rule of kindGrants covers that spelling.
 function scanVerdict(command, kind, kit) {
-  if (kind !== REVIEWS) return onlyReviews(SCAN_NAME);
+  if (!REVIEWED.includes(kind)) return onlyReviewed(SCAN_NAME);
+  const changes = CHANGES.includes(kind);
+  const refused = changes ? NOT_THE_SCAN_ALONE : NOT_THE_SCAN;
   try {
-    const m = scanForm(readFileSync(join(kit, 'shared', 'secret-scan.md'), 'utf8')).exec(command);
+    const m = (changes && ONE_LINE.exec(command))
+      || scanForm(readFileSync(join(kit, 'shared', 'secret-scan.md'), 'utf8'), changes ? CHANGE_SKILLS : undefined).exec(command);
     const path = m.groups.quoted ?? m.groups.plain;
-    return !path.split('/').includes('..') && realpathSync(path) === realpathSync(join(kit, SCAN)) ? null : NOT_THE_SCAN;
-  } catch { return NOT_THE_SCAN; }
+    return !path.split('/').includes('..') && realpathSync(path) === realpathSync(join(kit, SCAN)) ? null : refused;
+  } catch { return refused; }
 }
 
 // Values checked by shape, where a value could name a file: a count is a number, and a line range
@@ -164,15 +188,16 @@ export function verdict(command, seed, kind, { kit = KIT } = {}) {
   const ws = words(trimmed);
   if (!ws || !ws.length) return 'it is not one plain command: a separator, pipe, redirection, substitution, expansion or escape is not allowed';
   const first = ws.slice(0, 2).map((w) => w.text).join(' ');
-  if (REVIEW_SHAPES[first] && kind !== REVIEWS) return onlyReviews(first);
+  const reviewed = REVIEWED.includes(kind);
+  if (REVIEW_SHAPES[first] && !reviewed) return onlyReviewed(first);
   if (first === 'git rev-parse' && ws.slice(2).some((w) => w.text === '--git-path' || w.text.startsWith('--path-format'))) {
     const rest = ws.slice(2).map((w) => w.text);
     const exact = rest.length === 3 && GIT_PATH.every((x, i) => rest[i] === x);
-    if (exact && kind !== REVIEWS) return onlyReviews(`git rev-parse ${GIT_PATH.join(' ')}`);
+    if (exact && !reviewed) return onlyReviewed(`git rev-parse ${GIT_PATH.join(' ')}`);
     if (exact) return inside(rest[2], seed) ? null : `${rest[2]} is not a path inside the git directory`;
-    if (kind === REVIEWS) return `git rev-parse takes ${GIT_PATH.join(' ')} <path>, in that order and nothing else`;
+    if (reviewed) return `git rev-parse takes ${GIT_PATH.join(' ')} <path>, in that order and nothing else`;
   }
-  const shapes = kind === REVIEWS ? REVIEW_TABLE : SHAPES;
+  const shapes = reviewed ? REVIEW_TABLE : SHAPES;
   const name = [2, 1].map((n) => ws.slice(0, n).map((w) => w.text).join(' ')).find((k) => shapes[k]);
   // Name the form refused, not the program: "git is not allowed" for `git ls-files` reads as every
   // git command refused, and a session then skips the ones it is granted.

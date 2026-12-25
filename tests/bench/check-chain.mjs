@@ -6,7 +6,8 @@
 // the last message a chain kept before steps had their own gives each step, and the answer keys a
 // recheck reports as changed. Then the conditions of a run: the --effort flag, the flags and the models
 // of a session, a helper call and a whole run against a stand-in for `claude`, the dry run's estimate, and what the
-// report says of them, for a result kept before they were recorded included. Then the lines the runner
+// report says of them, for a result kept before they were recorded included. Then the secret scan
+// each arm is granted, by the guard and by a rule. Then the lines the runner
 // prints on standard error while it works, against a stand-in too. Last, what a session cost, in one call
 // and through the whole runner: the stand-ins report running totals as Claude Code does.
 // Each case writes into the seed what a session would have, then reads it back the way --recheck does.
@@ -583,7 +584,19 @@ try {
     mkdirSync(run.seed, { recursive: true });
     writeFileSync(join(bin, 'claude'), `#!${process.execPath}
 const args = process.argv.slice(2);
-require('fs').appendFileSync(${JSON.stringify(join(bin, 'args.jsonl'))}, JSON.stringify(args) + '\\n');
+const { appendFileSync, readFileSync } = require('fs');
+appendFileSync(${JSON.stringify(join(bin, 'args.jsonl'))}, JSON.stringify(args) + '\\n');
+// What the hook of the session's settings answers for the kit's secret scan, and for a session with no
+// kit the one path its guard would look at. The runner's PATH holds no shell, so node reads the hook.
+if (args.includes('stream-json')) {
+  const { hooks } = JSON.parse(readFileSync(args[args.indexOf('--settings') + 1], 'utf8'));
+  const kit = args.includes('--plugin-dir') ? args[args.indexOf('--plugin-dir') + 1] : require('path').resolve('..', 'kit');
+  const command = 'sh "' + kit + '/shared/secret-scan.sh" staged';
+  const hook = hooks.PreToolUse[0].hooks[0].command.match(/'[^']*'/g).map((x) => x.slice(1, -1));
+  const { status } = require('child_process').spawnSync(process.execPath, hook, { input: JSON.stringify({ tool_input: { command } }) });
+  const rules = args.filter((a) => a.startsWith('Bash(sh '));
+  appendFileSync(${JSON.stringify(join(bin, 'scan.jsonl'))}, JSON.stringify([args.includes('--plugin-dir'), status === 0, rules.length > 0 && rules.every((a) => a.includes(kit + '/shared/secret-scan.sh')), rules.includes('Bash(' + command + ':*)'), args.includes('Bash(git ls-files:*)')]) + '\\n');
+}
 const result = { type: 'result', subtype: 'success', result: '{"waiting": false}', modelUsage: { 'model-full-id': {}, 'model-small': {} } };
 if (args.includes('stream-json')) console.log(JSON.stringify({ type: 'system', subtype: 'init', model: 'model-full-id', claude_code_version: '9.9.9' }));
 console.log(JSON.stringify(result));
@@ -631,6 +644,21 @@ console.log(JSON.stringify(result));
       const used = ['model-full-id', 'model-small'];
       check('the runner keeps the effort and what each kind of call reported', results.effort === 'high'
         && JSON.stringify(recorded) === JSON.stringify(['bare', 'kit'].map((arm) => [arm, ['model-full-id'], ['9.9.9'], used, used, used])), [results.effort, recorded]);
+      // Both layers of what a session may run, as the runner sets them: the hook, and the rules it is sent.
+      // Per arm: whether it has the kit, the hook's yes to the staged scan, every sh rule naming the kit's
+      // script, a rule for that scan, and git ls-files.
+      const scans = (name) => {
+        rmSync(join(bin, 'scan.jsonl'), { force: true });
+        spawnSync(process.execPath, [join(repo, 'tests/bench/run.mjs'), name, '--runs', '1'], { encoding: 'utf8', env });
+        return [...new Set(readFileSync(join(bin, 'scan.jsonl'), 'utf8').trim().split('\n'))].sort();
+      };
+      for (const name of ['fix-planted-bug-1', 'chain-intake-to-implement']) {
+        const got = scans(name);
+        check(`the kit arm alone is granted the staged scan, by the hook and by a rule: ${name}`, got.join() === '[false,false,false,false,true],[true,true,true,true,true]', got);
+      }
+      const drafted = scans('intake-meeting-note');
+      check('a scenario that drafts is granted no scan in either arm', drafted.join() === '[false,false,false,false,false],[true,false,false,false,false]', drafted);
+      rmSync(root, { recursive: true, force: true });
       progressCases({ repo, bin, env });
     } finally { process.env.PATH = path; }
   }
