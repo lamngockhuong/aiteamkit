@@ -92,17 +92,17 @@ first five checks of `## Before any edit` in that file run, from not a design of
 version under review.
 
 - **`DRAFT`.** The draft is still its author's. The run reads it, says which of steps 1 to 5 its
-  sections already cover, each traced as `skipped (in the draft)` per `shared/run-trace.md`, and
-  resumes at the first one missing, editing the file in place and keeping its ADR number. A run that
-  died partway is finished this way, an author's revision is made this way, `--challenge` runs at
-  step 5 as on a new draft, and `--adr` writes, at `DRAFT`, the ADR a draft that links none lacks.
-  Step 5 is covered once the ADR exists, or the design says it was written under `--no-adr`: a
-  resume writes no ADR then, and never sets `IN REVIEW`, since a draft with every section is either
-  a run that died at its last line or one its author sent back. Such a draft is said to be complete,
-  and the run asks whether to revise it, challenge it, or leave it for its author, who sets the
-  design and its ADR to `IN REVIEW` together; a run with nobody to ask says so and stops. A second
-  `--challenge` keeps the earlier `Pre-review objections` and adds a dated section after it, per
-  `references/role-challenge.md`.
+  sections already cover, each traced as `skipped (in the draft)` per Taking up earlier work in
+  `shared/run-trace-details.md`, and resumes at the first one missing, editing the file in place and
+  keeping its ADR number. A run that died partway is finished this way, an author's revision is made
+  this way, `--challenge` runs at step 5 as on a new draft, and `--adr` writes, at `DRAFT`, the ADR
+  a draft that links none lacks. Step 5 is covered once the ADR exists, or the design says it was
+  written under `--no-adr`: a resume writes no ADR then, and never sets `IN REVIEW`, since a draft
+  with every section is either a run that died at its last line or one its author sent back. Such a
+  draft is said to be complete, and the run asks whether to revise it, challenge it, or leave it for
+  its author, who sets the design and its ADR to `IN REVIEW` together; a run with nobody to ask says
+  so and stops. A second `--challenge` keeps the earlier `Pre-review objections` and adds a dated
+  section after it, per `references/role-challenge.md`.
 - **`IN REVIEW`.** Refused in one line that points at `--answer`: in review, an answer, an option a
   reviewer asked for, and a decision settled are all recorded through it. With `--adr` or
   `--challenge`, the line says instead that the design goes back to `DRAFT` first, by its author

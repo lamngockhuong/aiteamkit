@@ -344,7 +344,7 @@ Keeping them in step in `shared/review-checklist.md`. `atk:fix`, already counted
 review report it is given under `--findings`, to walk its findings with their author. And
 `atk:tailor --feedback --runs` reads the
 run traces of one skill, to count what repeats across its runs, and removes old ones only as
-Retention in `shared/run-trace.md` says. `atk:estimate` reads the comparables snapshot its earlier runs
+Retention in `shared/run-trace-details.md` says. `atk:estimate` reads the comparables snapshot its earlier runs
 left for the same tracker and project, to refresh it from what changed and to fall back to it when
 the tracker is down, per `skills/estimate/references/comparables-pool.md`. Nothing
 else reads any of them. Losing a
@@ -460,8 +460,9 @@ It is derived: deleting one costs the ruled-out work, which the next run does ag
 
 Every skill also leaves a run trace, `docs/derived/traces/<skill>/<run-id>.md`, by rule 10 of
 `shared/team-roles.md`, unless the profile says `Run trace: off`. `shared/run-trace.md` holds its
-path, its shape, the ignore file and the check that must pass before it is written, and the twenty
-kept per skill; nothing of that is restated here.
+path, its shape, and the ignore file and the check that must pass before it is written;
+`shared/run-trace-details.md` holds its rare cases and the twenty kept per skill. Nothing of that is
+restated here.
 
 A trace is not a progress log, and a skill that writes a progress log writes a trace as well. The progress log
 holds what a resume needs and is read by the next run of the same skill on the same subject; the

@@ -180,8 +180,8 @@ and says so in one line. Without a snapshot to load, every run is then a full re
 
 Git is the only thing the ignore file keeps the snapshot from. A docs generator, an archive, or an
 image build that reads the docs root reads `derived/estimate/` too, and publishes every closed item's
-title, labels, estimate and actual unless the project leaves `derived/` out of it, as Where it lives
-in `shared/run-trace.md` says of traces. Whether to do so is the project's call.
+title, labels, estimate and actual unless the project leaves `derived/` out of it, as What the
+ignore file does not cover in `shared/run-trace-details.md` says of traces. Whether to do so is the project's call.
 
 ## The fallback
 

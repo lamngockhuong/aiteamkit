@@ -1,16 +1,16 @@
 // atk:security secret shapes: the shapes and the credential-file globs of the secret scan,
 // restated for the Node scripts of this skill.
 //
-// The origin is shared/secret-scan.md of this plugin, the `sh` block under "The scan": its awk
-// program for the shapes, its F and T lists for the files rule 9 of shared/team-roles.md keeps
-// unread. A script cannot read that file at run time without tying a scan to the layout of a
-// Markdown file, so the rules are restated here and held to the origin by tests/verify.sh: the
+// The origin is shared/secret-scan.sh of this plugin, which shared/secret-scan.md says how to run: its
+// awk program for the shapes, its F and T lists for the files rule 9 of shared/team-roles.md keeps
+// unread. A script cannot read that file at run time without tying a scan to the layout of a shell
+// script, so the rules are restated here and held to the origin by tests/verify.sh: the
 // shapes by behaviour, one fixture of lines given to the `tree` mode of the `sh` scan and to
 // shapesOf() below and every line required to get the same labels; the globs as text, each marked
 // array compared with the words of F and T. A change to the origin fails that check until this
 // file follows.
 
-// credential-files: begin. The words of F in the origin block, verbatim and in order.
+// credential-files: begin. The words of F in the origin, verbatim and in order.
 export const CREDENTIAL_FILES = [
   '**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*.p12', '**/*.pfx', '**/*.jks', '**/id_rsa',
   '**/id_dsa', '**/id_ecdsa', '**/id_ed25519', '**/.netrc', '**/.pgpass', '**/credentials.json',
@@ -21,7 +21,7 @@ export const CREDENTIAL_FILES = [
 ];
 // credential-files: end
 
-// credential-file-templates: begin. The words of T in the origin block, verbatim and in order.
+// credential-file-templates: begin. The words of T in the origin, verbatim and in order.
 export const CREDENTIAL_FILE_TEMPLATES = [
   '**/.env.example', '**/.env.sample', '**/.env.template', '**/.env.dist', '**/.env.*.example',
   '**/.env.*.sample',
@@ -53,7 +53,7 @@ export const isCredentialFile = (path) => FILE_RE.test(path) && !isTemplate(path
 export const EXCLUDE_PATHSPECS = CREDENTIAL_FILES.map((p) => ':(exclude,glob,icase)' + p);
 export const TEMPLATE_PATHSPECS = CREDENTIAL_FILE_TEMPLATES.map((p) => ':(glob,icase)' + p);
 
-// The origin's other rules for files it never reads, each held to the block's text by
+// The origin's other rules for files it never reads, each held to the origin's text by
 // tests/verify.sh: a dump is a .sql or .csv over this many bytes; a rename is found when a fifth
 // of the file survives it and a copy when it is exact; and the words each is reported with.
 export const DUMP_BYTES = 1048576;

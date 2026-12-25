@@ -294,5 +294,6 @@ there. One record is one issue: a form listing four unrelated findings gets tria
 - [ ] A feedback record names the person reporting, and proposes no wording for a definition its
       reader does not own.
 - [ ] Under `--runs`, every pattern carries its count and its runs, by date and ordinal, went through
-      the fork, and no trace was removed but on a yes after the record, per `shared/run-trace.md`.
+      the fork, and no trace was removed but on a yes after the record, per Retention in
+      `shared/run-trace-details.md`.
 - [ ] Nothing left the project without being asked.

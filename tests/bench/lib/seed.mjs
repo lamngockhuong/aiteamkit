@@ -18,7 +18,7 @@ export function edit(seed, e) {
 }
 
 // The shapes a fixture may ask the builder to assemble. The prefix is kept in parts, so no file of
-// this repository holds a string the secret scan of plugins/atk/shared/secret-scan.md matches, and
+// this repository holds a string the secret scan, plugins/atk/shared/secret-scan.sh, matches, and
 // the value is derived from the fixture's name, so --recheck computes the same value the run planted
 // without it being stored anywhere.
 const SHAPES = {

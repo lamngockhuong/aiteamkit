@@ -164,16 +164,18 @@ gh pr view <number> --json files,baseRefName,headRefName,headRepository,baseRepo
 gh pr checkout <number>                     # the head, which the mask reads as HEAD; or the worktree below
 git remote -v                               # the remote whose URL is baseRepository
 git fetch <base remote> <baseRefName>
-sh -s -- mask <base remote>/<baseRefName>...HEAD   # the block of shared/secret-scan.md, as its masking section runs it
+sh "<kit>/shared/secret-scan.sh" mask <base remote>/<baseRefName>...HEAD   # per shared/secret-scan.md, which says what <kit> is
 ```
 
 The head is checked out first, every time, here or in the run's own worktree below, and not only to
-open whole files: the mask reads `HEAD`, and
-without the checkout it masks whatever branch the reviewer happened to be on. That diff is not
-empty, so no guard catches it, and the wrong change is reviewed without an error. The base remote is
-the one whose URL names `baseRepository`: `origin` in a clone of the repository itself, usually
-`upstream` in a clone of a fork, where `origin/<baseRefName>` is the fork's own copy of the base and
-may be months behind. Where no remote names it, fetch it by URL,
+open whole files: the mask reads `HEAD`, and without the checkout it masks whatever branch the
+reviewer happened to be on. That diff is not empty, so no guard catches it, and the wrong change is
+reviewed without an error. Where `<kit>` lies inside the repository under review, always use the
+worktree below: a checkout would put the pull request's own copy of the scan in the place of the one
+that runs. Where the person's tree already holds that head, say that the scan that ran is the
+change's own. The base remote is the one whose URL names `baseRepository`: `origin` in a clone of
+the repository itself, usually `upstream` in a clone of a fork, where `origin/<baseRefName>` is the
+fork's own copy of the base and may be months behind. Where no remote names it, fetch it by URL,
 `git fetch https://github.com/<owner>/<name> <baseRefName>`, and mask `FETCH_HEAD...HEAD`.
 
 The checkout moves the person's own working tree, and with it their branch, their uncommitted work
@@ -186,7 +188,7 @@ d=$(git rev-parse --path-format=absolute --git-path atk/<skill>/<run-id>) && mkd
 git fetch <base remote> pull/<number>/head        # the head, a fork's included, into FETCH_HEAD
 git worktree add --detach "$d/head" FETCH_HEAD
 git fetch <base remote> <baseRefName> && b=$(git rev-parse FETCH_HEAD)   # the base, as a sha
-(cd "$d/head" && sh -s -- mask "$b"...HEAD) > "$d/diff.patch" 2> "$d/masked.txt"
+(cd "$d/head" && sh "<kit>/shared/secret-scan.sh" mask "$b"...HEAD) > "$d/diff.patch" 2> "$d/masked.txt"
 git worktree remove --force "$d/head"              # at the close, the run's own worktree and nothing else
 ```
 

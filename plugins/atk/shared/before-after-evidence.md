@@ -82,8 +82,8 @@ was proposed and why it was not produced.
   A defect that leaks personal data shows the leak with a synthetic value.
 - **Masked before it leaves the media path.** What a person or another agent reads, the report, the
   chat, a posted file, is masked first: each value of a kind in The data a record must not carry in
-  `skills/qa/references/test-run.md`, and each value matching a shape the block of
-  `shared/secret-scan.md` names, is replaced with `<redacted: kind>`, and the run says what it
+  `skills/qa/references/test-run.md`, and each value matching a shape the scan of
+  `shared/secret-scan.md` looks for, is replaced with `<redacted: kind>`, and the run says what it
   redacted, by kind. The run applies the mask to the text itself, value by value: the scan's own
   `mask` mode reads a git diff, never a log or a response. A session cookie or a bearer token in a
   response is masked even on the local stack.

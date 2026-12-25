@@ -125,7 +125,7 @@ line parks, reason `prompt not matched`.
 A gate parked here is parked as States in `references/proposal.md` says: its job's agent stopped, its
 question in the run state for the person it names, the other chains going on.
 
-Both traces write the gate as the `gate` row of `shared/run-trace.md` says for a provisional pass, the
+Both traces write the gate as Answers the run did not ask for in `shared/run-trace-details.md` says, the
 coordinator's and the job's own; a parked gate is `unanswered`, as in an attended run.
 
 ## The lens agents
@@ -246,8 +246,8 @@ establishes an approver; an entry for someone else is relayed to them as A gate 
 `shared/host-capabilities.md` says, and never answered by the person present.
 
 - **Accept.** The entry gets `answer: accepted by <name>, <YYYY-MM-DD HH:MM>`, and the coordinator's
-  trace a `gate` line naming that person, as `shared/run-trace.md` says of answers that arrive in a
-  later session.
+  trace a `gate` line naming that person, as Taking up earlier work in
+  `shared/run-trace-details.md` says of answers that arrive in a later session.
   - For (a), where the artifact is not `APPROVED`, the answer is recorded where its skill records
     answers, `atk:design-doc <path> --answer` or `atk:plan <path> --answer`, as a job or in the
     session, in the job's worktree, made again from its branch where it was removed, with the

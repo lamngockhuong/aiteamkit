@@ -271,9 +271,9 @@ one run of many is a finding like any other, not a pattern, and says so.
 
 - **The runs.** "The run" table becomes "The runs": how many traces, the date range, the kit
   versions, the harnesses, the ways they name, how many were interrupted, and how many were left out
-  and why. `way` is the run's own account of how it was started, per `shared/run-trace.md`, so it is
-  written as what the traces say, never as how the runs were started, and no finding rests on it
-  alone.
+  and why. `way` is the run's own account of how it was started, per How a run was started in
+  `shared/run-trace-details.md`, so it is written as what the traces say, never as how the runs were
+  started, and no finding rests on it alone.
 - **Runs are cited by date and ordinal**, `261014 #2` for the second trace of that day, never by the
   slug of a `<run-id>`, which carries the subject. That holds in the project too: the record stays in
   the Derived group, and a project that commits `docs/derived/` would commit it.
@@ -286,7 +286,7 @@ The record goes to `docs/derived/feedback/<skill>-<date>.md` like any other.
 ### Removing old traces
 
 Once the record is written, the run offers to remove the traces of that skill that Retention in
-`shared/run-trace.md` lets it remove, and removes them only on a yes.
+`shared/run-trace-details.md` lets it remove, and removes them only on a yes.
 
 ## When the skill is not one of this kit's
 

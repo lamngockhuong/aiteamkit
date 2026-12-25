@@ -105,7 +105,8 @@ This produces the size discipline in the kit:
 | `references/*.md` | Only when a workflow step opens it | Unbounded, kept out of the default path |
 | `references/*.tsv` | Only when the reference file that governs it is read | One record per line, so it grows by lines and never by prose |
 | `plugins/atk/shared/*.md` | Only when a skill cites it | Small, since several skills may open it |
-| `plugins/atk/shared/run-trace.md` | On every run, sent there by the two trace lines of every workflow, unless the profile says `Run trace: off` | The cost stated under Cost in the file itself |
+| `plugins/atk/shared/run-trace.md` | On every run, sent there by the two trace lines of every workflow, unless the profile says `Run trace: off` | 9,000 bytes, held by `tests/verify.sh`; its rare cases and its measured cost are in `run-trace-details.md`, opened one section at a time |
+| `plugins/atk/shared/secret-scan.md` | By every run that scans or masks a diff; `secret-scan.sh` beside it is run and never read | 10,000 bytes, held by `tests/verify.sh` |
 | `.atk/profile.md` | Once per run: in full by the skills that need project facts, and for its `Run trace` line and the Name column of its Team section by the rest, with the `Reading agent model` or `Review agent model` line of Team when such a skill spawns that kind of agent | A page of pointers and commands, never prose |
 
 One agent ships beside the skills, `plugins/atk/agents/read-only-reviewer.md`. Claude Code loads its
@@ -142,7 +143,7 @@ records why the choice is the team's and why it is not in the agent file.
 
 ## The `shared/` layer
 
-Twenty-four files hold what skills would otherwise repeat. The first three are cited by all 25:
+Twenty-six files hold what skills would otherwise repeat. The first three are cited by all 25:
 
 - `plugins/atk/shared/team-roles.md`: the role table and the ten rules every skill follows.
 - `plugins/atk/shared/artifact-paths.md`: the default output path per skill, how a language-partitioned docs
@@ -154,17 +155,20 @@ Twenty-four files hold what skills would otherwise repeat. The first three are c
   item is offered as one.
 
 One is reached from every skill's workflow, which opens with two lines that start the run trace
-rule 10 of `team-roles.md` asks for:
+rule 10 of `team-roles.md` asks for, and it opens a second in rare cases:
 
 - `plugins/atk/shared/run-trace.md`: the run trace every run leaves under
-  `docs/derived/traces/<skill>/`, its header and its six event kinds, the names on its `gate` lines
-  with a partial match confirmed, what it never holds, the
-  ignore file inside its directory and the check that must pass before it is written, the twenty kept per skill, trimmed only by `atk:tailor --runs` on a yes, and the `Run trace: off`
-  line that turns it off for a project. It exists so a run nobody watched, in a subagent or another
+  `docs/derived/traces/<skill>/`, its header and its six event kinds, what it never holds, the
+  ignore file inside its directory and the check that must pass before it is written, and the
+  `Run trace: off` line that turns it off for a project. It exists so a run nobody watched, in a subagent or another
   agent's CLI, can still be read afterwards, and `atk:tailor --feedback` is the only skill that
   judges what a trace means.
+- `plugins/atk/shared/run-trace-details.md`: what an ordinary run does not need, one case per section:
+  names on `gate` lines with a partial match confirmed, a run past midnight, work an earlier session
+  left, the twenty traces kept per skill, trimmed only by `atk:tailor --runs` on a yes, the reasons and
+  the cost. The short file's table names the case that opens each section.
 
-Eighteen are contracts between a named handful of skills rather than kit-wide rules:
+Nineteen are contracts between a named handful of skills rather than kit-wide rules:
 
 - `plugins/atk/shared/review-checklist.md`: where a project keeps its conventions and the order that resolves
   it, the rule record format that `atk:convention` writes and `atk:review` cites by ID, the rule
@@ -294,7 +298,9 @@ Eighteen are contracts between a named handful of skills rather than kit-wide ru
   `atk:orchestrate --unattended` reads its What each agent gets for the lens agents of one gate. Each keeps its
   lenses in a reference of its own; the shared half is the one that would drift into a challenge
   whose agents had read the author's reasoning.
-- `plugins/atk/shared/secret-scan.md`: the secret scan, one `sh` block in four modes, and its table of
+- `plugins/atk/shared/secret-scan.sh`: the secret scan, one `sh` script in four modes, run by its path
+  and not read into a session. It is the one script of the kit that is not Node, as ADR 0024 records.
+- `plugins/atk/shared/secret-scan.md`: how that scan is run and what its results mean, and its table of
   paths that are a finding on their own, which is also the list of files rule 9 keeps unread. Cited
   by `atk:git` to read a diff and to scan what it stages, by `atk:security` over every tracked file,
   by `host-capabilities.md` for the masked diff every read-only agent the kit spawns reads, on every harness,
@@ -509,7 +515,7 @@ An `atk` skill is that file, its `references/` and its `evals/`, and it may carr
 well, Node only, for the checks whose answer must repeat; the maintainer allowed it on 2026-10-14,
 and `atk:security` is the first to: its history scan must give the same hits for the same history
 on every run, its supply-chain scan the same candidates for the same tree, and its secret shapes,
-restated from `shared/secret-scan.md`, are held to that block by a check rather than retyped by an
+restated from `shared/secret-scan.sh`, are held to that script by a check rather than retyped by an
 agent. ADR 0017 records the choice. `atk:review` is the second: whether an inline comment's line
 sits inside a pull request's diff has one answer for one base and head, so its
 `scripts/post-review.mjs` checks every line and posts the review in one call, as ADR 0018 records.

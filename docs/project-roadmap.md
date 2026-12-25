@@ -64,9 +64,11 @@ classification of features that `catchup` asks from and `estimate` sizes QA from
 how the prose of a run's report is written for a reader who opened none of its files,
 `independent-challenge.md` between `design-doc` and `plan`, for a draft put before agents that read
 it cold, `state-signals.md`, the rows `help` and `orchestrate` read to say what a piece of work needs
-next, `secret-scan.md`, the one scan for secrets and the list of files rule 9 keeps unread,
+next, `secret-scan.sh`, the one scan for secrets, and `secret-scan.md`, how it is run and the list of
+files rule 9 keeps unread,
 `review-fix-loop.md`, the review `implement`, `fix` and `orchestrate` run on their own change,
-`run-trace.md`, what every run leaves for `tailor` to read, `device-sessions.md`, what
+`run-trace.md`, what every run leaves for `tailor` to read, with its rare cases in
+`run-trace-details.md`, `device-sessions.md`, what
 `verify` and `run-cases` do on a device when their client is an app, `before-after-evidence.md`,
 how `fix`, `verify` and `run-cases` show what the system did before a change and after it,
 `project-profile.md`,

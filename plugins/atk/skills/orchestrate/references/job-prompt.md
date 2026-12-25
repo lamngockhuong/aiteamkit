@@ -13,10 +13,11 @@ built per job, since the way and the piece change them. In this order:
 
 1. **The worktree.** Its absolute path; that every file the job writes is inside it, by absolute
    path; that every shell command starts with `cd <that path> &&` or passes `-C <that path>` to
-   `git`, since an agent's shell may start, or return, elsewhere; and that the job never writes, runs
-   a command, or changes directory outside it. It reads the kit's own files, the skill it runs and
-   the files that skill cites, with the harness's file-reading tool and never through a shell
-   command, since the read-only grant of its start covers the one and not the other.
+   `git`, since an agent's shell may start, or return, elsewhere; and that the job never writes,
+   runs a command, or changes directory outside it. It reads the kit's own files, the skill it runs
+   and the files that skill cites, with the harness's file-reading tool and never through a shell
+   command, since the read-only grant of its start covers the one and not the other. The one
+   exception is the scan command of item 5, which the prompt names here too.
 2. **The one skill.** The exact line to run, `/atk:<skill> <arguments>` as the approved row gives
    it, and that the job runs that `atk` skill and no other skill, command or plugin of any other kit,
    even where one is installed and looks closer to the task. A skill that takes a request is pointed
@@ -41,7 +42,10 @@ built per job, since the way and the piece change them. In this order:
    host takes in anything the job writes.
 5. **What is never run.** The commands under Masking a diff in `shared/secret-scan.md` that print a
    patch or a file's content unmasked, quoted from there, and that a diff the job needs goes through
-   that file's `mask` block.
+   the `mask` mode of `shared/secret-scan.sh`, the command written out with the script's absolute
+   path. Exit 0 or 1 is a result. Any other exit, a missing script, a refused command, or an empty
+   diff for a change that is not empty means the diff was not masked: the job reads no diff another
+   way, and ends as failed with that reason, in the shape its result file gives a failure.
 6. **Stops.** The gate rule of Agents that write in `shared/host-capabilities.md`, written out for
    the agent, which cannot open it. In a pane the job asks in its pane and waits. As a subagent it
    writes the question to its result file word for word, with the person the skill names, and
