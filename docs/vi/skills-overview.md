@@ -495,9 +495,10 @@ Finding `BLOCKING` mà tác giả không đồng ý vẫn giữ nguyên mức ng
 commit: thay đổi được commit cục bộ qua `atk:git`, chưa push và chưa mở pull request cho đến khi
 Tech Lead trả lời. Skill nói thẳng điều đó với người dùng chứ không hỏi có push không. Sau một vòng
 sửa, lần review thứ hai xem cả phần vừa sửa lẫn những chỗ bị ảnh hưởng, không chỉ lặp lại lượt đọc
-đã nêu finding. Khi vòng review kết thúc mà không còn vướng gì, skill hỏi ngay trong chat có chạy
-`atk:verify` luôn không. Chưa có câu đồng ý thì chưa chạy gì, và record ghi lại câu trả lời cùng
-người trả lời.
+đã nêu finding. Trước lần review đó, skill chỉ chạy lại những kiểm tra phủ phần vừa sửa, rồi chạy
+gate của CI một lần, chứ không kiểm chứng lại từ đầu. Khi vòng review kết thúc mà không còn vướng
+gì, skill hỏi ngay trong chat có chạy `atk:verify` luôn không. Chưa có câu đồng ý thì chưa chạy gì,
+và record ghi lại câu trả lời cùng người trả lời.
 
 ---
 

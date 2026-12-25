@@ -481,8 +481,10 @@ A `BLOCKING` finding the author disputes keeps its severity and stops the work a
 change is committed locally through `atk:git`, and nothing is pushed or opened until the Tech Lead
 answers. The user is told so in plain words rather than asked whether to push. The second review
 after a round of fixes covers the fixes and what they reach, not only the round that raised the
-finding. When the review loop comes out clean, the person is asked in the chat whether to run
-`atk:verify` now; nothing runs before the yes, and the record says what was answered and by whom.
+finding. Before that call, only the checks covering what the fixes changed are run again, then the
+CI gate once, rather than the whole verification from the start. When the review loop comes out
+clean, the person is asked in the chat whether to run `atk:verify` now; nothing runs before the yes,
+and the record says what was answered and by whom.
 
 ---
 

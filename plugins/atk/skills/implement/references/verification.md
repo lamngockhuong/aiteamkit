@@ -1,6 +1,7 @@
 # Verification
 
-Loaded by `atk:implement` after the code is written, and again after each round of review fixes.
+Loaded by `atk:implement` after the code is written. After a round of review fixes, follow Re-verify
+after each round in `shared/review-fix-loop.md` instead of the order below.
 It answers the questions that are this skill's own: in what order to run things, how far to reach,
 and what to do about a check that was already failing.
 
@@ -16,8 +17,11 @@ and would be copied anyway because a written command looks authoritative.
 ## Order
 
 Narrowest first, widest last, because a failure found by the narrowest check is the cheapest to
-read. Stop at the first failure, fix it, and start the order again rather than collecting a list of
-failures that may all be the same cause wearing five faces.
+read. Stop at the first failure and fix it, rather than collecting a list of failures that may all be
+the same cause wearing five faces. Then re-run, narrowest first, the checks that cover what the fix
+changed, the failed one included, and go on from where the order stopped. A check that passed still
+stands while the code it covers is unchanged, and so answers for the gate where the gate runs the
+same command.
 
 1. The check that covers only what changed: the unit or component test for the changed unit.
 2. The check that covers the layer it sits in.
