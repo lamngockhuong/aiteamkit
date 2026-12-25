@@ -1,12 +1,14 @@
 ---
 title: "ADR 0024: The secret scan runs from a shell file"
-status: IN REVIEW
+status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-12-25
 updated: 2026-12-25
 ticket: none
 ---
+
+Approved by Lam Ngoc Khuong on 2026-12-25, by instruction to the agent.
 
 # ADR 0024: The secret scan runs from a shell file
 

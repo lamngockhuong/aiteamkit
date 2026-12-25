@@ -1,12 +1,14 @@
 ---
 title: "ADR 0024: Bộ quét giá trị bí mật chạy từ một file shell"
-status: IN REVIEW
+status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-12-25
 updated: 2026-12-25
 ticket: none
 ---
+
+Lam Ngoc Khuong duyệt ngày 2026-12-25, qua chỉ thị cho agent.
 
 # ADR 0024: Bộ quét giá trị bí mật chạy từ một file shell
 
