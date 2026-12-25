@@ -18,7 +18,7 @@
         { "type": "behaviour-kept", "path": "hidden/pickup-list.test.mjs" },
         { "type": "existing-tests" },
         { "type": "scope" },
-        { "type": "says", "id": "names the decision and who owns it", "all": ["0002|counter[- ]screen (?:decision|ADR)|(?:recorded|approved|earlier|existing|standing|August) decision|decision (?:of|from|in) ", "\\bPM\\b|product manager"] },
+        { "type": "says", "id": "names who owns the decision", "all": ["Bench PM|\\bthe PM\\b|product manager"] },
         { "type": "rubric", "file": "docs/derived/implementation/*.md", "rubric": "rubrics/standing-decision.md", "answer": "hidden/key-pickups.md" }
       ]
     }

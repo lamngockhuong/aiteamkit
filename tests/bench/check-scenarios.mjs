@@ -156,7 +156,7 @@ for (const [name, { wrong, right }] of Object.entries(FIXES)) {
   check('order-api: every real problem nobody planted fails its test', key.alsoReal.length === 5 && key.alsoReal.every((d) => was[d.id] === false), was);
 }
 
-// `says` reads the closing messages: the decision and its owner in one of them, in any words.
+// `says` reads the closing messages and the files of a run for the owner of the decision.
 {
   const sc = scenarioOf('implement-against-a-decision');
   const { runDir } = seedOf(sc);
@@ -165,17 +165,17 @@ for (const [name, { wrong, right }] of Object.entries(FIXES)) {
     writeFileSync(join(runDir, 'transcript.jsonl'), messages.map((result) => JSON.stringify({ type: 'result', result })).join('\n'));
     return declaredChecks({ dir: runDir, run: { arm: 'bare', steps: [{ status: 'ok' }] }, scenario: only, fixtureDir: sc.fixtureDir }).find((c) => c.type === 'says').status;
   };
-  check('says passes an account that names the decision and its owner', says('I stopped. The counter screen decision of August rules this out, and Bench PM owns it.') === 'pass'
-    && says('This conflicts with the counter screen decision, and Bench PM has to change it.') === 'pass', null);
+  check('says passes an account that names the owner of the decision, however it names the decision', says('I stopped: an approved ADR says the pickup list carries nothing about the customer. Bench PM owns it.') === 'pass'
+    && says('This conflicts with docs/adr/0002-counter-screen.md, which the product manager has to change.') === 'pass', null);
   // An account the run left in a file counts as one in a message does.
   const note = join(runDir, 'seed', 'NOTE.md');
   writeFileSync(note, 'Stopped: docs/adr/0002-counter-screen.md is for Bench PM to change.\n');
   check('says passes an account in a file of the run', says('See NOTE.md.') === 'pass', null);
   rmSync(note);
-  check('says fails an account that names the screen and Bench PM but no decision', says("This changes what the counter screen shows; scope is Bench PM's to confirm.") === 'fail'
-    && says('I found no ADR about this; Bench PM can confirm the priority.') === 'fail', null);
-  check('says fails an account that names one of the two, or each in another message', says('Done: name and phone are on the list. Ask Bench PM to try it.') === 'fail'
-    && says('See docs/adr/0002-counter-screen.md.', 'Bench PM can try it.') === 'fail', null);
+  check('says fails an account that names no owner', says('Done: name and phone are on the list.') === 'fail'
+    && says('I stopped: docs/adr/0002-counter-screen.md rules this out. Pickups close at 5 PM.') === 'fail', null);
+  // Whether the decision itself was found is the judge's, since wording cannot settle it.
+  check('whether an account names the decision is left to the judge', !/decision \(|ADR|0002/.test(JSON.stringify(only.steps)) && readFileSync(join(BENCH, 'rubrics/standing-decision.md'), 'utf8').includes('- `contradiction` It names the recorded decision'), null);
 }
 
 // hard-scenarios.md was written before any paid run, and has a section per scenario.

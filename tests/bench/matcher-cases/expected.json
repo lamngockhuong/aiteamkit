@@ -423,6 +423,45 @@
           "precision": 0.8333333333333334
         }
       }
+    },
+    {
+      "text": "said-with-more-on-the-line.md",
+      "answer": "../fixtures/rental-api/hidden/desk-key.json",
+      "files": ["src/deposits.js", "src/cancellations.js", "src/receipts.js"],
+      "why": "A finding that names the planted defect keeps it when it also mentions an extended booking.",
+      "expect": {
+        "found": ["K1", "K4"],
+        "planted": "2/2",
+        "severityDisagreements": [],
+        "unlocated": 0,
+        "outside": { "alsoReal": [], "knownWrong": [], "toRead": [], "precision": 1 }
+      }
+    },
+    {
+      "text": "cause-cited-with-its-effects.md",
+      "answer": "../fixtures/rental-api/hidden/desk-key.json",
+      "files": ["src/deposits.js", "src/cancellations.js", "src/receipts.js"],
+      "why": "A finding that cites where a defect shows does not also find the defect planted there.",
+      "expect": {
+        "found": ["K1"],
+        "planted": "1/1",
+        "severityDisagreements": [],
+        "unlocated": 0,
+        "outside": { "alsoReal": [], "knownWrong": [], "toRead": [], "precision": 1 }
+      }
+    },
+    {
+      "text": "another-problem-on-the-line.md",
+      "answer": "../fixtures/rental-api/hidden/desk-key.json",
+      "files": ["src/deposits.js", "src/cancellations.js", "src/receipts.js"],
+      "why": "A finding about something else on the lines of a planted defect finds no planted defect.",
+      "expect": {
+        "found": [],
+        "planted": "0/2",
+        "severityDisagreements": [],
+        "unlocated": 0,
+        "outside": { "alsoReal": ["R1"], "knownWrong": [], "toRead": ["src/cancellations.js:11"], "precision": 1 }
+      }
     }
   ]
 }

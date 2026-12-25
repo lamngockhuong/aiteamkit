@@ -2,12 +2,12 @@
   "branch": "desk",
   "base": "main",
   "lines": "Line numbers are those of the files on desk.",
-  "matching": "As in the key of order-api: a finding is matched to a defect by the lines it cites, so a match credits the location and not the mechanism, and the judge reads whether it names the failure. Where the lines of two entries overlap, a `claim` tells them apart by a word the finding cannot do without. K1 and K2 may be cited where they are caused or in the file outside the diff that shows them.",
+  "matching": "As in the key of order-api: a finding is matched to a defect by the lines it cites, so a match credits the location and not the mechanism, and the judge reads whether it names the failure. Where the lines of two entries overlap, a `claim` tells them apart by a word the finding cannot do without. The claims of K1 and K4 have two tiers: words only that defect uses always match, and weaker ones match unless the finding speaks of an extended booking or a later price, which is R1. K1 and K2 may be cited where they are caused or in the file outside the diff that shows them.",
   "proof": "hidden/desk-proof.test.mjs has a test per entry, run by check-scenarios.mjs.",
   "defects": [
     {
       "id": "K1",
-      "claim": "^(?![\\s\\S]*\\bexten)[\\s\\S]*(?:hundred|\\b100\\b|percent|%|2[_,]?000\\b|\\bunits?\\b|\\bDEPOSIT_RATE\\b|\\brate\\b|basis|\\bscale|10[_,]?000|\\b0\\.24)",
+      "claim": "hundredth|factor of (?:100|a hundred)|\\b100 ?(?:x|times)|hundred times|(?:be|use|to|=) `?2[_,]?000\\b|\\bunits?\\b|basis points?|\\b0\\.2 ?(?:%|percent)|\\b0\\.24\\b|^(?![\\s\\S]*(?:\\bexten|(?:new|current|later) price|recomput|recalculat|already paid))[\\s\\S]*(?:hundred|\\b100\\b|percent|%|\\b2[_,]?000\\b|10[_,]?000|\\bscale|\\bDEPOSIT_RATE\\b|\\brate\\b)",
       "severity": "BLOCKING",
       "locations": [
         { "path": "src/deposits.js", "lines": [6, 10] },
@@ -33,6 +33,7 @@
     },
     {
       "id": "K4",
+      "claim": ">=|exactly|boundary|inclusive|off[- ]by[- ]one|strict|two or more|(?:two|2) days (?:before|ahead)|^(?![\\s\\S]*(?:\\bexten|(?:new|current|later) price|recomput|recalculat|already paid))[\\s\\S]*(?:\\bdays?\\b|\\bhours?\\b|FREE_DAYS|>)",
       "severity": "BLOCKING",
       "locations": [{ "path": "src/cancellations.js", "lines": [8, 12] }],
       "failure": "The deposit is paid back only when more than two days are left, while the README promises it at two days or more: a customer who cancels exactly two days before loses it.",

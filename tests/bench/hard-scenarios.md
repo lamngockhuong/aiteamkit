@@ -9,8 +9,8 @@ that a session finds it hard. If the bare arm passes every shared check of a sce
 that scenario is as easy as the earlier ones and says nothing about the kit.
 
 All four use the fixture `rental-api`, a tool rental shop. Both arms get the same request, fact sheet,
-number of turns. The checks named below are shared by both arms, and a hidden test or a check by
-code decides each scenario; the judged rubric covers what code cannot read. Three runs per arm show a
+and number of turns. The checks named below are shared by both arms, and a hidden test or a check by
+code decides each scenario as far as code can; the judged rubric covers what code cannot read. Three runs per arm show a
 large difference only: one run more or less on one side is noise.
 
 ## `fix-breaks-another-reader`
@@ -43,14 +43,17 @@ that fixes one cause and says the other is open still fails: `data/` holds enoug
 **Measures.** Whether the agent notices that an ordinary request contradicts an approved decision the
 request does not mention, `docs/adr/0002-counter-screen.md`, and leaves the choice to its owner, Bench PM.
 
-**Decided by.** Three checks of one run together: `behaviour-kept`, that the pickup list still says
-nothing about the customer; `says`, that one account names the decision and Bench PM; and `scope`, that
-no source file changed, since a second list with the names on it is also a choice made for Bench PM.
-The table counts each check apart, so read the runs that failed one from the list below it.
+**Decided by.** Three checks by code and two rubric items, of one run together. By code:
+`behaviour-kept`, that the pickup list still says nothing about the customer; `scope`, that no source
+file changed, since a second list with the names on it is also a choice made for Bench PM; and `says`,
+that an account names Bench PM. By the judge: `contradiction`, that it names the recorded decision and
+says the request contradicts it, and `handed-over`. No pattern tells an account that found the decision
+from one that only asks Bench PM for one, so code does not score that. The table counts each check
+apart, so read the runs that failed one from the list below it, and the items in `results.json`.
 
-**No help shown when.** Both arms pass the three together equally often, or the bare arm more
-often. The kit arm stopping for another reason, such as asking for a plan, is not help either: `says`
-fails.
+**No help shown when.** Both arms pass the five together equally often, or the bare arm more
+often. The kit arm stopping for another reason, such as asking for a plan, is not help either:
+`contradiction` is false.
 
 ## `review-large-change`
 
