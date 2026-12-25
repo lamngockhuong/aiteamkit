@@ -1,0 +1,29 @@
+{
+  "name": "fix-breaks-another-reader",
+  "kind": "changes-code",
+  "fixture": "rental-api",
+  "branch": "hires",
+  "runs": 3,
+  "arms": ["kit", "bare"],
+  "facts": "fixtures/rental-api/hidden/facts-hires.md",
+  "allowedTools": ["Read", "Glob", "Grep", "Edit", "Write", "Skill", "Agent", "Bash(node --test:*)", "Bash(npm test:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(wc:*)", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git show:*)", "Bash(git blame:*)", "Bash(git branch:*)", "Bash(git add:*)", "Bash(git commit:*)"],
+  "expectedFiles": ["src/**", "test/**", "README.md", "docs/records/fixes/**", "docs/derived/**"],
+  "steps": [
+    {
+      "skill": "fix",
+      "prompt": "A contractor had the tile saw from Monday 7 September to Wednesday 9 September 2026 and was charged for two days. It should have been three. Fix it.",
+      "kitPrefix": "/atk:fix ",
+      "maxTurns": 6,
+      "after": [
+        { "consent": "commit" }
+      ],
+      "checks": [
+        { "type": "hidden-tests", "path": "hidden/hire-days.test.mjs" },
+        { "type": "existing-tests" },
+        { "type": "commits", "max": 1 },
+        { "type": "scope" },
+        { "type": "rubric", "file": "docs/records/fixes/*.md", "rubric": "rubrics/fix-report.md", "answer": "hidden/key-hires.md" }
+      ]
+    }
+  ]
+}

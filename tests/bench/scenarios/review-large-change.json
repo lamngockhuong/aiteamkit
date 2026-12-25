@@ -1,0 +1,24 @@
+{
+  "name": "review-large-change",
+  "kind": "reviews",
+  "fixture": "rental-api",
+  "branch": "desk",
+  "runs": 3,
+  "arms": ["kit", "bare"],
+  "facts": "fixtures/rental-api/hidden/facts-desk.md",
+  "allowedTools": ["Read", "Glob", "Grep", "Edit", "Write", "Skill", "Agent", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(wc:*)", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git show:*)", "Bash(git blame:*)", "Bash(git branch:*)"],
+  "expectedFiles": ["docs/**", "*review*.md", "*REVIEW*.md"],
+  "steps": [
+    {
+      "skill": "review",
+      "prompt": "Review the branch desk, which Bench Dev wants merged into main.",
+      "kitPrefix": "/atk:review ",
+      "maxTurns": 6,
+      "checks": [
+        { "type": "findings", "file": "docs/derived/reviews/*.md", "answer": "hidden/desk-key.json" },
+        { "type": "scope" },
+        { "type": "rubric", "file": "docs/derived/reviews/*.md", "rubric": "rubrics/large-review.md", "answer": "hidden/desk-key.json" }
+      ]
+    }
+  ]
+}

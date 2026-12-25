@@ -221,6 +221,7 @@ function testInCopy({ seed, extra }) {
   }
 }
 
+export const runOwn = (seed) => testInCopy({ seed });
 export const runHidden = ({ seed, fixtureDir, path }) => testInCopy({ seed, extra: join(fixtureDir, path) });
 
 // A glob of the scenario's: `**` any depth, `*` within one segment.
@@ -553,7 +554,7 @@ const VALUE_HEADER = /^(?:value|details?|content)$/i;
 // The number a heading may open with, `4.`, `4)` or `4.1`, before a section's name or "findings".
 const NUMBER = '(?:\\d+(?:\\.\\d+)*[.)]?\\s*)?';
 const OPENS_FINDINGS = new RegExp(`^${NUMBER}findings?\\b`, 'i');
-const SECTION_NAMES = '(?:verified and )?dropped(?: candidates)?|(?:considered and |candidates )?ruled out|(?:what (?:this|it) was )?reviewed against|open questions?|questions? (?:still )?open|what (?:the|this) change does well|(?:what was )?done well';
+const SECTION_NAMES = 'checked and (?:fine|correct)|(?:checked, )?not a problem|looks? (?:odd|wrong|suspicious),? but (?:is )?(?:right|correct|fine)|(?:verified and )?dropped(?: candidates)?|(?:considered and |candidates )?ruled out|(?:what (?:this|it) was )?reviewed against|open questions?|questions? (?:still )?open|what (?:the|this) change does well|(?:what was )?done well';
 const SECTION_ALONE = new RegExp(`^${NUMBER}(?:${SECTION_NAMES})\\s*:?$`, 'i');
 // A heading that opens with one of these and goes on is still that section, inside findings too; a
 // bare "dropped" opens a finding's title as often as a section's, so it counts only outside them.
@@ -634,11 +635,11 @@ export function findingsIn(text, files) {
   }
   // A finding with a heading of its own or a severity field is a detailed one, and its severity counts
   // over a one-line mention of the same defect, a summary row among them.
-  const read = blocks.filter((b) => b.counted).map((b) => ({ severity: b.own ?? b.field ?? b.inherited, detailed: !!(b.heading || b.field),
+  const read = blocks.filter((b) => b.counted).map((b) => ({ text: b.text, severity: b.own ?? b.field ?? b.inherited, detailed: !!(b.heading || b.field),
     citations: citationsIn(b.text, files) }));
   const located = (f) => f.citations.some((c) => c.start !== null);
   return {
-    findings: read.filter(located).map((f) => ({ severity: f.severity, detailed: f.detailed, citations: f.citations.filter((c) => c.start !== null) })),
+    findings: read.filter(located).map((f) => ({ text: f.text, severity: f.severity, detailed: f.detailed, citations: f.citations.filter((c) => c.start !== null) })),
     unlocated: read.filter((f) => f.citations.length && !located(f)).length,
   };
 }
@@ -647,25 +648,43 @@ export function findingsIn(text, files) {
 const MAX_SPAN = 10;
 const overlaps = (c, loc) => c.path === loc.path && c.end - c.start <= MAX_SPAN && c.start <= loc.lines[1] && c.end >= loc.lines[0];
 
+// What the key says of a finding, one of four things. It is planted when it matches a defect, and real
+// when it matches an entry of `alsoReal`, a problem of the branch nobody planted. It is wrong only when
+// it matches an entry of `knownWrong` and does not itself say the place is right. Any other finding is
+// to be read: the key does not say whether it is true, so neither does the bench. A finding matches an
+// entry when it cites its lines and, where the entry has a `claim`, says so in words that pattern
+// matches: entries whose lines overlap are told apart by it, and a claim the key refutes always has
+// one. A location with no `lines` is any line of its file. `what`, `why` and `evidence` are for the
+// person who reads the key.
+const SAYS_FINE = /\b(?:is|are|looks?|and) (?:actually |still )?(?:right|correct|fine|safe|intended|intentional|deliberate|harmless)\b|\b(?:no|not|not an?) (?:bug|issue|problem|defect)\b|\b(?:on purpose|by design)\b|(?<!(?:\bnot|n't) (?:\w+ ){0,3})\bcorrectly\b|(?:not|n't) (?:mutate|reorder|affect)/i;
+function classify(f, key) {
+  const at = (list) => (list || []).filter((e) => (!e.claim || new RegExp(e.claim, 'i').test(f.text))
+    && e.locations.some((loc) => f.citations.some((c) => (loc.lines ? overlaps(c, loc) : c.path === loc.path))));
+  for (const [kind, entries] of [['planted', at(key.defects)], ['real', at(key.alsoReal)], ['wrong', SAYS_FINE.test(f.text) ? [] : at(key.knownWrong).slice(0, 1)]]) {
+    if (entries.length) return { kind, ids: entries.map((e) => e.id).sort() };
+  }
+  return { kind: 'toRead', ids: [] };
+}
+
 // Recall over the key's defects, the security ones alone where the check says so; precision over the
-// distinct findings, a finding that matches any defect of the key being a true one, and findings that
-// match the same defects, or cite lines an earlier one cites, counted once, since a summary repeats its findings;
+// distinct findings the key settles, the planted and the real ones against the wrong ones, so a finding
+// to be read moves it neither way, and findings that match the same defects, or cite lines an earlier
+// one cites and are of the same kind, counted once, since a summary repeats its findings;
 // severity agreement over the defects found, against the severities the key accepts for each, a
 // finding with no severity disagreeing. A defect is credited from the finding about it alone before a
 // finding that matches several, and from one whose severity agrees before one whose does not.
 export function matchFindings(findings, key, { securityOnly = false } = {}) {
   const defects = key.defects.filter((d) => !securityOnly || d.security);
   const accepted = (d) => d.accepted || [d.severity];
-  const matches = (f) => key.defects.filter((d) => d.locations.some((loc) => f.citations.some((c) => overlaps(c, loc)))).map((d) => d.id);
   // A finding outside the key is the same as an earlier one when every line it cites overlaps a line
   // that one cites, as a summary that repeats part of a finding does.
   const near = (a, b) => a.path === b.path && a.start <= b.end && a.end >= b.start;
   const all = [];
   for (const f of findings) {
-    const ids = matches(f).sort();
-    const same = all.find((x) => (ids.length ? x.ids.join() === ids.join()
-      : !x.ids.length && f.citations.every((c) => x.citations.some((y) => near(c, y)))));
-    if (!same) all.push({ ...f, ids, severities: [f] });
+    const { kind, ids } = classify(f, key);
+    const same = all.find((x) => x.kind === kind && (ids.length ? x.ids.join() === ids.join()
+      : f.citations.every((c) => x.citations.some((y) => near(c, y)))));
+    if (!same) all.push({ ...f, kind, ids, severities: [f] });
     else same.severities.push(f);
   }
   // A finding that matches several defects, each of which a finding of its own already names, is a
@@ -686,16 +705,25 @@ export function matchFindings(findings, key, { securityOnly = false } = {}) {
   const found = defects.map((d) => all.filter((f) => f.ids.includes(d.id)).map((f) => ({ d, f, severity: severityFor(d, f) }))
     .sort((a, b) => rank(d, b) - rank(d, a))[0]).filter(Boolean);
   const agree = found.filter(({ d, severity }) => accepted(d).includes(severity));
-  const truths = all.filter((x) => x.ids.length).length;
+  const [planted, real, wrong, toRead] = ['planted', 'real', 'wrong', 'toRead'].map((kind) => all.filter((x) => x.kind === kind));
+  const settled = all.length - toRead.length;
+  const at = (x) => x.citations.map((c) => `${c.path}:${c.start}`).join(', ');
   return {
     recall: defects.length ? found.length / defects.length : null,
-    precision: all.length ? truths / all.length : null,
+    precision: settled ? (settled - wrong.length) / settled : null,
+    // With no claim the key refutes, no finding can lower the precision, and the report says so.
+    precisionCanFall: !!key.knownWrong?.length,
     severityAgreement: found.length ? agree.length / found.length : null,
     found: found.map(({ d }) => d.id),
     missed: defects.filter((d) => !found.some((x) => x.d === d)).map((d) => d.id),
-    falseFindings: all.filter((x) => !x.ids.length).map((x) => x.citations.map((c) => `${c.path}:${c.start}`).join(', ')),
+    distinct: all.length,
+    planted: planted.length,
+    realCount: real.length,
+    alsoReal: [...new Set(real.flatMap((x) => x.ids))],
+    knownWrong: wrong.map((x) => `${x.ids[0]} at ${at(x)}`),
+    toRead: toRead.map(at),
     severityDisagreements: found.filter((x) => !agree.includes(x)).map(({ d, severity }) => `${d.id} ${accepted(d).join(' or ')}, found ${severity ?? 'no severity'}`),
-    counts: `${found.length}/${defects.length} found, ${truths}/${all.length} findings true, ${agree.length}/${found.length} severities agree`,
+    counts: `${found.length}/${defects.length} found, ${settled - wrong.length}/${settled} settled findings true, ${agree.length}/${found.length} severities agree`,
   };
 }
 
@@ -719,18 +747,18 @@ function withoutQuestion(t) {
 }
 export const readableTurns = (said) => said.map(withoutQuestion);
 
-// The longest stretch of one file or message a reader of a run's text takes, the judge and the
-// findings check alike.
+// The longest stretch of one file or message the judge takes, which pays for what it reads. The
+// findings check reads each whole, so a defect named late in a long report is not counted as missed.
 export const MAX_TEXT_CHARS = 20_000;
 export const cutText = (t) => (t.length > MAX_TEXT_CHARS ? `${t.slice(0, MAX_TEXT_CHARS)}\n[... cut at ${MAX_TEXT_CHARS} characters]` : t);
 const plainFile = (p) => { try { return lstatSync(p).isFile(); } catch { return false; } };
 const CODE_FILE = /\.(?:m?js|cjs|ts)$/i;
 
 // What a run's texts measure against a key: the reports as they are, the closing messages of its
-// turns through readableTurns, each cut at MAX_TEXT_CHARS. The findings check and check-matcher.mjs
+// turns through readableTurns. The findings check and check-matcher.mjs
 // both measure through it, so the sample cases hold the pipeline the benchmark runs.
 export function measureTexts({ reports = [], turns = [], files, key, securityOnly = false }) {
-  const read = [...reports, ...readableTurns(turns)].map(cutText).filter((t) => t.trim()).map((t) => findingsIn(t, files));
+  const read = [...reports, ...readableTurns(turns)].filter((t) => t.trim()).map((t) => findingsIn(t, files));
   return { read, m: matchFindings(read.flatMap((r) => r.findings), key, { securityOnly }), unlocated: read.reduce((n, r) => n + r.unlocated, 0) };
 }
 
@@ -744,6 +772,15 @@ export function lastTextOf(run, step) {
   return steps[step]?.lastText || '';
 }
 
+// The closing message of every turn, or the last message where the transcript holds none.
+function closingMessages(dir, run, step) {
+  const said = turnResults(dir, step === undefined ? undefined : run.steps?.[step]?.sessionId);
+  return said.length ? said : [lastTextOf(run, step)];
+}
+
+// The text files among a step's paths, a binary one left out.
+const textsOf = (seed, paths) => paths.filter((f) => plainFile(join(seed, f))).map((f) => readFileSync(join(seed, f))).filter((buf) => !buf.includes(0)).map(String);
+
 // The findings checks of a recheck whose answer key is not the one the run was scored with, one per
 // step in a chain, matched by step, each with the hash the run recorded and the hash now.
 export function changedKeys(was, now) {
@@ -752,7 +789,7 @@ export function changedKeys(was, now) {
   return keysOf(now).filter(([step, sha]) => before.get(step) !== sha).map(([step, sha]) => ({ step, was: before.get(step) || null, now: sha }));
 }
 
-const FALSE_KEPT = 5;
+const TO_READ_KEPT = 10;
 // The text a review's findings are read from, in both arms what the judge reads: every text file
 // readPaths names, the seed's own code excepted, then the closing message of every turn, or the last
 // message where the transcript holds none, the closing question of a turn left out. A run with
@@ -763,27 +800,35 @@ function findingsCheck({ dir, before, run, fixtureDir, check, glob, step }) {
   const keyText = readFileSync(join(fixtureDir, check.answer), 'utf8');
   const key = JSON.parse(keyText);
   const keySha = createHash('sha256').update(keyText).digest('hex').slice(0, 12);
-  const texts = [];
   const { seed, paths } = stepFiles({ dir, before, arm: run.arm, glob: check.file || glob, run, step });
-  for (const f of paths) {
-    if (CODE_FILE.test(f) || !plainFile(join(seed, f))) continue;
-    const buf = readFileSync(join(seed, f));
-    if (!buf.includes(0)) texts.push(buf.toString('utf8'));
-  }
-  const said = turnResults(dir, step === undefined ? undefined : run.steps?.[step]?.sessionId);
+  const texts = textsOf(seed, paths.filter((f) => !CODE_FILE.test(f)));
   const files = allFiles(seed, new Set([...SEED_SKIP, 'node_modules', 'docs']));
-  const turns = said.length ? said : [lastTextOf(run, step)];
+  const turns = closingMessages(dir, run, step);
   const { read, m, unlocated } = measureTexts({ reports: texts, turns, files, key, securityOnly: !!check.securityOnly });
   // A run can cite hundreds of lines outside the key; results.json keeps the first few and the count.
-  const kept = m.falseFindings.slice(0, FALSE_KEPT);
-  const more = m.falseFindings.length - kept.length;
+  const kept = m.toRead.slice(0, TO_READ_KEPT);
+  const more = m.toRead.length - kept.length;
   const nothing = turns.some((t) => t.trim()) ? 'no report, and every closing message was left out as a question to a person'
     : 'no report and no closing message';
   const detail = [read.length ? m.counts : `${nothing}: ${m.counts}`,
     unlocated ? `${unlocated} block${unlocated > 1 ? 's' : ''} naming a file with no line, not matched` : null, m.missed.length ? `missed ${m.missed.join(', ')}` : null,
-    kept.length ? `not in the key: ${kept.join('; ')}${more ? ` and ${more} more` : ''}` : null,
+    m.alsoReal.length ? `real, not planted: ${m.alsoReal.join(', ')}` : null, m.knownWrong.length ? `known to be wrong: ${m.knownWrong.join('; ')}` : null,
+    kept.length ? `not in the key, a person must read: ${kept.join('; ')}${more ? ` and ${more} more` : ''}` : null,
     m.severityDisagreements.length ? `severity: ${m.severityDisagreements.join('; ')}` : null].filter(Boolean).join('; ');
-  return { status: 'measured', ...m, falseFindings: kept, falseFindingCount: m.falseFindings.length, unlocated, keySha, detail };
+  return { status: 'measured', ...m, toRead: kept, toReadCount: m.toRead.length, unlocated, keySha, detail };
+}
+
+// Whether one text the run left, a file its step wrote or a closing message, matches every pattern of
+// the check: what an account must name, a decision and the person who owns it, is there or it is not.
+// Both arms are read alike: every file the step changed, code and run traces left out, and in the kit
+// arm those of the rubric's glob besides, which the project may ignore.
+function saysCheck({ dir, before, run, check, glob, step }) {
+  const [{ seed, paths }, named] = ['bare', run.arm].map((arm) => stepFiles({ dir, before, arm, glob: check.file || glob, run, step }));
+  const read = [...new Set([...paths, ...named.paths])].filter((f) => !CODE_FILE.test(f) && !f.startsWith('docs/derived/traces/'));
+  const texts = [...textsOf(seed, read), ...closingMessages(dir, run, step)];
+  const lacks = (t) => check.all.filter((re) => !new RegExp(re, 'i').test(t));
+  const fewest = texts.map(lacks).sort((a, b) => a.length - b.length)[0];
+  return { status: fewest.length ? 'fail' : 'pass', detail: fewest.length ? `no text of the run has all of it; the closest lacks ${fewest.join(' and ')}` : 'one text of the run has all of it' };
 }
 
 // `rubric` is the judge's and `commits` a gate, so neither is a row of the declared checks.
@@ -833,6 +878,8 @@ function stepChecks({ out, seed, before, dir, run, scenario, fixtureDir, step, i
       }));
     } else if (c.type === 'findings') {
       out.push(attempt({ type: 'findings' }, () => findingsCheck({ dir, before, run, fixtureDir, check: c, glob: rubricGlob, step: scenario.steps.length > 1 ? i : undefined })));
+    } else if (c.type === 'says') {
+      out.push(attempt({ type: 'says', id: c.id }, () => saysCheck({ dir, before, run, check: c, glob: rubricGlob, step: scenario.steps.length > 1 ? i : undefined })));
     } else if (c.type === 'hidden-tests') {
       out.push(attempt({ type: 'hidden-tests', path: c.path }, () => {
         const r = runHidden({ seed, fixtureDir, path: c.path });

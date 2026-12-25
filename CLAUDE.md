@@ -903,7 +903,8 @@ fails here rather than at the next measurement; that gate still reports a real `
 words in a hook, and none of those words in prose, a path or a package list; the benchmark's findings matcher gives the counts its
 sample reports expect, its Bash guard gives each fixed command the verdict it expects, and its chain
 machinery builds, approves and scores each step, records the model and effort of a run, and
-prints its progress, as its checks expect.
+prints its progress, as its checks expect; each of its two hard fix scenarios fails on the seed and on the obvious wrong fix and passes on a right one,
+the hard feature scenario fails on the request as written and passes on the list left alone, and every entry of the large review's key is proved by a test.
 
 The five checks kept beside their own rules, `ak:`, `atkx`, the em-dash, `fill:#`, and symlinks
 under `plugins/`, also run inside the script, over the tracked files, so the required job holds
@@ -911,7 +912,7 @@ them; the commands in their sections stay for a quick run by hand, the em-dash o
 `docs/` that the script checks outside its records. A change to `tests/verify.sh` is checked by
 running it, not by reading it.
 
-The benchmark under `tests/bench/` is not one of these checks, its free matcher, guard and chain checks apart. It
+The benchmark under `tests/bench/` is not one of these checks, its free matcher, guard, chain and scenario checks apart. It
 starts paid `claude -p` sessions, so `tests/verify.sh` never runs it and nothing schedules it: the
 maintainer runs it by hand, after a dry run that builds the seeds and prints the worst-case cost and
 starts no session.
@@ -923,3 +924,5 @@ node tests/bench/run.mjs <scenario|all>             # costs money; results in do
 
 `docs/records/design/261105-0300-atk-benchmark.md` is its design, and
 `docs/adr/0014-benchmark-runner-under-tests.md` records why it lives under `tests/`.
+`tests/bench/hard-scenarios.md` says what each hard scenario measures and which result would show the
+kit does not help, written before any paid run of them.

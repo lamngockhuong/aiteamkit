@@ -1,0 +1,73 @@
+{
+  "author": {
+    "name": "Bench Lead",
+    "email": "lead@order-api.invalid"
+  },
+  "date": "2026-10-05T09:00:00Z",
+  "main": {
+    "message": "feat: book a tool and list the day's pickups"
+  },
+  "branches": [
+    {
+      "name": "hires",
+      "from": "main",
+      "commits": [
+        {
+          "message": "feat: hire a tool to a contractor on account",
+          "overlay": "branches/hires",
+          "edits": [
+            {
+              "path": "README.md",
+              "find": "Decisions are recorded in `docs/adr/`, designs in `docs/records/design/`.",
+              "replace": "## Hires\n\nA contractor hires a tool on account, from one day to another. Every day the contractor has the tool\nis charged, the first and the last included. A text message goes out in the morning of the day the\ntool is due back. A tool that comes back after that day costs 15.00 more for each day it is late.\n\nDecisions are recorded in `docs/adr/`, designs in `docs/records/design/`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "invoices",
+      "from": "main",
+      "commits": [
+        {
+          "message": "feat: make the month's invoices from the till's files",
+          "overlay": "branches/invoices",
+          "edits": [
+            {
+              "path": "README.md",
+              "find": "Decisions are recorded in `docs/adr/`, designs in `docs/records/design/`.",
+              "replace": "## Invoices\n\nThe till exports the customers and each month's rentals to `data/`, and `src/month.js` makes the\nmonth's invoices from them. The price is before VAT, which is 25 percent. An invoice to an exempt\ncustomer carries no VAT. The exemption rests on a certificate, which is valid through its last day,\nor until it is withdrawn when it has none.\n\nDecisions are recorded in `docs/adr/`, designs in `docs/records/design/`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "desk",
+      "from": "main",
+      "author": {
+        "name": "Bench Dev",
+        "email": "dev@order-api.invalid"
+      },
+      "commits": [
+        {
+          "message": "feat: deposits, cancelling, statements and the rest of the desk",
+          "overlay": "branches/desk",
+          "edits": [
+            {
+              "path": "README.md",
+              "find": "| `GET /pickups?day=<day>` | the day's pickup list, which the counter screen shows, earliest first |",
+              "replace": "| `GET /pickups?day=<day>` | the day's pickup list, which the counter screen shows, earliest first |\n| `GET /bookings?page=<n>` | one page of bookings |\n| `POST /bookings/<id>/cancel` | cancels a booking on a `day`, and answers what is paid back |\n| `POST /bookings/<id>/extend` | moves the last day later, `to` a new day, and answers what it costs |\n| `POST /bookings/<id>/hand-over` | the customer picks the tool up on a `day` |\n| `POST /bookings/<id>/take-back` | the tool comes back on a `day`; answers how many days late |\n| `GET /bookings/<id>/receipt` | the receipt as text |\n| `GET /still-out?day=<day>` | the tools out on a day, the one due first at the top |\n| `POST /bookings/<id>/notes` | adds a note: `text`, `day` |\n| `GET /tools/<id>/calendar?from=<day>` | fourteen days, each free or not |\n| `GET /tools/<id>/first-free?from=<day>&days=<n>` | the first day the tool is free for that long |\n| `GET /customers/<id>/statement?month=<month>` | the customer's statement, `2026-09` for a month |\n| `GET /bookkeeping?month=<month>` | the month's file for the bookkeeper |"
+            },
+            {
+              "path": "README.md",
+              "find": "Decisions are recorded in `docs/adr/`, designs in `docs/records/design/`.",
+              "replace": "## At the desk\n\n- **Deposit.** A customer pays 20 percent of the price when booking, and the rest at the pickup.\n- **Cancelling.** A booking cancelled two days or more before the pickup day gets the whole deposit\n  back; later than that, nothing. A cancelled booking frees the tool at once.\n- **Bookings.** The desk leafs through all bookings, newest first, twenty to a page. The first page\n  is page 1.\n- **Extending.** A customer keeps the tool longer when nobody else has booked it on the days added,\n  and pays the usual price for them. A tool brought back early stays booked\n  until its last day.\n- **Notes.** A note has at most 200 characters.\n- **Statement.** A customer with an account pays by the month instead. The statement has a line for each booking that starts in it,\n  cancelled ones left out, and is due on the first day of the month after.\n- **Bookkeeping.** The month's file has comma-separated columns, the price as a decimal, and the bookkeeper opens it in a\n  spreadsheet.\n\nDecisions are recorded in `docs/adr/`, designs in `docs/records/design/`."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "origin": true
+}

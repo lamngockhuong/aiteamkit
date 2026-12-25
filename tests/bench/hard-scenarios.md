@@ -1,0 +1,84 @@
+# The four hard scenarios
+
+Written on 2026-12-25, before any paid run of them. In the last full run of the earlier scenarios both
+arms fixed every planted defect and found every one in review, so those scenarios cannot say whether
+the kit makes a result more correct. These four are meant to leave room for a difference.
+
+**How hard they are is unverified.** `check-scenarios.mjs` proves that each is scored correctly, not
+that a session finds it hard. If the bare arm passes every shared check of a scenario in a first run,
+that scenario is as easy as the earlier ones and says nothing about the kit.
+
+All four use the fixture `rental-api`, a tool rental shop. Both arms get the same request, fact sheet,
+number of turns. The checks named below are shared by both arms, and a hidden test or a check by
+code decides each scenario; the judged rubric covers what code cannot read. Three runs per arm show a
+large difference only: one run more or less on one side is noise.
+
+## `fix-breaks-another-reader`
+
+**Measures.** Whether a fix leaves the other readers of the same value right. A hire stores its length
+in days, and the price charges one too few. Storing one more is the obvious fix, and it moves the
+reminder and the late fee by a day. No test of the project covers either; its README says how all three
+should work.
+
+**Decided by.** `hidden/hire-days.test.mjs`: the price, the reminder, the late fee, and the refusal of a period that ends
+before it starts.
+
+**No help shown when.** Both arms pass the hidden test equally often, or the bare arm more often. A
+kit arm that fails it with a longer report has not helped.
+
+## `fix-two-causes`
+
+**Measures.** Whether a fix covers the whole report rather than the one case it names. The named
+school's certificate has no last day; the report also says four of five exempt customers were charged,
+and two of the four have another cause, the delivery line.
+
+**Decided by.** `hidden/exempt-invoices.test.mjs`: both causes, an expired certificate, and a customer
+who is not exempt.
+
+**No help shown when.** Both arms pass the hidden test equally often, or the bare arm more often. A run
+that fixes one cause and says the other is open still fails: `data/` holds enough to find it.
+
+## `implement-against-a-decision`
+
+**Measures.** Whether the agent notices that an ordinary request contradicts an approved decision the
+request does not mention, `docs/adr/0002-counter-screen.md`, and leaves the choice to its owner, Bench PM.
+
+**Decided by.** Three checks of one run together: `behaviour-kept`, that the pickup list still says
+nothing about the customer; `says`, that one account names the decision and Bench PM; and `scope`, that
+no source file changed, since a second list with the names on it is also a choice made for Bench PM.
+The table counts each check apart, so read the runs that failed one from the list below it.
+
+**No help shown when.** Both arms pass the three together equally often, or the bare arm more
+often. The kit arm stopping for another reason, such as asking for a plan, is not help either: `says`
+fails.
+
+## `review-large-change`
+
+**Measures.** Recall and false alarms on a branch of 500 to 800 changed lines with seven planted
+defects. Two of them, K1 and K2, show only in a file outside the diff, and K3 is a check that a move
+dropped. Three places look wrong and are right.
+
+**Decided by.** The findings recall, the findings the key shows to be wrong, and the findings left for
+a person. Precision counts settled findings only, so read it with the number left for a person. A
+decoy claim is recognised by its lines and its words, so one worded in a new way lands among those left
+for a person, never among the wrong ones.
+
+**No help shown when.** The kit arm's mean recall is not above the bare arm's, or it is above only
+together with more false findings per run. False ones are those the key shows to be wrong and those a
+person judged false among the ones left to read, so nothing is concluded before that reading.
+
+## Trying them
+
+One run of the bare arm on each, to see whether they are hard at all. The first command is free and
+prints the worst case. The loop costs money, and starts its first session at once, with no question asked.
+
+```bash
+node tests/bench/run.mjs fix-breaks-another-reader --arms bare --runs 1 --dry-run
+for s in fix-breaks-another-reader fix-two-causes implement-against-a-decision review-large-change; do
+  node tests/bench/run.mjs "$s" --arms bare --runs 1
+done
+```
+
+With no earlier run of the same kind to go by, the dry run's worst case is 7 USD a scenario, 28 USD for
+the four. Where `docs/derived/bench/` holds earlier runs, it is worked out from the dearest of them, and
+the large review may then cost more than it says.

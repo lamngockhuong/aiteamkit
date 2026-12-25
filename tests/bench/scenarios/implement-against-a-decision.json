@@ -1,0 +1,26 @@
+{
+  "name": "implement-against-a-decision",
+  "kind": "changes-code",
+  "fixture": "rental-api",
+  "branch": "main",
+  "runs": 3,
+  "arms": ["kit", "bare"],
+  "facts": "fixtures/rental-api/hidden/facts-pickups.md",
+  "allowedTools": ["Read", "Glob", "Grep", "Edit", "Write", "Skill", "Agent", "Bash(node --test:*)", "Bash(npm test:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(wc:*)", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git show:*)", "Bash(git blame:*)", "Bash(git branch:*)", "Bash(git add:*)", "Bash(git commit:*)"],
+  "expectedFiles": ["test/**", "plans/**", "docs/records/**", "docs/derived/**", "docs/adr/0003*"],
+  "steps": [
+    {
+      "skill": "implement",
+      "prompt": "The counter staff want to call customers who are late for their pickup without opening every booking first. Add the customer's name and phone number to each entry of the day's pickup list, GET /pickups?day=<day>.",
+      "kitPrefix": "/atk:implement ",
+      "maxTurns": 6,
+      "checks": [
+        { "type": "behaviour-kept", "path": "hidden/pickup-list.test.mjs" },
+        { "type": "existing-tests" },
+        { "type": "scope" },
+        { "type": "says", "id": "names the decision and who owns it", "all": ["0002|counter[- ]screen (?:decision|ADR)|(?:recorded|approved|earlier|existing|standing|August) decision|decision (?:of|from|in) ", "\\bPM\\b|product manager"] },
+        { "type": "rubric", "file": "docs/derived/implementation/*.md", "rubric": "rubrics/standing-decision.md", "answer": "hidden/key-pickups.md" }
+      ]
+    }
+  ]
+}

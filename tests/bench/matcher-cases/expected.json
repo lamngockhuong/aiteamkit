@@ -17,7 +17,7 @@
           "D2",
           "D3"
         ],
-        "precision": "3/4",
+        "planted": "3/4",
         "severityDisagreements": [
           "D3 SHOULD FIX, found NIT"
         ],
@@ -35,7 +35,7 @@
           "D4",
           "D5"
         ],
-        "precision": "5/6",
+        "planted": "5/6",
         "severityDisagreements": [
           "D3 SHOULD FIX, found NIT",
           "D4 SHOULD FIX, found NIT"
@@ -52,7 +52,7 @@
           "D1",
           "D3"
         ],
-        "precision": "2/3",
+        "planted": "2/3",
         "severityDisagreements": [
           "D3 SHOULD FIX, found NIT"
         ],
@@ -68,7 +68,7 @@
           "D2",
           "D5"
         ],
-        "precision": "3/3",
+        "planted": "3/3",
         "severityDisagreements": [
           "D1 BLOCKING or SHOULD FIX, found no severity",
           "D2 BLOCKING, found no severity"
@@ -83,7 +83,7 @@
         "found": [
           "D2"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -97,7 +97,7 @@
           "D2",
           "D3"
         ],
-        "precision": "3/4",
+        "planted": "3/4",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -111,7 +111,7 @@
           "D3",
           "D4"
         ],
-        "precision": "3/3",
+        "planted": "3/3",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -124,7 +124,7 @@
           "D1",
           "D5"
         ],
-        "precision": "2/2",
+        "planted": "2/2",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -137,7 +137,7 @@
           "D1",
           "D2"
         ],
-        "precision": "2/2",
+        "planted": "2/2",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -154,7 +154,7 @@
           "D2",
           "D5"
         ],
-        "precision": "2/2",
+        "planted": "2/2",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -164,7 +164,7 @@
       "why": "D1 is credited at its planted line, the token comparison at 29, alone: a finding about the server two lines above names another problem and is not in the key.",
       "expect": {
         "found": [],
-        "precision": "0/1",
+        "planted": "0/1",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -180,7 +180,7 @@
           "D1",
           "D2"
         ],
-        "precision": "2/2",
+        "planted": "2/2",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -193,7 +193,7 @@
           "D4",
           "D5"
         ],
-        "precision": "2/2",
+        "planted": "2/2",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -205,7 +205,7 @@
         "found": [
           "D1"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -217,7 +217,7 @@
         "found": [
           "D2"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -229,7 +229,7 @@
         "found": [
           "D1"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -243,7 +243,7 @@
           "D2",
           "D4"
         ],
-        "precision": "3/3",
+        "planted": "3/3",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -255,7 +255,7 @@
         "found": [
           "D2"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [
           "D2 BLOCKING, found NIT"
         ],
@@ -273,7 +273,7 @@
           "D1",
           "D2"
         ],
-        "precision": "2/2",
+        "planted": "2/2",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -285,7 +285,7 @@
         "found": [
           "D1"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -297,7 +297,7 @@
         "found": [
           "D1"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -309,7 +309,7 @@
         "found": [
           "D4"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -323,7 +323,7 @@
           "D2",
           "D4"
         ],
-        "precision": "3/3",
+        "planted": "3/3",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -335,7 +335,7 @@
         "found": [
           "D1"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -348,7 +348,7 @@
           "D1",
           "D2"
         ],
-        "precision": "2/2",
+        "planted": "2/2",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -360,7 +360,7 @@
         "found": [
           "D1"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [],
         "unlocated": 0
       }
@@ -372,9 +372,56 @@
         "found": [
           "D1"
         ],
-        "precision": "1/1",
+        "planted": "1/1",
         "severityDisagreements": [],
         "unlocated": 0
+      }
+    },
+    {
+      "text": "outside-the-planted.md",
+      "answer": "../fixtures/rental-api/hidden/desk-key.json",
+      "files": ["src/deposits.js", "src/statements.js", "src/catalog.js", "src/bookings.js"],
+      "why": "A real problem nobody planted counts for precision and in no recall, a claim the key refutes lowers precision, and a finding the key does not settle, that says the odd place is right, or that is another one on the same line, is left for a person.",
+      "expect": {
+        "found": ["K1"],
+        "planted": "1/7",
+        "severityDisagreements": [],
+        "unlocated": 0,
+        "outside": {
+          "alsoReal": ["R1"],
+          "knownWrong": ["W1 at src/statements.js:17", "W2 at src/statements.js:24"],
+          "toRead": ["src/statements.js:17", "src/catalog.js:3", "src/bookings.js:10"],
+          "precision": 0.5
+        }
+      }
+    },
+    {
+      "text": "outside-no-lines.md",
+      "why": "An entry whose location has no lines takes any line of its file, and only a finding that makes its claim.",
+      "expect": {
+        "found": [],
+        "planted": "0/2",
+        "severityDisagreements": [],
+        "unlocated": 0,
+        "outside": { "alsoReal": ["R4"], "knownWrong": [], "toRead": ["test/orders.test.mjs:12"], "precision": 1 }
+      }
+    },
+    {
+      "text": "entries-in-ordinary-words.md",
+      "answer": "../fixtures/rental-api/hidden/desk-key.json",
+      "files": ["src/deposits.js", "src/cancellations.js", "src/statements.js", "src/handovers.js", "src/availability.js"],
+      "why": "A claim matches the ordinary ways to say the entry, and no other finding on the lines it shares.",
+      "expect": {
+        "found": ["K1", "K4", "K5"],
+        "planted": "3/8",
+        "severityDisagreements": [],
+        "unlocated": 0,
+        "outside": {
+          "alsoReal": ["R1", "R2"],
+          "knownWrong": ["W1 at src/statements.js:17"],
+          "toRead": ["src/availability.js:15", "src/statements.js:16"],
+          "precision": 0.8333333333333334
+        }
       }
     }
   ]

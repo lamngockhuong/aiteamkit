@@ -534,6 +534,11 @@ try {
     const ran = { ...s.record, checks: all, cost: { session: 1, helper: 0 } };
     const report = render({ started: 'now', model: 'sonnet', mode: 'check', totals: { session: 1, helper: 0 }, scenarios: [{ name: reviews.name, kind: reviews.kind, runs: [ran] }] });
     check('the report gives a findings group per step', report.includes('| step 1 findings recall (lowest, highest) | 40% (40%, 40%) |') && report.includes('| step 2 findings recall (lowest, highest) | 40% (40%, 40%) |'), report);
+    const outside = { ...one, alsoReal: ['R1'], realCount: 1, knownWrong: ['W1 at src/a.js:9'], toRead: ['src/b.js:7'], toReadCount: 12, precisionCanFall: true, step: undefined };
+    const listed = render({ started: 'now', model: 'sonnet', mode: 'check', totals: { session: 1, helper: 0 }, scenarios: [{ name: 'outside', kind: 'reviews', runs: [{ ...ran, checks: [outside] }] }] });
+    check('the report counts the findings outside the planted ones, and lists those to be read and those known to be wrong', ['| findings real but not planted, in no recall | 1 in 1 run |', '| findings the key shows to be wrong | 1 in 1 run |',
+      '| findings not in the key, for a person to read | 12 in 1 run |', '- bare 1: `src/b.js:7` and 11 more'].every((x) => listed.includes(x)), listed);
+    check('only the report of a key that refutes nothing says its precision cannot fall', report.includes('cannot fall below 100%: step 1 findings precision, step 2') && !listed.includes('cannot fall'), [report, listed]);
     check('the report lists the defects each step missed', report.includes('step 1 findings (') && report.includes('missed D2, D4, D5') && report.includes('missed D1, D3, D4'), report);
   }
 

@@ -1,0 +1,9 @@
+[
+  { "customerId": "c01", "toolId": "floor-sander", "day": "2026-09-03", "days": 2, "delivery": false },
+  { "customerId": "c02", "toolId": "tile-saw", "day": "2026-09-04", "days": 1, "delivery": true },
+  { "customerId": "c03", "toolId": "jack-hammer", "day": "2026-09-08", "days": 3, "delivery": true },
+  { "customerId": "c04", "toolId": "floor-sander", "day": "2026-09-11", "days": 1, "delivery": false },
+  { "customerId": "c05", "toolId": "tile-saw", "day": "2026-09-15", "days": 2, "delivery": false },
+  { "customerId": "c06", "toolId": "jack-hammer", "day": "2026-09-21", "days": 1, "delivery": true },
+  { "customerId": "c07", "toolId": "tile-saw", "day": "2026-09-24", "days": 4, "delivery": false }
+]
