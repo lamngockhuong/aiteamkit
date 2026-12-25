@@ -76,7 +76,7 @@ if (toRead.length) {
       if (text === null) fail(path, 'git could not read it');
       // UTF-16, as some Windows shells write a requirements file, decodes with NULs: not read, not guessed
       else if (text.includes('\0')) fail(path, 'not UTF-8 text, not read');
-      else files.set(path, text.replace(/^﻿/, '')); // a byte-order mark, which npm and pip both skip
+      else files.set(path, text.replace(/^\uFEFF/, '')); // a byte-order mark, which npm and pip both skip
     }
   } catch (e) { fail(null, 'git stopped reading the files: ' + e.message); } finally { reader.end(); }
 }
