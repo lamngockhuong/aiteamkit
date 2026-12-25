@@ -148,3 +148,7 @@
 'skill: doc-audit':
 - changed-files:
   - any-glob-to-any-file: 'plugins/atkx/skills/doc-audit/**'
+
+'skill: request-audit':
+- changed-files:
+  - any-glob-to-any-file: 'plugins/atkx/skills/request-audit/**'

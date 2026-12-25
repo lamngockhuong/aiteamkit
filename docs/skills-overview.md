@@ -5,8 +5,8 @@ to reach for it, and when not to.
 
 Read this before adopting the kit: every skill works alone, and a team can start with one.
 
-`atkx`, the plugin beside `atk`, adds two skills that belong to no phase, `atkx:skill-eval` and
-`atkx:doc-audit`, described after the last `atk` skill.
+`atkx`, the plugin beside `atk`, adds three skills that belong to no phase, `atkx:skill-eval`,
+`atkx:doc-audit` and `atkx:request-audit`, described after the last `atk` skill.
 
 ## Where they sit
 
@@ -1067,6 +1067,33 @@ directory of documents has grown faster than anyone could read it.
 **The habit that matters.** A verdict carries its evidence or it is not a verdict. A second agent
 re-reading the same text has nothing to compare it with, so every claim is checked against the line
 that decides it, and a claim nothing in reach decides is named as such, with the person who can.
+
+---
+
+## `atkx:request-audit`
+
+**Produces.** A report under `docs/derived/request-audit/`, ignored by git: per page, and per moment,
+load, idle and each action measured, a table of the APIs asked for, with how often, on what period,
+how large the answers were and how long they took. Each sign of waste, a loop, two loops on one API, the
+same address asked twice, calls one after another, a request per key, is traced to the line that makes
+the call when the source is there, and gets one proposal, cut, merge, split or keep, with its evidence,
+its saving and its cost. `--action` measures an action, `--baseline` compares with an earlier run and
+refuses when the conditions differ, and `--har` counts a recording where the harness has no browser. When
+the page asks on a period and the project has browser tests, the report ends with limits for a request
+budget test.
+
+**Use when.** A dashboard, a chat, a shop or an admin page seems to call its API too much, a server is
+busy while nobody does anything, or a refresh period was changed and you want the difference counted.
+
+**Do not use when.** The page is slow to load, which is a page-speed audit's work, outside this kit; the
+thing to check is a diff, which is `atk:review`, or whether a change works, which is `atk:verify`; or you
+want the change made, which is `atk:plan` and `atk:implement`. A blog or a landing page gets a few lines
+saying it asks for nothing.
+
+**The habit that matters.** A count that is short says so. A browser's list of requests stops at 250
+entries without a word and is lost when the page reloads, so the skill counts past the first, notices
+the second, and never reports a page it lost sight of as one that asks nothing. And a count is not a
+cost: twelve heavy reads can weigh more than sixty light ones.
 
 ---
 

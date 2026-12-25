@@ -6,8 +6,8 @@ skill tạo ra kết quả gì, khi nào nên dùng và khi nào không nên.
 Nên đọc trang này trước khi đưa bộ kit vào dùng. Skill nào cũng chạy độc lập được, nên team có thể
 bắt đầu với đúng một skill.
 
-`atkx`, plugin đi cùng `atk`, có thêm hai skill không thuộc giai đoạn nào là `atkx:skill-eval` và
-`atkx:doc-audit`. Phần giới thiệu hai skill này nằm sau skill cuối cùng của `atk`.
+`atkx`, plugin đi cùng `atk`, có thêm ba skill không thuộc giai đoạn nào là `atkx:skill-eval`,
+`atkx:doc-audit` và `atkx:request-audit`. Phần giới thiệu ba skill này nằm sau skill cuối cùng của `atk`.
 
 ## Vị trí trong vòng đời
 
@@ -1092,6 +1092,32 @@ của `atk:catchup`; hoặc cần đọc một pull request, việc của `atk:r
 đọc lại cùng một văn bản thì cũng không có gì để so, nên khẳng định nào cũng phải đối chiếu với đúng
 dòng quyết định nó đúng hay sai. Khẳng định nào không tìm được căn cứ thì ghi rõ như vậy, kèm người
 trả lời được.
+
+---
+
+## `atkx:request-audit`
+
+**Kết quả.** Một báo cáo trong `docs/derived/request-audit/`, được git bỏ qua. Với từng trang và từng
+thời điểm (lúc tải, lúc để yên, mỗi thao tác được đo), báo cáo có một bảng các API được gọi: gọi bao nhiêu
+lần, theo chu kỳ nào, câu trả lời nặng bao nhiêu và mất bao lâu. Dấu hiệu lãng phí gồm vòng hỏi lặp, hai
+vòng cùng hỏi một API, một địa chỉ được gọi hai lần, gọi nối tiếp nhau, mỗi phím một request. Có code thì
+mỗi dấu hiệu được lần tới đúng dòng tạo ra lời gọi, rồi nhận một đề xuất: cắt, gộp, tách hoặc giữ, kèm
+bằng chứng, lợi ích và cái giá phải trả. `--action` đo một thao tác. `--baseline` so với lần đo trước và từ
+chối khi điều kiện khác nhau. `--har` đếm một bản ghi sẵn khi harness không có trình duyệt. Nếu trang hỏi
+theo chu kỳ và dự án có test trình duyệt, cuối báo cáo có giới hạn để viết test ngân sách request.
+
+**Dùng khi.** Dashboard, trang chat, trang bán hàng hay trang quản trị có vẻ gọi API quá nhiều; server bận
+dù không ai làm gì; hoặc vừa đổi chu kỳ làm mới và muốn đếm xem khác bao nhiêu.
+
+**Không dùng khi.** Trang tải chậm, việc của công cụ đo tốc độ trang, ngoài phạm vi bộ kit; cần xem một
+diff, việc của `atk:review`, hay kiểm tra thay đổi có chạy đúng không, việc của `atk:verify`; hoặc muốn sửa
+luôn, việc của `atk:plan` và `atk:implement`. Với blog hay landing page, skill chỉ trả lời vài dòng rằng
+trang không gọi gì.
+
+**Nguyên tắc cốt lõi.** Số đếm thiếu thì phải nói là thiếu. Danh sách request của trình duyệt dừng ở 250 mục
+mà không báo, và mất khi trang tải lại. Vì vậy skill đếm tiếp qua mốc đó, nhận ra lúc trang tải lại, và
+không bao giờ báo một trang bị mất dấu là trang không gọi gì. Số lần gọi cũng chưa phải là chi phí: mười hai
+lần đọc nặng có thể tốn hơn sáu mươi lần đọc nhẹ.
 
 ---
 

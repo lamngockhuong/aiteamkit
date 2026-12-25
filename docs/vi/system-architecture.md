@@ -27,7 +27,7 @@ aiteamkit/
     assets/*.svg                  icon và logo cho trang marketplace
     CHANGELOG.md                  do release-please viết cho plugin này
     LICENSE                       bản sao giấy phép ở gốc repo, vì khi cài không có gì khác đi theo
-  plugins/atkx/                       plugin thứ hai, ba manifest, skills/skill-eval/ và skills/doc-audit/
+  plugins/atkx/                       plugin thứ hai, ba manifest, skills/skill-eval/, skills/doc-audit/ và skills/request-audit/
     LICENSE                       cũng bản sao đó
   docs/, docs/vi/               tài liệu dự án, song ngữ
   .atk/                         profile và override của chính kit, dùng khi kit tự chạy skill trên mình
@@ -77,7 +77,7 @@ Không có lớp `commands/`. Mỗi skill đã là một slash command, tên l�
 ## Plugin thứ hai: atkx
 
 `plugins/atkx/` nằm cạnh `plugins/atk/` trong cùng marketplace, cũng có ba thư mục manifest như vậy
-và hai skill: `skill-eval` và `doc-audit`. Đây là chỗ dành cho skill tiện ích, không phụ thuộc
+và ba skill: `skill-eval`, `doc-audit` và `request-audit`. Đây là chỗ dành cho skill tiện ích, không phụ thuộc
 artifact nào và không gắn với vòng đời dự án. Phụ thuộc chỉ đi một chiều: skill của `atkx` được gọi
 skill của `atk`, còn `atk` không bao giờ gọi skill của `atkx`, nên chỉ cài `atk` vẫn dùng được trọn
 vẹn. Trong `atk`, chỉ `atk:help` nhắc tới `atkx`: gặp câu hỏi mà không skill `atk` nào lo được, nó
@@ -522,18 +522,19 @@ phải ra đúng từng ấy nghi vấn. Các mẫu giá trị bí mật mà nó
 được một phép kiểm tra giữ cho khớp với khối gốc, thay vì để agent gõ lại. Lựa chọn này ghi ở
 ADR 0017. `atk:review` là skill thứ hai: với một base và một head cố định, dòng của một inline comment
 có nằm trong diff của pull request hay không chỉ có một đáp án, nên `scripts/post-review.mjs` kiểm
-tra từng dòng rồi đăng review trong một lần gọi, theo ADR 0018. Cả hai skill của `atkx` cũng có thư
+tra từng dòng rồi đăng review trong một lần gọi, theo ADR 0018. Cả ba skill của `atkx` cũng có thư
 mục `scripts/`, viết bằng Node như hook và vì cùng lý do. Các skill mẫu của `atkx:skill-eval` phải
 nhận cùng một kết luận ở mọi lần chạy, trong khi để agent tự che credential, đối chiếu host với
 `SKILL.md` hay cộng điểm có trọng số thì mỗi lần ra một chút khác. Với `atkx:doc-audit`, một trích
 dẫn hoặc trỏ đúng chỗ hoặc không, và bảng kết luận phải bị từ chối và được đếm giống nhau ở cả hai
-lần; khi chạy thử, agent đã đếm sai chính bảng của mình. Vì vậy phép kiểm tra nào cần cho kết quả
+lần; khi chạy thử, agent đã đếm sai chính bảng của mình. Với `atkx:request-audit`, hai
+lần đo phải ra số khớp nhau, và tên request được đặt ngay trong trang để không token nào lọt vào phiên. Vì vậy phép kiểm tra nào cần cho kết quả
 lặp lại thì viết thành script, còn phần cần đọc hiểu thì để trong `references/`. Lựa chọn này ghi ở
-ADR 0002 cho `skill-eval` và ADR 0012 cho `doc-audit`.
+ADR 0002 cho `skill-eval`, ADR 0012 cho `doc-audit` và ADR 0023 cho `request-audit`.
 
 `atkx:doc-audit` còn giữ bản sao của các quy tắc `atk` mà nó phải theo, vì bản cài `atkx` không đọc
 được file của `atk`: danh sách file không bao giờ mở, cách che giá trị, quy tắc cho agent và cách
-phản biện độc lập. Bản sao nào cũng có link GitHub tới bản gốc, và `tests/verify.sh` báo lỗi khi hai
+phản biện độc lập. `atkx:request-audit` giữ bản sao của phần đầu tiên. Bản sao nào cũng có link GitHub tới bản gốc, và `tests/verify.sh` báo lỗi khi hai
 bản khác nhau. Vì vậy, ai sửa một trong các phần đó ở `atk` thì phải sửa luôn `atkx` trong cùng thay
 đổi.
 

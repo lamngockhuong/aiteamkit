@@ -27,7 +27,7 @@ aiteamkit/
     assets/*.svg                  icon and logo for marketplace listings
     CHANGELOG.md                  written by release-please for this plugin
     LICENSE                       a copy of the root licence, since the install carries nothing else
-  plugins/atkx/                       a second plugin, three manifests, skills/skill-eval/ and skills/doc-audit/
+  plugins/atkx/                       a second plugin, three manifests, skills/skill-eval/, skills/doc-audit/ and skills/request-audit/
     LICENSE                       the same copy
   docs/, docs/vi/               bilingual project documentation
   .atk/                         the kit's own profile and overrides, for running its skills on itself
@@ -77,7 +77,7 @@ There is no `commands/` layer. A skill is its own slash command, named from its 
 ## A second plugin: atkx
 
 `plugins/atkx/` sits beside `plugins/atk/` in the same marketplace, with the same three manifest
-folders and two skills, `skill-eval` and `doc-audit`. It is for utility skills that depend on no artifact and on
+folders and three skills, `skill-eval`, `doc-audit` and `request-audit`. It is for utility skills that depend on no artifact and on
 no delivery lifecycle. The dependency runs one way: an `atkx` skill may call an `atk` skill, and
 `atk` never calls an `atkx` one, so `atk` installed alone stays whole. The one place `atk` names
 `atkx` is `atk:help`, which suggests an `atkx` skill, with its install commands, for a question no
@@ -513,17 +513,19 @@ restated from `shared/secret-scan.md`, are held to that block by a check rather 
 agent. ADR 0017 records the choice. `atk:review` is the second: whether an inline comment's line
 sits inside a pull request's diff has one answer for one base and head, so its
 `scripts/post-review.mjs` checks every line and posts the review in one call, as ADR 0018 records.
-Both `atkx` skills carry a `scripts/` directory beside them, Node
+All three `atkx` skills carry a `scripts/` directory beside them, Node
 like the hooks and for the same reason. `atkx:skill-eval`'s sample skills must get the same verdict on
 every run, and a credential masked, a host matched against the `SKILL.md`, or a weighted score added
 up by an agent comes out slightly different each time; `atkx:doc-audit`'s citations either resolve or
 they do not, and its verdict table must be refused and counted the same way twice, where a pilot's
-agent miscounted its own. So the checks whose answer must repeat are scripts, and what needs reading
-stays in `references/`. ADR 0002 records the choice for `skill-eval`, and ADR 0012 for `doc-audit`.
+agent miscounted its own; `atkx:request-audit`'s counts must match
+between two runs, and it names each request inside the page, so no token reaches the session. So the checks whose answer must repeat are scripts, and what needs reading
+stays in `references/`. ADR 0002 records the choice for `skill-eval`, ADR 0012
+for `doc-audit`, and ADR 0023 for `request-audit`.
 
 `atkx:doc-audit` also keeps copies of `atk` rules it must obey, the files never opened, the value
 mask, the agent rules and the independent challenge, since an install of `atkx` cannot read `atk`'s
-files. Each copy is marked with its origin's GitHub link, and `tests/verify.sh` fails when a copy and
+files; `atkx:request-audit` keeps the first of them. Each copy is marked with its origin's GitHub link, and `tests/verify.sh` fails when a copy and
 its origin differ, so a change to one of those `atk` sections lands in `atkx` in the same change.
 
 ## Data flow at runtime

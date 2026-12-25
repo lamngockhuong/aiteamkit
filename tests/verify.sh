@@ -430,6 +430,12 @@ shutil.rmtree(d)
 assert p.returncode == 0 and (os.name == 'nt' or mode == 0o700), 'report directory mode %o, not 700' % mode
 print('OK doc-audit tally fixtures, %d tables, report directory 0700' % len(expected))"
 
+# atkx:request-audit's scripts against a stand-in for a page, with no browser: names that carry no id or
+# value, a resource list past its 250 entries counted in full or marked short, a reload or a page left
+# never taken for a page that asks nothing, a fixed window, a HAR file, and a comparison refused when the
+# conditions differ. trial.mjs beside it needs a Chromium and is run by hand
+out=$(node tests/request-audit-fixtures/check.mjs 2>&1) && echo "$out" || { echo "FAIL request-audit scripts"; printf '%s\n' "$out" | sed 's/^/  /'; }
+
 # Every agent a plugin ships is named for its file and holds the three reading tools and no other,
 # which is the whole of what keeps it from editing or running anything on Claude Code, and
 # says readonly, which is the line Cursor reads

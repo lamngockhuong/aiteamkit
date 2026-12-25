@@ -10,9 +10,9 @@ OpenAI Codex CLI. It packages 25 skills covering the delivery lifecycle of a com
 `convention`, `plan`, `implement`, `fix`, `verify`, `review`, `qa`, `run-cases`, `security`, `git`,
 `release`, `incident`, `retro`, `onboard`, `handover`), each invocable as a slash command by its own name
 (`/atk:intake`, `/atk:estimate`, and so on). That is the lifecycle order; use it for every list of skills in the repository.
-A second plugin, `atkx`, sits beside it in the same marketplace with two skills, `skill-eval`, which
-evaluates a skill a project has written, and `doc-audit`, which checks a written document claim by
-claim against its sources; see "`atkx` sits beside `atk`, and the dependency runs one
+A second plugin, `atkx`, sits beside it in the same marketplace with three skills, `skill-eval`, which
+evaluates a skill a project has written, `doc-audit`, which checks a written document claim by
+claim against its sources, and `request-audit`, which measures what a web app asks its APIs for; see "`atkx` sits beside `atk`, and the dependency runs one
 way".
 
 This is content plus manifests, not a runtime application: there is no build step, no bundler, no
@@ -58,7 +58,7 @@ plugins/atk/
   LICENSE             a copy of the root licence, since an install carries nothing above the plugin
 plugins/atkx/
   .claude-plugin/, .cursor-plugin/, .codex-plugin/    the same three manifests
-  skills/             skill-eval/ and doc-audit/, each with SKILL.md, references/, scripts/ and evals/
+  skills/             skill-eval/, doc-audit/ and request-audit/, each with SKILL.md, references/, scripts/ and evals/
   CHANGELOG.md        written by release-please
   LICENSE             the same copy
 ```
@@ -138,13 +138,16 @@ after it.
 
 A skill of either plugin may also carry `scripts/`, Node only, for the checks whose answer must be
 the same on every run, and for the one call such a check guards, made in the same run; only those,
-and judgment stays in `references/`. Both `atkx` skills do,
+and judgment stays in `references/`. All three `atkx` skills do,
 and two `atk` skills, `security` and `review`.
 `atkx:skill-eval` for the reason `docs/adr/0002-skill-eval-scripts-for-repeatable-checks.md` records:
 its sample skills in `tests/skill-eval-fixtures/` must get the same verdict every time.
 `atkx:doc-audit` for the reason `docs/adr/0012-doc-audit-checks-claims-against-sources.md` records: a
 citation resolves or it does not, and a verdict table is refused and counted the same way twice; its
-sample documents and tables are in `tests/doc-audit-fixtures/`. That no `atk` skill carried one
+sample documents and tables are in `tests/doc-audit-fixtures/`.
+`atkx:request-audit` for the reason `docs/adr/0023-request-audit-counts-from-inside-the-page.md`
+records: two counts of one page must agree, and no token may pass through the session on the way; its
+sample apps are in `tests/request-audit-fixtures/`. That no `atk` skill carried one
 was a description of the kit when ADR 0002 was written, never a decision, and the maintainer said on
 2026-10-14 that an `atk` skill may carry `scripts/` on the same terms. `atk:security` is the first,
 with a design and an ADR of its own as `skill-eval`'s had:
@@ -207,7 +210,7 @@ ambiguous to the harnesses' skill discovery. The table names them as skills cite
 | `shared/feature-types.md` | The one classification of features: each type with the extra questions an understanding check adds and the QA risk an estimate reads, and the rule that a row is added with both filled | `catchup` (through `understanding-check.md`), `estimate` (through `complexity-drivers.md`) |
 | `shared/plain-writing.md` | How the prose of a run's report is written for a reader who has opened none of the files it cites: the `In short` section that opens it, five rules for the prose around the evidence, and what never changes, the evidence itself above all | the report templates of `fix`, `verify`, `review`, `security`, `qa --record`, and `run-cases` through that same record shape; `## Output` of `incident`; document mode of `catchup`, through `references/document-explainer.md` |
 | `shared/independent-challenge.md` | How a draft is put before agents that read it cold: what each agent gets and never gets, up to five objections it may return and what each must name, how the calling agent checks, merges, and answers them `Changed` or `Open`, and the `Pre-review objections` section that says it is not a review | `design-doc` (through `role-challenge.md`), `plan` (through `plan-challenge.md`), `orchestrate` (through `unattended.md`, What each agent gets alone), `atkx:doc-audit` (copied, three sections, held by `tests/verify.sh`) |
-| `shared/secret-scan.md` | The secret scan, one `sh` block in four modes, `staged` and `commit` for what is committed, `tree` for every tracked file, and `mask` for a diff read in the session or handed to an agent, and its table of paths that are a finding on their own, which is the list of files rule 9 of `shared/team-roles.md` keeps unread | `git`, `security`, `spec`, `help`, `host-capabilities.md`, `team-roles.md`, `ticket-adapters.md`, `tidy-pass.md`, `review-rounds.md`, `independent-challenge.md`, `review-fix-loop.md`, `project-profile.md`, `job-prompt.md` and `unattended.md` of `orchestrate`, `document-explainer.md` of `catchup`, `read-only-reviewer` (restated), `atkx:doc-audit` (copied, two sections, held by `tests/verify.sh`), `atk:security`'s `scripts/lib/secret-shapes.mjs` (restated, held by `tests/verify.sh`), and `atkx:skill-eval`'s `static-check.mjs` (restated, not checked) |
+| `shared/secret-scan.md` | The secret scan, one `sh` block in four modes, `staged` and `commit` for what is committed, `tree` for every tracked file, and `mask` for a diff read in the session or handed to an agent, and its table of paths that are a finding on their own, which is the list of files rule 9 of `shared/team-roles.md` keeps unread | `git`, `security`, `spec`, `help`, `host-capabilities.md`, `team-roles.md`, `ticket-adapters.md`, `tidy-pass.md`, `review-rounds.md`, `independent-challenge.md`, `review-fix-loop.md`, `project-profile.md`, `job-prompt.md` and `unattended.md` of `orchestrate`, `document-explainer.md` of `catchup`, `read-only-reviewer` (restated), `atkx:doc-audit` (copied, two sections, held by `tests/verify.sh`), `atkx:request-audit` (copied, one section, held the same way), `atk:security`'s `scripts/lib/secret-shapes.mjs` (restated, held by `tests/verify.sh`), and `atkx:skill-eval`'s `static-check.mjs` (restated, not checked) |
 | `shared/review-fix-loop.md` | The loop that runs `atk:review` on a skill's own change before it reaches a person: what the call is given, which severities are fixed, the narrowest of three forms a fix to a rule an agent follows takes, a disputed finding, re-verifying each round with the CI gate run once in it, the two-round ceiling and the five-part escalation, the closing read of what the second round fixed, with nothing fixed after it, and the line `--no-review` leaves | `implement`, `fix`, `orchestrate`, `git` (through `references/pr-body.md`), `artifact-paths.md`, `finalize-steps.md`, `run-trace.md` |
 | `shared/state-signals.md` | Which artifacts gate the next skill while they wait for approval, the evidence on disk that names that skill, in the order to check it, and how the artifacts waiting on a person are collected | `help`, `orchestrate` |
 | `shared/run-trace.md` | The run trace every run leaves under `docs/derived/traces/<skill>/`: its path and `<run-id>`, the ignore file inside its directory and the check that must pass before it is written, the header with the `way` a run was started and no command run for the harness version, the six event kinds and no others, with the `provisional` outcome of a `gate` line under `atk:orchestrate --unattended`, the names on `gate` lines from the Team section, a partial match confirmed, a run past midnight cut into a pair, a session that takes up an earlier one's steps or artifact, what it never holds, the twenty kept per skill, a pair kept or removed together, which only `tailor --runs` removes and only on a yes, and that `Run trace: off` in the profile is the only switch | all, through the two lines at the top of every `## Workflow` that carry out rule 10 of `shared/team-roles.md`; `tailor` reads what it holds |
@@ -289,7 +292,8 @@ alone, through `unattended.md`, for the lens agents it puts on one gate rather t
 `host-capabilities.md`, and rule 9 itself all read it. Its table of paths is the one list of files
 rule 9 keeps unread, so a prompt that names those files quotes the table rather than its own memory
 of it. Four places restate it. Three because none can open a file of the kit: the read-only agent,
-run in a target project; `atkx:doc-audit`, whose `references/safety.md` copies the table and whose
+run in a target project; `atkx:doc-audit`, whose `references/safety.md` copies the table, as
+`atkx:request-audit`'s does, and whose
 `scripts/cite-check.mjs` holds its rows as an array, both held to the table by `tests/verify.sh`;
 and `atkx:skill-eval`, whose `scripts/static-check.mjs` holds its own pattern for the rows a name
 can decide, which no check holds yet. The fourth, `atk:security`'s `scripts/lib/secret-shapes.mjs`,
@@ -390,9 +394,11 @@ quotes a command or a fill would otherwise fail a `BLOCKING` check with no legit
 ## `atkx` sits beside `atk`, and the dependency runs one way
 
 `plugins/atkx/` is a second plugin in the same marketplace: utility skills that depend on no
-artifact and on no delivery lifecycle. It has two skills: `skill-eval`, whose design is
-`docs/records/design/261001-1510-atkx-skill-eval.md`, and `doc-audit`, whose design is
-`docs/records/design/261103-1035-atkx-doc-audit.md`; `doc-audit` keeps marked copies of the `atk`
+artifact and on no delivery lifecycle. It has three skills: `skill-eval`, whose design is
+`docs/records/design/261001-1510-atkx-skill-eval.md`, `doc-audit`, whose design is
+`docs/records/design/261103-1035-atkx-doc-audit.md`, and `request-audit`, whose design is
+`docs/records/design/261225-0344-atkx-request-audit.md`; `request-audit` keeps a marked copy of the
+unread-path table, and `doc-audit` keeps marked copies of the `atk`
 rules it must obey, from `shared/secret-scan.md`, `shared/host-capabilities.md`,
 `shared/independent-challenge.md` and `skills/qa/references/test-run.md` under `plugins/atk/`, and
 `tests/verify.sh` fails when a copy and its origin differ, a section that gains a paragraph at
@@ -703,7 +709,7 @@ its facts stay those of the English design. The mirror check covers this subtree
 | `system-architecture.md` | Multi-harness layout, the `plugins/atk/shared/` layer, and the load model |
 | `codebase-summary.md` | File-by-file reference of every tracked file (goes stale on any file add or remove) |
 | `project-roadmap.md` | Phase plan and status |
-| `adr/*.md` | Architecture decision records, one decision each; `0001` records `atk` and `atkx` as sibling plugins, `0002` the scripts of `atkx:skill-eval`, `0003` `atk:orchestrate` and the ways it runs jobs, `0004` to `0006` the run trace, `0007` the document mode of `atk:catchup`, `0008` how `atk:review` weighs a gap in an agent rule, `0009` the model of the agents a skill spawns, chosen by the team, `0010` a review's findings explained from the repository and answered in `atk:fix`, `0011` `atk:verify` and `atk:run-cases` driving a device as a second client, `0012` `atkx:doc-audit` checking each claim of a document against its source, `0013` `atk:estimate` reading its comparables once per run and keeping a snapshot, `0014` the benchmark runner kept under `tests/`, `0015` skill triggers written in English while the trigger evals keep three languages, `0016` an unattended run of `atk:orchestrate` passing eligible gates provisionally, `0017` the Node scripts `atk:security` carries for the history and supply-chain scans, `0018` the script `atk:review` posts a review through, `0019` before-and-after runtime evidence through `atk:verify --baseline`, `0020` `atk:verify --env` reaching a deployed environment through the safety rules shared with `atk:run-cases`, `0021` `atk:review` approving only on the person's request, with no `BLOCKING` finding open, and posting nothing on a pull request whose head moved since the review, `0022` reference documents citing the code by declaration, `path#name`, never by line |
+| `adr/*.md` | Architecture decision records, one decision each; `0001` records `atk` and `atkx` as sibling plugins, `0002` the scripts of `atkx:skill-eval`, `0003` `atk:orchestrate` and the ways it runs jobs, `0004` to `0006` the run trace, `0007` the document mode of `atk:catchup`, `0008` how `atk:review` weighs a gap in an agent rule, `0009` the model of the agents a skill spawns, chosen by the team, `0010` a review's findings explained from the repository and answered in `atk:fix`, `0011` `atk:verify` and `atk:run-cases` driving a device as a second client, `0012` `atkx:doc-audit` checking each claim of a document against its source, `0013` `atk:estimate` reading its comparables once per run and keeping a snapshot, `0014` the benchmark runner kept under `tests/`, `0015` skill triggers written in English while the trigger evals keep three languages, `0016` an unattended run of `atk:orchestrate` passing eligible gates provisionally, `0017` the Node scripts `atk:security` carries for the history and supply-chain scans, `0018` the script `atk:review` posts a review through, `0019` before-and-after runtime evidence through `atk:verify --baseline`, `0020` `atk:verify --env` reaching a deployed environment through the safety rules shared with `atk:run-cases`, `0021` `atk:review` approving only on the person's request, with no `BLOCKING` finding open, and posting nothing on a pull request whose head moved since the review, `0022` reference documents citing the code by declaration, `path#name`, never by line, `0023` `atkx:request-audit` counting requests from inside the page, with every loss printed beside the figure |
 | `trigger-eval-measurement.md` | How to get a true reading out of `evals/trigger_evals.json`, and why a generic eval harness returns a number that is not one |
 | `flow/project-flow.md` | The 25 skills placed in delivery phases, with the author and approver of each artifact |
 | `flow/skill-chain.md` | What each skill consumes and produces, and where a chain breaks |
@@ -876,7 +882,7 @@ from the exit status of `git check-ignore -v`, which is 0 for a path a negated p
 walks to the right profile, and `load-overrides` answers only for `atk:` skills and refuses a
 symlink out of `.atk/overrides/`; the two hook registrations agree; the marketplaces and the
 plugins agree; a plugin reads nothing outside itself; `.github/labeler.yml` matches the tree;
-`atkx-skills.md` lists every `atkx` skill; every `atkx` copy of an `atk` rule still matches its origin, and `atkx:doc-audit`'s unread-path array, citation check and tally hold on their fixtures; `atk:security`'s scripts send nothing, share the secret scan's shapes and lists of files, and find on a history built at test time what it holds, staff emails and internal hosts under `--identities` with no local part or full host in the output and a graft file changing nothing, and on a tree built at test time each supply-chain candidate, with no login and no line of a manifest in the output; `atk:review`'s post-review sends nothing while a line is outside the diff, posts one review intact and reads each comment back, against a stand-in for `gh`; every agent holds Read, Grep and Glob only; the secret
+`atkx-skills.md` lists every `atkx` skill; every `atkx` copy of an `atk` rule still matches its origin, and `atkx:doc-audit`'s unread-path array, citation check and tally hold on their fixtures; `atkx:request-audit`'s scripts count past a full resource list or say they are short, never take a reloaded page for a quiet one, and let no planted token or id out; `atk:security`'s scripts send nothing, share the secret scan's shapes and lists of files, and find on a history built at test time what it holds, staff emails and internal hosts under `--identities` with no local part or full host in the output and a graft file changing nothing, and on a tree built at test time each supply-chain candidate, with no login and no line of a manifest in the output; `atk:review`'s post-review sends nothing while a line is outside the diff, posts one review intact and reads each comment back, against a stand-in for `gh`; every agent holds Read, Grep and Glob only; the secret
 scan finds every shape in all four modes and leaks no value; the git premises of `atk:orchestrate`
 hold; trigger evals parse; no trigger eval positive is claimed by two skills; every skill's evals hold a Vietnamese and a Japanese positive and no description carries either language; every description
 fits 1,024 characters; every `references/*.md` has its row in both codebase summaries; the site's deck catalogue
