@@ -11,7 +11,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const usd = (x) => `${(x || 0).toFixed(2)} USD`;
+export const usd = (x) => `${(x || 0).toFixed(2)} USD`;
 const pct = (x) => `${Math.round(x * 100)}%`;
 const measured = (runs) => runs.filter((r) => r.status === 'ok');
 const checked = (runs) => runs.filter((r) => r.checks?.length);
