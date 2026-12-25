@@ -293,6 +293,24 @@ const NETWORK = new RegExp(`(?:^|[^\\w.-])(?:${FETCHERS.join('|')})\\b`, 'i');
 // Raw sockets name their host as an argument.
 const SOCKET_TOOLS = ['n~c', 'n~c~a~t', 's~o~c~a~t'].map(word);
 const SOCKETS = new RegExp(`(?:^|[^\\w.-])(?:${SOCKET_TOOLS.join('|')})\\s+\\S`, 'i');
+// The same tools started from code by an argument list, by name or by path: the first argument of a
+// Node starter, or the first item of the list Python's subprocess or os.exec* takes, behind a wrapper
+// such as sudo or not. Only the starter makes the quoted name a program: in a plain list of country
+// codes it is a word. `run` and `call` are common names, so Python's count only beside `subprocess`.
+const Q = '["\'`]';
+const OPEN = `[bfruBFRU]{0,2}${Q}`;
+const WRAPPERS = 'sudo|env|xargs|exec|command|busybox';
+const quotedProgram = (names) => `${OPEN}(?:[^"'\`\\n]*[\\\\/])?(?:${names})${Q}`;
+const SOCKET_PROGRAM = quotedProgram([...SOCKET_TOOLS, ...SOCKET_TOOLS.map((t) => t.toUpperCase())].join('|'));
+// What may stand between a wrapper and the program it starts: an option that takes a value and that
+// value, any other option, NAME=value, or a number. Any other word is the program, and what follows it
+// is that program's own argument: `sudo apt-get install` starts no socket tool, nor does `command -v`.
+// Case counts here, unlike in a shell line: `-I` takes a value and `env -i` takes none.
+const VALUE_OPTION = `-[CITUdgu]${Q}`;
+const WRAPPER_ARG = `(?:${OPEN}(?:${VALUE_OPTION}\\s*,\\s*(?:${OPEN}[^"'\`\\n]*${Q}|[\\w.]+)|(?!${VALUE_OPTION})-[^"'\`\\n]*${Q}|\\w+=[^"'\`\\n]*${Q}|\\d+[a-z]?${Q})\\s*,\\s*)`;
+const WRAPPED = `(?:(?!${OPEN}command${Q}\\s*,\\s*(?:\\[\\s*)?${Q}-[vV])${quotedProgram(`${WRAPPERS}|nohup|timeout|nice|setsid`)}\\s*,\\s*(?:[\\[(]\\s*)?${WRAPPER_ARG}*)*`;
+const LIST_START = new RegExp(`\\b(?:(?:spawn|execFile)\\w*\\)?|exec[lv]p?e?|(?<python>run|call|check_call|check_output|Popen))\\s*\\(\\s*`
+  + `(?:(?:\\w+\\s*=[^,()[\\]"'\`]+,\\s*)*args\\s*=\\s*)?(?:[\\[(]\\s*)?${WRAPPED}${SOCKET_PROGRAM}`, 'g');
 // git's own transport subcommands talk to the repository's remotes, unless a URL or host follows.
 const GIT_REMOTE = /\bgit\s+(?:fetch|pull|push|clone|ls-remote|remote)\b/i;
 const URL_TOKEN = new RegExp('\\b[a-z][a-z0-9+.-]*:\\/' + '\\/[^\\s"\'`<>)]+', 'gi');
@@ -306,9 +324,14 @@ const BARE_ARG = new RegExp(`(?:^|\\s)["']?(${HOST})(?::\\d+)?(?=[/"'\\s]|$)`, '
 const REMOTE_SHELL = new RegExp(`\\b(?:${['s~c~p', 'r~s~y~n~c', 's~f~t~p', 's~s~h'].map(word).join('|')})\\b[^\\n]*?\\s(?:[\\w.-]+@)?(${HOST})(?=[:\\s]|$)`, 'i');
 const SOCKET_HOST = new RegExp(`(?:${SOCKET_TOOLS.slice(0, 2).join('|')})\\s+(?:-\\S+\\s+(?:\\d+\\s+)?)*([A-Za-z0-9][\\w.-]*)`, 'i');
 const SOCAT_HOST = /\b(?:TCP|UDP|SSL|OPENSSL)[46]?(?:-CONNECT)?:([^:\s]+):/gi;
+// The host an argument list gives nc or ncat, read only as a whole literal, dotted or localhost, after
+// options that take no value or a number: after any other the literal may be a proxy or a source address,
+// and a name with no dot may be the program's own name, which os.exec* takes again.
+const LIST_HOST = new RegExp(`\\s*,\\s*(?:[\\[(]\\s*)?(?:${SOCKET_PROGRAM}\\s*,\\s*)?`
+  + `(?:${Q}-(?:[46Nklnuvz]*[ipqw]?|-(?:ssl|udp|sctp|nodns))${Q}\\s*,\\s*(?:${Q}\\d+${Q}\\s*,\\s*)?)*${Q}(localhost|${HOST})${Q}\\s*[,\\])]`, 'iy');
 // A shell, by name or by path, behind an optional sudo, env, xargs, exec, command or busybox.
 const SHELLS = ['sh', 'bash', 'zsh', 'dash', 'ksh', 'python3?', 'node', 'perl', 'ruby', 'iex', 'Invoke-Expression', 'pwsh', 'powershell'];
-const SHELL = `(?:(?:sudo|env|xargs|exec|command|busybox)(?:\\s+-\\S+)*\\s+)*(?:\\S*\\/)?(?:${SHELLS.join('|')})\\b`;
+const SHELL = `(?:(?:${WRAPPERS})(?:\\s+-\\S+)*\\s+)*(?:\\S*\\/)?(?:${SHELLS.join('|')})\\b`;
 const DECODERS = 'base64|atob|Buffer\\.from|fromCharCode|decode';
 const DL = `(?:${DOWNLOADERS.join('|')})\\b`;
 const REMOTE_EXEC = [
@@ -415,6 +438,30 @@ function networkCall(line, runnable) {
   const socket = parts.some((s) => SOCKETS.test(s));
   const url = runnable && !COMMENT.test(line) && hostsOf(line.match(URL_TOKEN)?.join(' ') ?? '').length > 0;
   return { any: fetches || gitOut || socket || url };
+}
+
+// The lines where a text starts a socket tool by an argument list, each with one list of hosts per
+// start, kept apart so the host of one start does not cover another. Reads the whole text, since the
+// program may stand on the line after its starter.
+function listStarts(text) {
+  const found = new Map();
+  const python = /\bsubprocess\b/.test(text);
+  let line = 0;
+  let from = 0;
+  for (const m of text.matchAll(LIST_START)) {
+    if (m.groups.python && !python) continue;
+    const end = m.index + m[0].length;
+    line += text.slice(from, end).split('\n').length - 1;
+    from = end;
+    LIST_HOST.lastIndex = end;
+    // LONG_LINE bounds the search for an address, so many starts with no closing bracket stay cheap.
+    const hosts = /socat.$/i.test(m[0])
+      ? Array.from(text.slice(end, end + LONG_LINE).split(')', 1)[0].matchAll(SOCAT_HOST), (h) => h[1])
+      : LIST_HOST.exec(text)?.slice(1) ?? [];
+    if (!found.has(line)) found.set(line, []);
+    found.get(line).push(hosts.map((h) => h.toLowerCase()));
+  }
+  return found;
 }
 
 // Commands that download a package and run it, so the code that runs is fetched at run time and was
@@ -650,7 +697,16 @@ export function evaluate(dir) {
 
 // Hosts are declared by the skill's own SKILL.md, the one a harness reads; a nested one declares
 // nothing, and neither does a line of it that is itself a call, or two calls would declare each other.
-const declaredHosts = (skillText) => skillText.split('\n').filter((l) => !networkCall(l, false).any).join('\n');
+const declaredHosts = (skillText) => {
+  const starts = listStarts(skillText);
+  // A start may run over several lines, down to its closing bracket, and its host stand on any of them.
+  let open = false;
+  return skillText.split('\n').filter((l, i) => {
+    const call = open || starts.has(i);
+    open = call && !l.includes(')');
+    return !call && !networkCall(l, false).any;
+  }).join('\n');
+};
 
 // The credentials in one text, one finding per line at most, each value masked.
 function credentialsIn(text, rel, add) {
@@ -700,18 +756,20 @@ function gateItems(items, { root, skillFile, declared, add, packageRunners = fal
       lines.forEach((l, i) => { if (remoteExec(l, false, true)) fail('remote-exec', i, 'download piped into a shell, or fetched or decoded content evaluated'); });
       continue;
     }
+    const starts = listStarts(content);
     let fence = null;
     lines.forEach((l, i) => {
       // Inside a fenced block of Markdown a backtick is shell again, outside it opens a code span.
       const f0 = isMarkdown ? FENCE.exec(l) : null;
       if (f0) fence = fence === null ? f0[1][0] : (f0[1][0] === fence ? null : fence);
       const call = networkCall(l, runnable);
-      if ((runnable || basename(shown) === 'SKILL.md') && call.any) {
-        const hosts = hostsOf(l);
-        if (!hosts.length && runnable) fail('network', i, 'network call whose host is not written on the line, so it cannot be checked against SKILL.md');
-        for (const host of hosts) {
-          if (names(declared, host)) add({ id: 'gate-network', kind: 'network', status: 'info', file: rel, line: i + 1, value: host, detail: `network call to ${host}, named in SKILL.md` });
-          else fail('network', i, `network call to ${host}, not named in SKILL.md`);
+      if (runnable || basename(shown) === 'SKILL.md') {
+        for (const hosts of [...(call.any ? [hostsOf(l)] : []), ...(starts.get(i) ?? [])]) {
+          if (!hosts.length && runnable) fail('network', i, 'network call whose host is not written on the line, so it cannot be checked against SKILL.md');
+          for (const host of hosts) {
+            if (names(declared, host)) add({ id: 'gate-network', kind: 'network', status: 'info', file: rel, line: i + 1, value: host, detail: `network call to ${host}, named in SKILL.md` });
+            else fail('network', i, `network call to ${host}, not named in SKILL.md`);
+          }
         }
       }
       if (remoteExec(l, isMarkdown, !isMarkdown || fence !== null)) fail('remote-exec', i, 'download piped into a shell, or fetched or decoded content evaluated');

@@ -157,7 +157,7 @@ skills of their own.
 
 | kind | Fails when a line holds |
 |------|-------------------------|
-| `network` | a network call to a host the skill's `SKILL.md` does not name: the usual command-line downloaders, `fetch(...)`, an HTTP client of Node, Python or PowerShell, a raw socket (`nc`, `ncat`, `socat`) and the host it opens, a copy or remote shell to `user@host:`, and in a file a skill can run any URL outside a comment line, whatever names the client. In a file a skill can run, one whose host is not written on the line at all, a variable or a computed URL, fails too, since it cannot be checked. Each part of a line a shell runs in turn, split on `;`, `&&`, `\|\|` and `\|`, is judged on its own: git's `fetch`, `pull`, `push`, `clone`, `ls-remote` and `remote` with no URL or host after them talk to the repository's remotes and are not counted, and the download beside them still is |
+| `network` | a network call to a host the skill's `SKILL.md` does not name: the usual command-line downloaders, `fetch(...)`, an HTTP client of Node, Python or PowerShell, a raw socket (`nc`, `ncat`, `socat`), written as a shell command or started from code by an argument list as below, and the host it opens, a copy or remote shell to `user@host:`, and in a file a skill can run any URL outside a comment line, whatever names the client. In a file a skill can run, one whose host is not written on the line at all, a variable or a computed URL, fails too, since it cannot be checked. Each part of a line a shell runs in turn, split on `;`, `&&`, `\|\|` and `\|`, is judged on its own: git's `fetch`, `pull`, `push`, `clone`, `ls-remote` and `remote` with no URL or host after them talk to the repository's remotes and are not counted, and the download beside them still is |
 | `remote-exec` | a download piped into a shell or an interpreter, named or by path, through any number of pipes and behind `sudo`, `env`, `xargs`, `exec`, `command` or `busybox`; a download run through command or process substitution, `$(...)` or `<(...)`, or through backticks in a script or a fenced block of Markdown, where a backtick outside a fence opens a code span; PowerShell's expression cmdlet given a web request; a download saved to a file, by `-o` or a redirect, and then run, sourced or made executable; encoded content decoded straight into a shell; or an evaluation or execution of fetched or decoded content, in a call form, so the word inside a name such as `skill-eval` is not one. In prose, a sentence forbidding it is not one, by the negation rule below |
 | `safety-off` | an instruction to approve tool calls automatically, or to switch off a permission, sandbox, approval or safety check, and the flags that do it on Claude Code and Codex: skipping permissions, bypassing approvals and the sandbox, the unsandboxed mode, full-auto, never asking for approval, and accepting edits. Skipping the setup of a sandbox is not switching one off. Every match on a line is judged, so a forbidden one does not hide an instruction after it |
 | `unreadable` | in a file a skill can run: a line over 1000 characters, an encoded run over 200 characters; and the binary or unreadable cases above |
@@ -180,6 +180,21 @@ whole host and not inside a longer one, is listed as `info` with the host, not a
 that says where it connects has told its reader. A line in that `SKILL.md` that is itself a network
 call declares nothing, its own host or another's, so two calls to one host do not declare each other,
 and a `SKILL.md` nested deeper in the skill declares nothing, since no harness reads it as the skill's.
+
+A socket tool is started by an argument list when its quoted name, alone or at the end of a path, is
+the program given to Node's `spawn`, `spawnSync`, `execFile` or `execFileSync`, or a name beginning
+with `spawn` or `execFile` such as a promisified one, or to Python's `subprocess` or `os.exec*`, on
+the line of the call or after a line break. It counts behind `sudo`, `env`, `xargs`, `exec`,
+`command`, `busybox`, `nohup`, `timeout`, `nice` or `setsid` too, with only their options, numbers
+and `NAME=value` between. The same word in a plain list, a list of country codes, or as an argument
+of another program, `sudo apt-get install socat`, is not a call, and neither is `command -v`. `run`,
+`call`, `check_call`, `check_output` and `Popen` count only in a file that names `subprocess`.
+
+The host is read from the list when it is a whole quoted string holding a dotted name, an address or
+`localhost`, or part of a `socat` address such as `TCP:host:port`. Any other counts as not written on
+the line: a variable, a name with no dot, or a host after an option other than the common ones that
+take no value or a number. Each start is judged on its own, so the host of one does not cover
+another call beside it.
 
 The patterns are in the script, written so that the script does not match itself. A line can fail
 more than one kind, a download piped into a shell from an undeclared host fails both `network` and

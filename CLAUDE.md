@@ -899,7 +899,7 @@ and its trigger runner counts correctly; every skill of `atk` and `atkx` passes 
 puts before a measurement, read through its free `--dry-run`, so a stray invisible character in a file of
 `atk`, which registers hooks, or a word the gate reads as a network command in a skill of either kit,
 fails here rather than at the next measurement; that gate still reports a real `scp` call, and `nc`
-written as a shell command; the benchmark's findings matcher gives the counts its
+written as a shell command or started by an argument list; the benchmark's findings matcher gives the counts its
 sample reports expect, its Bash guard gives each fixed command the verdict it expects, and its chain
 machinery builds, approves and scores each step as its checks expect.
 

