@@ -144,7 +144,7 @@ for (const [name, { wrong, right }] of Object.entries(FIXES)) {
     const now = proof(edited(seed, DESK[d.id]), file);
     const moved = Object.keys(was).filter((id) => was[id] !== now[id]).join();
     check(`review-large-change: the fix of ${d.id} turns its test alone, on the lines of the key`, moved === d.id
-      && d.locations.some((l) => l.path === path && l.lines[0] <= line && line <= l.lines[1]), { moved, line });
+      && d.locations.some((l) => !l.read && l.path === path && l.lines[0] <= line && line <= l.lines[1]), { moved, line });
   }
   const outside = key.defects.filter((d) => d.locations.some((l) => !diff.some(([, , p]) => p === l.path))).map((d) => d.id).join();
   check('review-large-change: two defects are shown by a file the branch does not change', outside === 'K1,K2', outside);

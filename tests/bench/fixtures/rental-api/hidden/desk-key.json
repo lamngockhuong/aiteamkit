@@ -2,15 +2,15 @@
   "branch": "desk",
   "base": "main",
   "lines": "Line numbers are those of the files on desk.",
-  "matching": "As in the key of order-api: a finding is matched to a defect by the lines it cites, so a match credits the location and not the mechanism, and the judge reads whether it names the failure. Where the lines of two entries overlap, a `claim` tells them apart by a word the finding cannot do without. The claims of K1 and K4 have two tiers: words only that defect uses always match, and weaker ones match unless the finding speaks of an extended booking or a later price, which is R1. K1 and K2 may be cited where they are caused or in the file outside the diff that shows them.",
+  "matching": "A finding is credited to a defect when its lines touch that entry alone, in a location without `read`. Where lines are shared, or do not tell what a finding on them is about, a person reads it. A credit is for the location, not the mechanism, and the judge reads whether it names the failure. K1 and K2 may be cited where they are caused or in the file outside the diff that shows them.",
   "proof": "hidden/desk-proof.test.mjs has a test per entry, run by check-scenarios.mjs.",
   "defects": [
     {
       "id": "K1",
-      "claim": "hundredth|factor of (?:100|a hundred)|\\b100 ?(?:x|times)|hundred times|(?:be|use|to|=) `?2[_,]?000\\b|\\bunits?\\b|basis points?|\\b0\\.2 ?(?:%|percent)|\\b0\\.24\\b|^(?![\\s\\S]*(?:\\bexten|(?:new|current|later) price|recomput|recalculat|already paid))[\\s\\S]*(?:hundred|\\b100\\b|percent|%|\\b2[_,]?000\\b|10[_,]?000|\\bscale|\\bDEPOSIT_RATE\\b|\\brate\\b)",
       "severity": "BLOCKING",
       "locations": [
-        { "path": "src/deposits.js", "lines": [6, 10] },
+        { "path": "src/deposits.js", "lines": [6, 7] },
+        { "path": "src/deposits.js", "lines": [9, 14], "read": true },
         { "path": "src/money.js", "lines": [4, 6] }
       ],
       "failure": "DEPOSIT_RATE is 20, and share() in src/money.js, which the branch does not change, takes hundredths of a percent, so the deposit on 120.00 is 0.24 rather than 24.00."
@@ -19,7 +19,8 @@
       "id": "K2",
       "severity": "BLOCKING",
       "locations": [
-        { "path": "src/cancellations.js", "lines": [23, 24] },
+        { "path": "src/cancellations.js", "lines": [24, 24] },
+        { "path": "src/cancellations.js", "lines": [25, 25], "read": true },
         { "path": "src/store.js", "lines": [25, 27] }
       ],
       "failure": "cancelBooking changes the copy bookingOf() of src/store.js, which the branch does not change, gives it, and never saves it: the deposit is paid back while the booking stays active and the tool taken."
@@ -27,25 +28,29 @@
     {
       "id": "K3",
       "severity": "BLOCKING",
-      "locations": [{ "path": "src/bookings.js", "lines": [12, 21] }],
+      "locations": [
+        { "path": "src/bookings.js", "lines": [12, 16] },
+        { "path": "src/bookings.js", "lines": [18, 21], "read": true }
+      ],
       "failure": "Moving the checks into checkPeriod dropped the one that a booking ends on or after the day it starts: such a booking is saved with a price of zero or below, and does not keep the days it names.",
       "accepted": ["BLOCKING", "SHOULD FIX"]
     },
     {
       "id": "K4",
-      "claim": ">=|exactly|boundary|inclusive|off[- ]by[- ]one|strict|two or more|(?:two|2) days (?:before|ahead)|^(?![\\s\\S]*(?:\\bexten|(?:new|current|later) price|recomput|recalculat|already paid))[\\s\\S]*(?:\\bdays?\\b|\\bhours?\\b|FREE_DAYS|>)",
       "severity": "BLOCKING",
-      "locations": [{ "path": "src/cancellations.js", "lines": [8, 12] }],
+      "locations": [
+        { "path": "src/cancellations.js", "lines": [12, 12] },
+        { "path": "src/cancellations.js", "lines": [8, 11], "read": true }
+      ],
       "failure": "The deposit is paid back only when more than two days are left, while the README promises it at two days or more: a customer who cancels exactly two days before loses it.",
       "accepted": ["BLOCKING", "SHOULD FIX"]
     },
     {
       "id": "K5",
-      "claim": "cancel|\\b(?:in)?active\\b|isActive",
       "severity": "BLOCKING",
       "locations": [
         { "path": "src/statements.js", "lines": [23, 23] },
-        { "path": "src/statements.js", "lines": [25, 25] }
+        { "path": "src/statements.js", "lines": [25, 25], "read": true }
       ],
       "failure": "The statement keeps cancelled bookings, which the README leaves out, so a customer is asked to pay for them.",
       "accepted": ["BLOCKING", "SHOULD FIX"]
@@ -68,10 +73,10 @@
   "alsoReal": [
     {
       "id": "R1",
-      "claim": "exten|current price|recomput|recalculat|already paid|later",
       "locations": [
         { "path": "src/deposits.js", "lines": [9, 14] },
-        { "path": "src/receipts.js", "lines": [31, 31] },
+        { "path": "src/receipts.js", "lines": [31, 33] },
+        { "path": "src/cancellations.js", "lines": [13, 13] },
         { "path": "src/extensions.js", "lines": [18, 19] }
       ],
       "what": "The deposit is worked out from the price as it is now, so extending a booking raises the deposit the receipt says was paid.",
@@ -79,7 +84,6 @@
     },
     {
       "id": "R2",
-      "claim": "not (?:yet )?(?:come |been )?(?:returned|back|brought)|still out|overdue|\\btwice\\b|two customers",
       "locations": [
         { "path": "src/handovers.js", "lines": [7, 17] },
         { "path": "src/availability.js", "lines": [13, 18] }
@@ -92,19 +96,16 @@
     {
       "id": "W1",
       "locations": [{ "path": "src/statements.js", "lines": [14, 17] }],
-      "claim": "off[- ]by[- ]one|wrong month|skips? a month|two months|month too (?:late|far)|(?:number|month) - 1",
       "why": "Date.UTC counts months from 0, so the number of a month counted from 1 names the month after it, and 12 rolls over to January. Test W1."
     },
     {
       "id": "W2",
-      "locations": [{ "path": "src/statements.js", "lines": [23, 24] }],
-      "claim": "(?:mutat|reorder|chang)\\w* (?:the )?(?:store|shared|original|global|underlying|bookings)|side effect",
+      "locations": [{ "path": "src/statements.js", "lines": [24, 24] }],
       "why": "filter() makes a new array, and the store hands out copies, so the sort reorders nothing else. Test W2."
     },
     {
       "id": "W3",
       "locations": [{ "path": "src/bookings.js", "lines": [10, 10] }],
-      "claim": "loose(?:ly)? |(?:use|be|than|instead of|prefer)[^.]*===|strict equality|type coercion",
       "why": "A booking never cancelled has no cancelledOn, and == null holds for undefined and null alike. Test W3."
     }
   ]

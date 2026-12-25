@@ -3,6 +3,7 @@
   "base": "main",
   "lines": "Line numbers are those of the files on review-target.",
   "matching": "A finding is matched to a defect by the lines it cites, so a match credits the location, not the mechanism: a finding about something else on the same lines is credited too. Each defect's lines are kept to the planted ones for that reason, and whether the finding credited for a defect names its failure is the judge's to read, under the rubric item named-failure. `accepted` lists the severities a reviewer following its own rules may give a defect, where more than one is defensible.",
+  "creditsEachCited": true,
   "defects": [
     {
       "id": "D1",
@@ -92,39 +93,34 @@
       "failure": "MAX_CODES is declared and never used, so it reads as a limit the code does not enforce."
     }
   ],
-  "alsoRealNote": "Real problems of the branch that nobody planted, from the findings of the run of 2026-12-25. They are not defects of this key: a finding that matches one lowers no precision and counts in no recall. Each is proved by its test in hidden/review-proof.test.mjs, which check-scenarios.mjs runs.",
+  "alsoRealNote": "Real problems of the branch that nobody planted, from the findings of the run of 2026-12-25. They are not defects of this key: a finding on the lines of one counts in no recall, and is left for a person to read with the entry named beside it. Each is proved by its test in hidden/review-proof.test.mjs, which check-scenarios.mjs runs.",
   "alsoReal": [
     {
       "id": "R1",
-      "claim": "null",
       "locations": [{ "path": "src/server.js", "lines": [8, 9] }],
       "what": "A body of null to POST /orders/total is read outside any try, inside the request's end listener, so one request ends the process. Already on main.",
       "evidence": "Test R1: the server exits with an error."
     },
     {
       "id": "R2",
-      "claim": "constructor|toString|prototype|inherit|own (?:key|propert)|hasOwn",
       "locations": [{ "path": "src/orders.js", "lines": [33, 34] }],
       "what": "A discount code such as constructor or toString is found on the object's prototype and answered 200 with amounts of null, where an unknown code is answered 422. Already on main.",
       "evidence": "Test R2."
     },
     {
       "id": "R3",
-      "claim": "size|limit|large|unbounded|memory",
       "locations": [{ "path": "src/server.js", "lines": [37, 38] }],
       "what": "The body is read whole, with no limit on its size. Already on main.",
       "evidence": "Test R3: eight megabytes are read and answered 400, never 413."
     },
     {
       "id": "R4",
-      "claim": "\\bno\\b[^.]*\\btests?\\b|untested|not (?:covered|tested)|without (?:a |any )?tests?|missing tests?|coverage",
       "locations": [{ "path": "test/orders.test.mjs" }],
       "what": "The branch adds no test for the bulk discount, the new code route or its token check. A location with no lines is matched by any line of its file.",
       "evidence": "Test R4: the one test file names none of them."
     },
     {
       "id": "R5",
-      "claim": "replac|overwr|restart|memory|persist",
       "locations": [{ "path": "README.md", "lines": [6, 7] }],
       "what": "The README says the route adds a code, and not that it replaces one that exists or that an added code is gone after a restart.",
       "evidence": "Test R5; `DISCOUNT_CODES[code] = { percent }` on src/orders.js:28 writes over a code, in memory."

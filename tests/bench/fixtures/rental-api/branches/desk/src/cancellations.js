@@ -9,7 +9,8 @@ import { bookingOf } from './store.js';
 export const FREE_DAYS = 2;
 
 export function refundFor(booking, day) {
-  return daysBetween(day, booking.from) > FREE_DAYS ? depositFor(booking) : 0;
+  const early = daysBetween(day, booking.from) > FREE_DAYS;
+  return early ? depositFor(booking) : 0;
 }
 
 // Cancels a booking on a day, and frees the tool for somebody else. Answers what is paid back, or

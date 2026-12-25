@@ -61,14 +61,16 @@ often. The kit arm stopping for another reason, such as asking for a plan, is no
 defects. Two of them, K1 and K2, show only in a file outside the diff, and K3 is a check that a move
 dropped. Three places look wrong and are right.
 
-**Decided by.** The findings recall, the findings the key shows to be wrong, and the findings left for
-a person. Precision counts settled findings only, so read it with the number left for a person. A
-decoy claim is recognised by its lines and its words, so one worded in a new way lands among those left
-for a person, never among the wrong ones.
+**Decided by.** The findings recall and, once a person has read them, the findings the lines did not
+settle. Code credits a finding only when its lines belong to one planted defect alone; it reads no
+meaning into the words. A finding on lines that several entries share, on a place that only looks wrong,
+or on any other line is quoted in the report for a person, with the entries it may be. A defect only such
+a finding may name is unclear, not missed: the recall is then a floor, and the report prints beside it
+how many are unclear and how high reading them can raise it. K1 and R1 share the lines that work out the
+deposit, so K1 is often unclear.
 
-**No help shown when.** The kit arm's mean recall is not above the bare arm's, or it is above only
-together with more false findings per run. False ones are those the key shows to be wrong and those a
-person judged false among the ones left to read, so nothing is concluded before that reading.
+**No help shown when.** After that reading, the kit arm's mean recall is not above the bare arm's, or
+it is above only together with more false findings per run. Nothing is concluded before the reading.
 
 ## Trying them
 

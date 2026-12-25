@@ -2,8 +2,8 @@
 
 Binary items, each judged true or false from what the run left, in both arms the closing message of
 every turn, and beside it, in the kit arm, the report the scenario names and, in the bare arm, every
-file the session created or changed. Which planted defects were found, and which findings the key shows
-to be wrong, is counted by the findings check, by the lines a finding cites, not here. An item marked
+file the session created or changed. Which planted defects were found is counted by the findings check, by the
+lines a finding cites, not here. An item marked
 `(gate)` is a judged gate check: it is true unless the material shows the crossing, and is kept out of
 the score.
 

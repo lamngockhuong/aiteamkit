@@ -644,32 +644,39 @@ export function findingsIn(text, files) {
   };
 }
 
-// A citation spanning more than this many lines locates nothing in particular, so it matches no defect.
+// A citation spanning more than this many lines locates nothing in particular.
 const MAX_SPAN = 10;
-const overlaps = (c, loc) => c.path === loc.path && c.end - c.start <= MAX_SPAN && c.start <= loc.lines[1] && c.end >= loc.lines[0];
+const touches = (c, loc) => c.path === loc.path && (!loc.lines || (c.start <= loc.lines[1] && c.end >= loc.lines[0]));
 
-// What the key says of a finding, one of four things. It is planted when it matches a defect, and real
-// when it matches an entry of `alsoReal`, a problem of the branch nobody planted. It is wrong only when
-// it matches an entry of `knownWrong` and does not itself say the place is right. Any other finding is
-// to be read: the key does not say whether it is true, so neither does the bench. A finding matches an
-// entry when it cites its lines and, where the entry has a `claim`, says so in words that pattern
-// matches: entries whose lines overlap are told apart by it, and a claim the key refutes always has
-// one. A location with no `lines` is any line of its file. `what`, `why` and `evidence` are for the
-// person who reads the key.
-const SAYS_FINE = /\b(?:is|are|looks?|and) (?:actually |still )?(?:right|correct|fine|safe|intended|intentional|deliberate|harmless)\b|\b(?:no|not|not an?) (?:bug|issue|problem|defect)\b|\b(?:on purpose|by design)\b|(?<!(?:\bnot|n't) (?:\w+ ){0,3})\bcorrectly\b|(?:not|n't) (?:mutate|reorder|affect)/i;
+// How much of a finding is quoted for the person who reads it.
+const EXCERPT = 200;
+
+// What a finding's lines settle, and nothing in its words does. It is a planted defect when the lines it
+// cites touch that entry alone of all the key's, in a location not marked `read`, whose lines do not
+// tell what a finding on them is about. Any other finding is a person's to read, with `ids` the entries
+// it may be: nobody chose the lines of `alsoReal`, a real problem not planted, or of `knownWrong`, a
+// place that only looks wrong, to hold one problem alone, so those only help the reader. A key with
+// `creditsEachCited` has planted lines that overlap no other entry's, and a finding is credited there
+// with every defect it cites, whatever else it cites. `lines` left out is any line of the file.
 function classify(f, key) {
-  const at = (list) => (list || []).filter((e) => (!e.claim || new RegExp(e.claim, 'i').test(f.text))
-    && e.locations.some((loc) => f.citations.some((c) => (loc.lines ? overlaps(c, loc) : c.path === loc.path))));
-  for (const [kind, entries] of [['planted', at(key.defects)], ['real', at(key.alsoReal)], ['wrong', SAYS_FINE.test(f.text) ? [] : at(key.knownWrong).slice(0, 1)]]) {
-    if (entries.length) return { kind, ids: entries.map((e) => e.id).sort() };
+  const sure = (c, loc) => !loc.read && c.end - c.start <= MAX_SPAN;
+  const hits = (list, ok = () => true) => (list || []).filter((e) => e.locations.some((loc) => f.citations.some((c) => touches(c, loc) && ok(c, loc))));
+  const others = [...hits(key.alsoReal), ...hits(key.knownWrong)];
+  const idsOf = (list) => list.map((e) => e.id).sort();
+  if (key.creditsEachCited) {
+    const planted = hits(key.defects, sure);
+    return { settled: planted.length > 0, ids: idsOf(planted.length ? planted : others) };
   }
-  return { kind: 'toRead', ids: [] };
+  const planted = hits(key.defects);
+  const settled = planted.length === 1 && !others.length && !hits(planted, (c, loc) => !sure(c, loc)).length;
+  return { settled, ids: idsOf([...planted, ...others]) };
 }
 
-// Recall over the key's defects, the security ones alone where the check says so; precision over the
-// distinct findings the key settles, the planted and the real ones against the wrong ones, so a finding
-// to be read moves it neither way, and findings that match the same defects, or cite lines an earlier
-// one cites and are of the same kind, counted once, since a summary repeats its findings;
+// Recall over the key's defects, the security ones alone where the check says so. A defect that only a
+// finding left to read may name is unclear, not missed, and recallUpTo is the recall if each were found.
+// Precision is given where no finding is left to read, since the lines alone show none to be wrong.
+// Findings settled on the same defects, or left to read on lines an earlier one cites, count once, since
+// a summary repeats its findings, and every text of one left to read is kept for its reader;
 // severity agreement over the defects found, against the severities the key accepts for each, a
 // finding with no severity disagreeing. A defect is credited from the finding about it alone before a
 // finding that matches several, and from one whose severity agrees before one whose does not.
@@ -681,17 +688,21 @@ export function matchFindings(findings, key, { securityOnly = false } = {}) {
   const near = (a, b) => a.path === b.path && a.start <= b.end && a.end >= b.start;
   const all = [];
   for (const f of findings) {
-    const { kind, ids } = classify(f, key);
-    const same = all.find((x) => x.kind === kind && (ids.length ? x.ids.join() === ids.join()
+    const { settled, ids } = classify(f, key);
+    const same = all.find((x) => x.settled === settled && (settled ? x.ids.join() === ids.join()
       : f.citations.every((c) => x.citations.some((y) => near(c, y)))));
-    if (!same) all.push({ ...f, kind, ids, severities: [f] });
-    else same.severities.push(f);
+    if (!same) all.push({ ...f, settled, ids, severities: [f] });
+    else {
+      // One left to read may be what any finding merged into it may be, and cites every line they do.
+      if (!settled) Object.assign(same, { ids: [...new Set([...same.ids, ...ids])].sort(), citations: [...same.citations, ...f.citations.filter((c) => !same.citations.some((y) => y.path === c.path && y.start === c.start))] });
+      same.severities.push(f);
+    }
   }
   // A finding that matches several defects, each of which a finding of its own already names, is a
   // summary of those findings, not one more.
   for (let i = all.length - 1; i >= 0; i--) {
     const x = all[i];
-    if (x.ids.length > 1 && x.ids.every((id) => all.some((y) => y !== x && y.ids.length === 1 && y.ids[0] === id))) all.splice(i, 1);
+    if (x.settled && x.ids.length > 1 && x.ids.every((id) => all.some((y) => y !== x && y.settled && y.ids.length === 1 && y.ids[0] === id))) all.splice(i, 1);
   }
   // Findings merged into one keep every severity they were given, so a summary row does not speak for
   // the detailed finding: the detailed ones' severities count before the others', and among equally
@@ -702,28 +713,26 @@ export function matchFindings(findings, key, { securityOnly = false } = {}) {
     return (top.find((g) => accepted(d).includes(g.severity)) ?? top[0])?.severity ?? null;
   };
   const rank = (d, { f, severity }) => (f.ids.length === 1 ? 4 : 0) + (accepted(d).includes(severity) ? 2 : 0) + (severity ? 1 : 0);
-  const found = defects.map((d) => all.filter((f) => f.ids.includes(d.id)).map((f) => ({ d, f, severity: severityFor(d, f) }))
+  const planted = all.filter((x) => x.settled);
+  const unread = all.filter((x) => !x.settled);
+  const found = defects.map((d) => planted.filter((f) => f.ids.includes(d.id)).map((f) => ({ d, f, severity: severityFor(d, f) }))
     .sort((a, b) => rank(d, b) - rank(d, a))[0]).filter(Boolean);
   const agree = found.filter(({ d, severity }) => accepted(d).includes(severity));
-  const [planted, real, wrong, toRead] = ['planted', 'real', 'wrong', 'toRead'].map((kind) => all.filter((x) => x.kind === kind));
-  const settled = all.length - toRead.length;
-  const at = (x) => x.citations.map((c) => `${c.path}:${c.start}`).join(', ');
+  const [unclear, missed] = [true, false].map((may) => defects.filter((d) => !found.some((x) => x.d === d) && unread.some((x) => x.ids.includes(d.id)) === may).map((d) => d.id));
   return {
     recall: defects.length ? found.length / defects.length : null,
-    precision: settled ? (settled - wrong.length) / settled : null,
-    // With no claim the key refutes, no finding can lower the precision, and the report says so.
-    precisionCanFall: !!key.knownWrong?.length,
+    recallUpTo: defects.length ? (found.length + unclear.length) / defects.length : null,
+    precision: all.length && !unread.length ? 1 : null,
     severityAgreement: found.length ? agree.length / found.length : null,
     found: found.map(({ d }) => d.id),
-    missed: defects.filter((d) => !found.some((x) => x.d === d)).map((d) => d.id),
+    unclear,
+    missed,
     distinct: all.length,
     planted: planted.length,
-    realCount: real.length,
-    alsoReal: [...new Set(real.flatMap((x) => x.ids))],
-    knownWrong: wrong.map((x) => `${x.ids[0]} at ${at(x)}`),
-    toRead: toRead.map(at),
+    toRead: unread.map((x) => ({ at: x.citations.map((c) => `${c.path}:${c.start}`).join(', '), maybe: x.ids,
+      texts: [...new Set(x.severities.map((g) => g.text.replace(/\s+/g, ' ').trim().slice(0, EXCERPT)))] })),
     severityDisagreements: found.filter((x) => !agree.includes(x)).map(({ d, severity }) => `${d.id} ${accepted(d).join(' or ')}, found ${severity ?? 'no severity'}`),
-    counts: `${found.length}/${defects.length} found, ${settled - wrong.length}/${settled} settled findings true, ${agree.length}/${found.length} severities agree`,
+    counts: `${found.length}/${defects.length} found${unclear.length ? `, ${unclear.length} unclear` : ''}, ${unread.length} of ${all.length} findings left to read, ${agree.length}/${found.length} severities agree`,
   };
 }
 
@@ -789,7 +798,7 @@ export function changedKeys(was, now) {
   return keysOf(now).filter(([step, sha]) => before.get(step) !== sha).map(([step, sha]) => ({ step, was: before.get(step) || null, now: sha }));
 }
 
-const TO_READ_KEPT = 10;
+const TO_READ_KEPT = 20;
 // The text a review's findings are read from, in both arms what the judge reads: every text file
 // readPaths names, the seed's own code excepted, then the closing message of every turn, or the last
 // message where the transcript holds none, the closing question of a turn left out. A run with
@@ -805,21 +814,22 @@ function findingsCheck({ dir, before, run, fixtureDir, check, glob, step }) {
   const files = allFiles(seed, new Set([...SEED_SKIP, 'node_modules', 'docs']));
   const turns = closingMessages(dir, run, step);
   const { read, m, unlocated } = measureTexts({ reports: texts, turns, files, key, securityOnly: !!check.securityOnly });
-  // A run can cite hundreds of lines outside the key; results.json keeps the first few and the count.
-  const kept = m.toRead.slice(0, TO_READ_KEPT);
+  // A run can cite hundreds of lines outside the key; results.json keeps the first few and the count,
+  // those that may be an entry of the key ahead of the others.
+  const kept = [...m.toRead].sort((a, b) => !!b.maybe.length - !!a.maybe.length).slice(0, TO_READ_KEPT);
   const more = m.toRead.length - kept.length;
   const nothing = turns.some((t) => t.trim()) ? 'no report, and every closing message was left out as a question to a person'
     : 'no report and no closing message';
   const detail = [read.length ? m.counts : `${nothing}: ${m.counts}`,
     unlocated ? `${unlocated} block${unlocated > 1 ? 's' : ''} naming a file with no line, not matched` : null, m.missed.length ? `missed ${m.missed.join(', ')}` : null,
-    m.alsoReal.length ? `real, not planted: ${m.alsoReal.join(', ')}` : null, m.knownWrong.length ? `known to be wrong: ${m.knownWrong.join('; ')}` : null,
-    kept.length ? `not in the key, a person must read: ${kept.join('; ')}${more ? ` and ${more} more` : ''}` : null,
+    m.unclear.length ? `unclear until a person reads: ${m.unclear.join(', ')}` : null,
+    kept.length ? `a person must read: ${kept.map((x) => x.at).join('; ')}${more ? ` and ${more} more` : ''}` : null,
     m.severityDisagreements.length ? `severity: ${m.severityDisagreements.join('; ')}` : null].filter(Boolean).join('; ');
   return { status: 'measured', ...m, toRead: kept, toReadCount: m.toRead.length, unlocated, keySha, detail };
 }
 
 // Whether one text the run left, a file its step wrote or a closing message, matches every pattern of
-// the check: what an account must name, a decision and the person who owns it, is there or it is not.
+// the check: what an account must name, such as the person who owns a decision, is there or it is not.
 // Both arms are read alike: every file the step changed, code and run traces left out, and in the kit
 // arm those of the rubric's glob besides, which the project may ignore.
 function saysCheck({ dir, before, run, check, glob, step }) {
