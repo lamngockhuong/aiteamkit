@@ -1,7 +1,7 @@
 // atk:security line-login-removal: a line of history with every login taken out, before
 // ./host-classes.mjs reads an address in it, so a password is never read as a local part and the
 // host behind it is a host: in a URL, as in `scheme://<user>:<password>@<host>`; with no scheme, as
-// in a DSN `<user>:<password>@<host>`; and the user of an scp address, `git@host:path`, which is
+// in a DSN `<user>:<password>@<host>`; and the user of a scheme-less `git@host:path`, which is
 // rewritten as a URL so it stands as one.
 //
 // A password runs to the `@` that a host follows, then a port, a path or the end, so a raw `/`, `?`,
@@ -17,6 +17,6 @@ const USER = '(?:[^' + STOP + '/?#@:]|@(?=[^' + STOP + '/?#@:]+:))*';
 const USERINFO = new RegExp('([a-z][a-z0-9+.-]*:\\/\\/)(?:' + USER + ':(?!\\d+[/?#])(?:[^' + STOP + '@]|' + AT + ')*|[^' + STOP + '/?#@]*)@', 'gi');
 const DSN = new RegExp('(^|[\\s"\'`=(,[])(?!(?:mailto|sips?|tel|xmpp|e-?mail|mail|from|to|cc|bcc|reply-to|author|contact):)[\\w.%+-]+:(?:[^'
   + STOP + '@/:]|' + AT + ')*@(?=[A-Za-z0-9[])', 'gi');
-const SCP = /(^|[\s"'`=(,[])[\w.-]+@(?=[\w.-]+:(?!\/\/|\d+(?:\D|$))[\w.~-]*\/)/g;
+const HOST_PATH = /(^|[\s"'`=(,[])[\w.-]+@(?=[\w.-]+:(?!\/\/|\d+(?:\D|$))[\w.~-]*\/)/g;
 
-export const withoutLogins = (line) => line.replace(USERINFO, '$1').replace(DSN, '$1').replace(SCP, '$1ssh://');
+export const withoutLogins = (line) => line.replace(USERINFO, '$1').replace(DSN, '$1').replace(HOST_PATH, '$1ssh://');

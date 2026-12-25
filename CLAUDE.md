@@ -895,7 +895,11 @@ documents; the count of files in `plugins/atk/shared/` matches the one this file
 `system-architecture.md` documents spell out; `atk:fix --findings` and the page it walks name the same layer fields; every `references/*.tsv` line is well formed; no dated name lost its time; no reference
 template carries a ticket line; each release package agrees on its version;
 `atkx:skill-eval` judges its fixtures as `expected.json` says, holds its behaviours outside them,
-and its trigger runner counts correctly; the benchmark's findings matcher gives the counts its
+and its trigger runner counts correctly; every skill of `atk` and `atkx` passes the gate that runner
+puts before a measurement, read through its free `--dry-run`, so a stray invisible character in a file of
+`atk`, which registers hooks, or a word the gate reads as a network command in a skill of either kit,
+fails here rather than at the next measurement; that gate still reports a real `scp` call, and `nc`
+written as a shell command; the benchmark's findings matcher gives the counts its
 sample reports expect, its Bash guard gives each fixed command the verdict it expects, and its chain
 machinery builds, approves and scores each step as its checks expect.
 
