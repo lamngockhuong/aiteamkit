@@ -66,8 +66,8 @@ Step 1 of `SKILL.md` reads a piece's artifacts this way and no other.
   point, after `atk:init` or without it, the run is refused before any worktree, since a worktree has
   nothing to start from. A profile that is untracked there is copied per The profile below.
 - **The exclude line the child skills need.** `atk:implement`, `atk:fix` and `atk:verify` add a line
-  to the exclude file that `git rev-parse --git-path info/exclude` names, per Progress log in
-  `shared/artifact-paths.md`. In a worktree that file sits in the common git directory, outside the
+  to the exclude file that `git rev-parse --git-path info/exclude` names, per Path in
+  `shared/progress-log.md`. In a worktree that file sits in the common git directory, outside the
   worktree a job may write, so the coordinator adds those lines itself, once, from its own tree, and
   checks them with `git check-ignore -q`. A check that fails, a negation in the project's
   `.gitignore` among the causes, is said in the proposal, and the close names every line added.
@@ -139,7 +139,7 @@ Step 1 of `SKILL.md` reads a piece's artifacts this way and no other.
   job, and the run says why: a job that cannot find the profile stops, and a copy git can see would
   be committed onto the piece's branch.
 - **The run state.** `<docs root>/derived/orchestrate/.gitignore` holding `*`, written into the
-  worktree and checked, per Progress log in `shared/artifact-paths.md`. A worktree whose check fails
+  worktree and checked, per Path in `shared/progress-log.md`. A worktree whose check fails
   runs no job, and the run says why: the coordinator could read nothing the job reported.
 
 ## Before git runs in a worktree

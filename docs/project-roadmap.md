@@ -51,7 +51,7 @@ or a phone beside the browser, as `docs/adr/0011-run-cases-drives-a-device-as-a-
 records. iOS is tracked in #155, and measuring device automation on Cursor and Codex in #156.
 
 The `plugins/atk/shared/` layer holds what would otherwise be repeated twenty-five times: the role vocabulary,
-the artifact path convention, and the tracker adapters, cited by every skill. The other twenty
+the artifact path convention, and the tracker adapters, cited by every skill. The others
 are contracts between smaller groups: `review-checklist.md` between `convention` and `review`,
 `finalize-steps.md` and `layer-verification.md` between the three skills that change code,
 `diagram-conventions.md` between the seven whose artifacts carry a diagram, `host-capabilities.md`
@@ -68,7 +68,9 @@ next, `secret-scan.sh`, the one scan for secrets, and `secret-scan.md`, how it i
 files rule 9 keeps unread,
 `review-fix-loop.md`, the review `implement`, `fix` and `orchestrate` run on their own change,
 `run-trace.md`, what every run leaves for `tailor` to read, with its rare cases in
-`run-trace-details.md`, `device-sessions.md`, what
+`run-trace-details.md`, `artifact-paths-details.md`, the rare cases of where an artifact goes,
+`progress-log.md`, what `fix`, `verify`, `implement` and `orchestrate` resume from,
+`device-sessions.md`, what
 `verify` and `run-cases` do on a device when their client is an app, `before-after-evidence.md`,
 how `fix`, `verify` and `run-cases` show what the system did before a change and after it,
 `project-profile.md`,

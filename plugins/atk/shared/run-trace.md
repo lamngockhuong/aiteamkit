@@ -19,7 +19,7 @@ An ordinary run needs this file alone. When a case below arises, open its sectio
 A run that writes nothing, `--audit`, `--check` and `--report-only` among them, still writes its
 trace. Wherever a file of the kit says a run writes or changes nothing, the trace and its ignore
 file are the exception it means, and nothing else is: neither is staged, offered for a commit, or
-named as the run's output. A progress log, per `shared/artifact-paths.md`, is a separate file.
+named as the run's output. A progress log, per `shared/progress-log.md`, is a separate file.
 
 ## When it is off
 

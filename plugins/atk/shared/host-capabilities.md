@@ -282,7 +282,7 @@ What stays here is the policy the procedure may not overrule:
   calling agent, through the `mask` scan in `shared/secret-scan.md`, which masks it
   without the diff passing through the session, to `diff.patch` in the directory that
   `git rev-parse --path-format=absolute --git-path atk/<skill>/<run-id>` names, created first,
-  `<run-id>` as Progress log in `shared/artifact-paths.md` defines it. Its argument, a range or
+  `<run-id>` as Naming in `shared/artifact-paths.md` defines it. Its argument, a range or
   `--worktree`, is the one Masking a diff in that file gives for what is under review. That file says what each exit code means; a failed scan, or an empty `diff.patch`
   for a change that is not empty, stops the run before any agent is spawned. That directory is
   inside the repository's git directory, so no commit can carry it, whatever the project does with

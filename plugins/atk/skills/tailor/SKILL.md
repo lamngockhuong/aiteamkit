@@ -240,7 +240,7 @@ who knows where their own skills are reported and this skill does not.
 
 Written to `.atk/overrides/<skill>.md` in the target project, not under `docs/`, and never into the
 kit. See `shared/project-overrides.md` for the format and the ten exclusions, and
-`shared/artifact-paths.md` for why this skill is one of the three exceptions to the docs-root rule.
+The exceptions in `shared/artifact-paths-details.md` for why this skill is one of the three exceptions to the docs-root rule.
 
 A `--feedback` record goes to `docs/derived/feedback/<skill>-<date>.md` instead. It is derived under
 `shared/artifact-paths.md`, because once it is filed the issue holds the original, the same reason

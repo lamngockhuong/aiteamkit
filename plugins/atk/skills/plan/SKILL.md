@@ -227,8 +227,8 @@ Written to `plans/<YYMMDD-HHMM>-<slug>/` at the project root per `shared/artifac
 Phases that are not a straight line get a Mermaid diagram in the index, per
 `shared/diagram-conventions.md`. A line of phases does not: the numbered list already says it.
 
-This is one of the three skills that write outside the docs root; that file says why, and what a
-project does when it keeps plans somewhere else.
+This is one of the three skills that write outside the docs root; The exceptions in
+`shared/artifact-paths-details.md` says why, and what a project does when it keeps plans somewhere else.
 
 Planning the same work again makes a new directory, because the name carries the time. Do not leave
 the old one looking current: set its index `status` to `SUPERSEDED` and link the replacement, per

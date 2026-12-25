@@ -88,7 +88,7 @@ anywhere else.
 
 `<docs root>/derived/security/delivery/`, with the docs root resolved per `shared/artifact-paths.md`:
 the report at `<run-id>-report.md` and the detail file at `<run-id>-detail.tsv`, one `<run-id>` per
-Progress log in the same file for both, and a suffix, where one is needed, taken by both together.
+Naming in the same file for both, and a suffix, where one is needed, taken by both together.
 Where the docs root is not inside the repository being handed over, the directory is
 `docs/derived/security/delivery/` at that repository's root, since the history scan writes its
 detail file only inside the repository it walks. `--out` moves neither: under `--delivery` it moves

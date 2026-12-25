@@ -73,7 +73,7 @@ Step 1 also keeps `git status --porcelain` of the person's tree, for step 9 to c
   directory cannot be created or already exists, the run names the path and asks; it never falls
   back to a place inside the tree. Writing beside the repository may ask the person for each write.
 - **Recorded before it exists.** Its path goes into the progress log as a labelled entry, per
-  Progress log in `shared/artifact-paths.md`, before `git worktree add`, so a resumed run or the
+  What it holds in `shared/progress-log.md`, before `git worktree add`, so a resumed run or the
   next `--baseline` run finds a worktree a dead session left, in `git worktree list`, and asks before
   removing it.
 - **`git worktree add --detach <path> <ref>`**, never a checkout over the person's tree, and the

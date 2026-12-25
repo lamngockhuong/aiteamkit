@@ -107,6 +107,8 @@ This produces the size discipline in the kit:
 | `plugins/atk/shared/*.md` | Only when a skill cites it | Small, since several skills may open it |
 | `plugins/atk/shared/run-trace.md` | On every run, sent there by the two trace lines of every workflow, unless the profile says `Run trace: off` | 9,000 bytes, held by `tests/verify.sh`; its rare cases and its measured cost are in `run-trace-details.md`, opened one section at a time |
 | `plugins/atk/shared/secret-scan.md` | By every run that scans or masks a diff; `secret-scan.sh` beside it is run and never read | 10,000 bytes, held by `tests/verify.sh` |
+| `plugins/atk/shared/artifact-paths.md` | By every run that writes an artifact | 15,000 bytes, held by `tests/verify.sh`; its rare cases are in `artifact-paths-details.md`, opened one section at a time |
+| `plugins/atk/shared/progress-log.md` | By `atk:fix`, `atk:verify`, `atk:implement` and `atk:orchestrate`, which write a progress log, and its Path section by whoever stages files | 7,000 bytes, held by `tests/verify.sh` |
 | `.atk/profile.md` | Once per run: in full by the skills that need project facts, and for its `Run trace` line and the Name column of its Team section by the rest, with the `Reading agent model` or `Review agent model` line of Team when such a skill spawns that kind of agent | A page of pointers and commands, never prose |
 
 One agent ships beside the skills, `plugins/atk/agents/read-only-reviewer.md`. Claude Code loads its
@@ -143,16 +145,20 @@ records why the choice is the team's and why it is not in the agent file.
 
 ## The `shared/` layer
 
-Twenty-six files hold what skills would otherwise repeat. The first three are cited by all 25:
+Twenty-eight files hold what skills would otherwise repeat. The first three are cited by all 25, and the
+second opens a file of its own in rare cases:
 
 - `plugins/atk/shared/team-roles.md`: the role table and the ten rules every skill follows.
-- `plugins/atk/shared/artifact-paths.md`: the default output path per skill, how a language-partitioned docs
-  root moves it, which repository an artifact lands in where the project spans several, naming
-  rules, and front matter.
+- `plugins/atk/shared/artifact-paths.md`: the docs root, the default output path per skill, the three
+  persistence groups, naming rules, front matter, and what may be overwritten.
 - `plugins/atk/shared/ticket-adapters.md`: tracker detection and its three outcomes, including the one where a
   tracker is configured and answers nothing, the vocabulary map, which trackers store a sprint's
   dates, what to report where field history is missing, and how open issues are searched before an
   item is offered as one.
+- `plugins/atk/shared/artifact-paths-details.md`: what an ordinary run does not need, one case per
+  section: how a language-partitioned docs root moves a path, which repository an artifact lands in
+  where the project spans several, what losing a derived file costs, and the reasons behind the rules.
+  The table at the top of `artifact-paths.md` names the case that opens each section.
 
 One is reached from every skill's workflow, which opens with two lines that start the run trace
 rule 10 of `team-roles.md` asks for, and it opens a second in rare cases:
@@ -168,8 +174,12 @@ rule 10 of `team-roles.md` asks for, and it opens a second in rare cases:
   left, the twenty traces kept per skill, trimmed only by `atk:tailor --runs` on a yes, the reasons and
   the cost. The short file's table names the case that opens each section.
 
-Nineteen are contracts between a named handful of skills rather than kit-wide rules:
+Twenty are contracts between a named handful of skills rather than kit-wide rules:
 
+- `plugins/atk/shared/progress-log.md`: the progress log `atk:fix`, `atk:verify`, `atk:implement` and
+  `atk:orchestrate` write as they go: its path and how it is held out of git, its lines, and when a
+  later run offers to resume it. `atk:git` cites it for what it never stages, and `atk:help`, through
+  `state-signals.md`, for the log of a run that stopped.
 - `plugins/atk/shared/review-checklist.md`: where a project keeps its conventions and the order that resolves
   it, the rule record format that `atk:convention` writes and `atk:review` cites by ID, the rule
   that a project which already writes conventions keeps its own shape, the route that carries a

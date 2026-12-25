@@ -95,7 +95,8 @@ Do not invent a role that the team does not have: ask who plays it, or mark the 
    nothing. The skill that defines such a value says which of its values are of this kind.
 
    This rule resolves the language prose is written in, and stops there. What that language then
-   does to the path, in a docs tree partitioned by language, belongs to `shared/artifact-paths.md`.
+   does to the path, in a docs tree partitioned by language, belongs to
+   A root partitioned by language in `shared/artifact-paths-details.md`.
    What it never does is change the authored language of that tree, which is a fact about the
    directory layout and stays true whatever this rule resolves to.
 7. **Honour the project's overrides.** Read `.atk/overrides/<this skill>.md` when it exists. It applies

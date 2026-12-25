@@ -53,7 +53,7 @@ Each check stops or changes the run before a file is touched.
   about in the turn below: the person names the section, and the run records under it.
 - **About another repository.** A design is a project-level record, and the code it cites may sit in
   a member. Before any citation is checked, each cited path is resolved in the repository the
-  design names for it, per A project that spans several repositories in `shared/artifact-paths.md`;
+  design names for it, per A project that spans several repositories in `shared/artifact-paths-details.md`;
   where the design is about another repository altogether, the test of
   `## Is this plan about this repository` in `skills/plan/references/plan-review-mode.md` applies,
   and on positive evidence the run stops there.

@@ -289,8 +289,8 @@ approver. It is never a side effect of documenting one endpoint.
 A template is never one of the directory's documents, wherever it sits: no write copies its shape
 as a neighbour, `--check` does not list it, and no skill that reads the directory reads it as a
 contract. Which files count as templates, what happens to a file only named like one, and why `conventions.md` and `index.md` are documents of
-their own but not a resource or a table, is in the paragraphs under the kinds table in
-`shared/artifact-paths.md`.
+their own but not a resource or a table, is in Files that are not a subject in
+`shared/artifact-paths-details.md`.
 
 Documents a directory holds in the kit's own shape, written from the kit's template by an earlier
 run, count as the kit's template being the shape: what arrives only with the kit's template, below,

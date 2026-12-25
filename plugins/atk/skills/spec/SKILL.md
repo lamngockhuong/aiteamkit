@@ -82,7 +82,7 @@ the answer changes which directory is written.
 Where the subject belongs to one member repository and that member keeps a docs tree of its own,
 resolve the directory there: the document then travels in the same pull request as the code, which is
 what the sync obligation asks for. A contract two members share belongs to the project docs root.
-`shared/artifact-paths.md` owns the split.
+A project that spans several repositories in `shared/artifact-paths-details.md` owns the split.
 
 Resolve the directory from the `Docs` section of `.atk/profile.md`, falling back to the four default
 kinds in `shared/artifact-paths.md`. A kind the project declared there is as valid as the four that
@@ -191,7 +191,7 @@ counts the citations converted and lists each one left, with its reason.
 
 Where the docs root is partitioned by language and the document has copies in other language branches, an
 update that changes what it says carries them in the same run, or names each one left behind and
-asks before the run ends, per A root partitioned by language in `shared/artifact-paths.md`.
+asks before the run ends, per A root partitioned by language in `shared/artifact-paths-details.md`.
 
 On every kind but `screen`, under `Contract: first` the front matter also carries `implemented`,
 set per `shared/spec-docs.md`. `--from` sets `no` on a document it creates. Run again on a document that exists, which is also how a

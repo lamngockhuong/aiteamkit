@@ -106,7 +106,7 @@ resolved per Root in `shared/artifact-paths.md`. Every character of `<tracker>-<
 letter, a digit or a hyphen is flattened to a hyphen, as the `--feedback` record of `atk:tailor` is
 named, so `github` and `owner/12` become `comparables-github-owner-12.tsv`. Where the project spans
 several repositories, the snapshot is one of the project-level kinds of A project that spans several
-repositories in `shared/artifact-paths.md`, under the project's docs root, and its `git` checks run in
+repositories in `shared/artifact-paths-details.md`, under the project's docs root, and its `git` checks run in
 the repository that holds that root.
 
 One file per tracker and project, so a project that reads two trackers keeps both, and a run against
@@ -160,7 +160,7 @@ left by a dead run is ignored, like the snapshot, and is a full copy of the boar
 yet.
 
 A snapshot is rebuilt by reading the tracker again, so it is Derived, by the first question of
-Persistence in `shared/artifact-paths.md`, and is never staged.
+Placing a kind in `shared/artifact-paths-details.md`, and is never staged.
 
 ## The ignore file
 

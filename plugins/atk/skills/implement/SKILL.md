@@ -77,7 +77,7 @@ read the kit's `shared/run-trace.md` and do what it says before the file, at eac
 ### 1. Plan gate
 
 Before scoring anything, read the newest unfinished progress log of this skill for the same subject
-and offer to resume it, per Progress log in `shared/artifact-paths.md`: a resumed run takes up the
+and offer to resume it, per Taking up an unfinished log in `shared/progress-log.md`: a resumed run takes up the
 level and the plan path the log recorded rather than scoring again.
 
 `references/plan-gate.md` holds the input table, the three levels with the signals that put work in
@@ -97,7 +97,7 @@ At none of the three levels does this skill sequence the work inside itself. A p
 session and never written down leaves the reviewer nothing to read, and the reviewer is the point.
 
 The run writes that progress log as it goes: the level the gate chose and the plan path once one
-exists, labelled per Progress log in `shared/artifact-paths.md`, an entry per review round in step 5, and, for work with no plan, per step of work done. With a plan, each phase's `status` stays the record of the phases, and the log
+exists, labelled per What it holds in `shared/progress-log.md`, an entry per review round in step 5, and, for work with no plan, per step of work done. With a plan, each phase's `status` stays the record of the phases, and the log
 adds only the review rounds. A large-gate stop ends it with `no artifact: sent to design-doc`.
 
 ### 2. Write the code
@@ -169,7 +169,7 @@ owes before the call rather than at step 6, both per Calling the review in
 `shared/review-fix-loop.md` holds the loop: call `atk:review` on the change, fix every
 `BLOCKING` finding and every `SHOULD FIX` finding that is not genuinely separate work, in the
 narrowest form that file names, re-verify as Re-verify after each round there says, and repeat at
-most twice, a resume included, per Progress log in `shared/artifact-paths.md`. What the second round
+most twice, a resume included, per Taking up an unfinished log in `shared/progress-log.md`. What the second round
 fixed is re-verified and gets The closing read of that file, and nothing is fixed after it.
 
 `NIT` findings are never fixed here and never block, exactly as `atk:review` defines them. Disputing

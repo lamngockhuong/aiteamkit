@@ -202,7 +202,7 @@ Under `--out <path>`, audit the profile at that path rather than the default one
 ## Output
 
 Written to `.atk/profile.md` in the target project, not under `docs/`, and not into the kit. See
-`shared/project-profile.md` for what each section holds and `shared/artifact-paths.md` for why this
+`shared/project-profile.md` for what each section holds and The exceptions in `shared/artifact-paths-details.md` for why this
 skill is one of the three exceptions to the docs-root rule.
 
 Putting it where the team can see it is `atk:git`, which follows the artifact section of

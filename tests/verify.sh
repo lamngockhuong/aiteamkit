@@ -1453,31 +1453,47 @@ assert bad == [], 'example lines off the event shape: %s' % bad
 assert block[-1][6:].startswith('end: '), 'the example does not end on its end line'
 print('OK run-trace example shape')"
 
-# The two shared files a run reads most stay short: every traced run reads run-trace.md whole, and
-# every run that scans or masks reads secret-scan.md. A rule for a rare case goes to
-# run-trace-details.md and a note for whoever changes the scan to secret-scan.sh, not to a higher
-# ceiling. The case table of run-trace.md names sections of the details, and each must be there. The ceiling
+# The shared files a run reads most stay short: every traced run reads run-trace.md whole, every run
+# that scans or masks reads secret-scan.md, every run that writes an artifact reads artifact-paths.md,
+# and the four skills that keep a progress log read progress-log.md. A rule for a rare case goes to
+# run-trace-details.md or artifact-paths-details.md and a note for whoever changes the scan to
+# secret-scan.sh, not to a higher ceiling. The case tables of run-trace.md and artifact-paths.md name
+# sections of their details, and each must be there, as must every section of artifact-paths-details.md
+# and progress-log.md that another file of the plugin cites by name. The ceiling
 # must not be met by cutting a rule every run needs, so the words of those rules are held too, and so
 # is the line ending without which secret-scan.sh does not run
 python3 -c "
-import re
-for name, limit in (('run-trace.md', 9000), ('secret-scan.md', 10000)):
+import glob, re
+for name, limit in (('run-trace.md', 9000), ('secret-scan.md', 10000), ('artifact-paths.md', 15000), ('progress-log.md', 7000)):
     size = len(open('plugins/atk/shared/' + name, 'rb').read())
     assert size <= limit, '%s is %d bytes, over its ceiling of %d' % (name, size, limit)
-heads = re.findall(r'^## (.+)$', open('plugins/atk/shared/run-trace-details.md').read(), re.M)
-s = open('plugins/atk/shared/run-trace.md').read()
-table = [l for l in s[s.index('| Case |'):s.index('## When it is off')].splitlines() if l.startswith('|')]
-rows = [l.strip('| ').split(' | ')[-1] for l in table[2:]]
-assert rows and set(rows) <= set(heads), 'run-trace.md sends a run to a section run-trace-details.md lacks: %s' % sorted(set(rows) - set(heads))
+heads = lambda name: re.findall(r'^## (.+)$', open('plugins/atk/shared/' + name).read(), re.M)
+def cases(name, details):
+    s = open('plugins/atk/shared/' + name).read()
+    table = [l for l in s[s.index('| Case |'):s.index(chr(10) + '## ')].splitlines() if l.startswith('|')]
+    rows = [l.strip('| ').split(' | ')[-1] for l in table[2:]]
+    own = [r for r in rows if not r.startswith('\x60shared/')]
+    assert own and set(own) <= set(heads(details)), '%s sends a run to a section %s lacks: %s' % (name, details, sorted(set(own) - set(heads(details))))
+    return len(own)
+sections = cases('run-trace.md', 'run-trace-details.md') + cases('artifact-paths.md', 'artifact-paths-details.md')
+lost = []
+for f in glob.glob('plugins/atk/**/*.md', recursive=True):
+    parts = re.split(r'(?<! is) in \x60shared/(artifact-paths-details|progress-log)\.md\x60', ' '.join(open(f).read().split()))
+    for before, name in zip(parts[::2], parts[1::2]):
+        if not before.endswith(tuple(h.split(':')[0] for h in heads(name + '.md'))): lost.append('%s: ...%s in %s.md' % (f, before[-50:], name))
+assert not lost, 'a citation names a section that is not there: %s' % lost
 held = {'run-trace.md': ['Run trace: off', 'git rev-parse --show-toplevel', 'git check-ignore -q <trace path>', 'date +%y%m%d-%H%M', '<redacted: kind>', 'corrected by hand: ',
                          'the single line \x60*\x60', 'never write to it', 'Six kinds, and no others', 'Never write an email address or a handle', 'given in the prompt, no wait'],
+        'artifact-paths.md': ['git check-ignore -q <file>', 'Never create a second parallel tree', 'date +%y%m%d-%H%M', 'the next free suffix', 'is not taken by a new artifact', 'is not overwritten',
+                              'is never updated as an existing file', 'Until a record is committed it may still be corrected', '<record path>#<ID>', 'is outside repository', 'status: SUPERSEDED'],
+        'progress-log.md': ['git rev-parse --git-path info/exclude', 'git check-ignore -q <log path>', 'no artifact: superseded by <run-id>', 'It never resumes without the answer', '<redacted: kind>', 'git merge-base --is-ancestor <start> HEAD'],
         'secret-scan.md': ['any other exit is a failed scan', 'the scan has not run: stop and say so', 'A search by hand does not stand in for it']}
 for name, words in held.items():
     flat = ' '.join(open('plugins/atk/shared/' + name).read().split())
     gone = [w for w in words if w not in flat]
     assert not gone, '%s no longer says: %s' % (name, gone)
 assert '*.sh text eol=lf' in open('.gitattributes').read().splitlines(), '.gitattributes no longer keeps .sh files on LF'
-print('OK always-read files under their ceilings, %d sections of the trace details' % len(rows))"
+print('OK always-read files under their ceilings, %d sections of the details' % sections)"
 
 # atk ships no model name: the model of a read-only agent is the team's choice, written in its
 # profile, and a name in a skill is how a default starts. The pattern holds the Claude families and
@@ -1559,13 +1575,13 @@ print('OK skill-lifecycle counts, 245 mentions in 127 pairs')"
 python3 -c "
 import subprocess
 files = subprocess.run(['git', 'ls-files', 'plugins/atk/shared/'], capture_output=True, text=True, check=True).stdout.split()
-assert len(files) == 26, 'plugins/atk/shared/ holds %d tracked files, not 26: update CLAUDE.md, both system-architecture documents and this check' % len(files)
-words = {'CLAUDE.md': 'Twenty-six files in ' + chr(96) + 'plugins/atk/shared/' + chr(96),
-         'docs/system-architecture.md': 'Twenty-six files hold',
-         'docs/vi/system-architecture.md': 'Hai mươi sáu file giữ'}
+assert len(files) == 28, 'plugins/atk/shared/ holds %d tracked files, not 28: update CLAUDE.md, both system-architecture documents and this check' % len(files)
+words = {'CLAUDE.md': 'Twenty-eight files in ' + chr(96) + 'plugins/atk/shared/' + chr(96),
+         'docs/system-architecture.md': 'Twenty-eight files hold',
+         'docs/vi/system-architecture.md': 'Hai mươi tám file giữ'}
 for doc, w in words.items():
     assert w in ' '.join(open(doc).read().split()), '%s no longer says \'%s\': update it, or the words in this check' % (doc, w)
-print('OK shared file count, 26 files named in CLAUDE.md and both system-architecture documents')"
+print('OK shared file count, 28 files named in CLAUDE.md and both system-architecture documents')"
 
 # atk:fix --findings walks the page atk:catchup writes for a review report by its field names, its
 # front matter keys and the count of its finding fields, and records answers in the four kinds
