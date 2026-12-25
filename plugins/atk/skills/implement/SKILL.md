@@ -168,9 +168,9 @@ owes before the call rather than at step 6, both per Calling the review in
 
 `shared/review-fix-loop.md` holds the loop: call `atk:review` on the change, fix every
 `BLOCKING` finding and every `SHOULD FIX` finding that is not genuinely separate work, in the
-narrowest form that file names, re-run the verification from step 3, and repeat at most twice, a
-resume included, per Progress log in `shared/artifact-paths.md`. What the second round fixed is
-re-verified and gets The closing read of that file, and nothing is fixed after it.
+narrowest form that file names, re-verify as Re-verify after each round there says, and repeat at
+most twice, a resume included, per Progress log in `shared/artifact-paths.md`. What the second round
+fixed is re-verified and gets The closing read of that file, and nothing is fixed after it.
 
 `NIT` findings are never fixed here and never block, exactly as `atk:review` defines them. Disputing
 a finding is not fixing it: a finding the author believes is wrong goes to the Tech Lead with the

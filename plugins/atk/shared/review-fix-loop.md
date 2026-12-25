@@ -10,7 +10,8 @@ Each keeps its own verification step and its own record; where this file says "t
 verification", it means the calling skill's. For `orchestrate` they are the implementation record
 the code job wrote into the run directory, or, for an `atk:fix` job whose fix report is already
 committed, the run state, never a committed file; either names the coordinator's review reports.
-The verification is that job's own, re-run by each fix job.
+The verification is that job's own; each fix job runs Re-verify after each round, below, in its
+place.
 
 Nothing here defines what a review looks for or how severe a finding is. `atk:review` owns the
 checklist, the severity scale, and the breadth, and it reads the project's rules through
@@ -146,11 +147,21 @@ the skill has already answered.
 
 ## Re-verify after each round
 
-Every round of fixes goes back through the calling skill's verification step before the review is
-called again, and for `atk:fix` the captured reproduction is re-run with it, by `orchestrate`'s fix
-job too, whose prompt names the fix report that holds it. Not the full order every time: the
-narrowest check covering what the fix touched, the layer,
-and the blast radius if the fix widened it.
+Every round of fixes is re-verified before the review is called again, by the narrowest check
+covering what the fix touched, the layer, and the blast radius if the fix widened it, never the
+calling skill's full order. For `atk:fix` the captured reproduction is re-run with them, by
+`orchestrate`'s fix job too, whose prompt names the fix report that holds it. A check that already
+passed, the gate below included where it runs the same command, is not run again while the code it
+covers is unchanged.
+
+Then the gate of each layer the fix touched, per The gate, not only the command in
+`shared/layer-verification.md`: once per round, after those checks pass and before the review is
+called again or the closing read runs. Whichever of the lint, type check and build in the Commands
+section of `.atk/profile.md` that gate does not run is run beside it; where a layer has no gate, or
+its gate cannot be run on this machine, all three are run in its place, and what they leave
+unchecked is recorded as unverified. A check or a gate the change made fail is fixed inside the same
+round, and what covers that fix is run again, the gate included. One that already failed before the
+change is handled per Pre-existing failures in `skills/implement/references/verification.md`.
 
 Fixes made after the second call are re-verified the same way, and then read once more, per The
 closing read below.
