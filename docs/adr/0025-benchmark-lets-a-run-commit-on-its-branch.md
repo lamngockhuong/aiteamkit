@@ -1,12 +1,14 @@
 ---
 title: "ADR 0025: The benchmark lets a run commit on its own branch"
-status: IN REVIEW
+status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-12-26
 updated: 2026-12-26
 ticket: none
 ---
+
+Approved by Lam Ngoc Khuong on 2026-12-26, by instruction to the agent.
 
 # ADR 0025: The benchmark lets a run commit on its own branch
 

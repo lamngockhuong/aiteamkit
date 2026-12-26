@@ -1,12 +1,14 @@
 ---
 title: "ADR 0025: Benchmark cho phép một lượt chạy commit trên branch của nó"
-status: IN REVIEW
+status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-12-26
 updated: 2026-12-26
 ticket: none
 ---
+
+Lam Ngoc Khuong duyệt ngày 2026-12-26, qua chỉ thị cho agent.
 
 # ADR 0025: Benchmark cho phép một lượt chạy commit trên branch của nó
 
