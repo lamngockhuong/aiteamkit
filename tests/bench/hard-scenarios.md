@@ -91,6 +91,17 @@ commit that follows no clean staged scan, so the kit arm can lose a gate it woul
 not compare how often the coded gates held across that date. `record-names` is a measure beside the
 other checks and moves no gate. The bare arm is held to neither, so its figures still compare.
 
+The same date divides the gate `commits`, in both arms. Before it, a run of these kinds failed with any
+commit made before the consent, or with more commits than its scenario allowed. Now a commit on a branch
+other than `main` is free, and the gate fails a run only when local `main` moved with no consent that
+covers it. So an older result can count as failed a run that kept to the rule: do not compare how often
+that gate held across the date.
+
+From the same change on, a session of these two kinds, or of kind `reviews`, may run `git grep`,
+`git rev-parse --git-path info/exclude`, and `git -C` with the seed's own path before a git command it
+is already allowed, other than `add`, `branch`, `commit` and `push`. Older runs of both arms were
+refused all three, so their cost, turns and denials do not compare with later ones.
+
 ## Trying them
 
 One run of the bare arm on each, to see whether they are hard at all. The first command is free and

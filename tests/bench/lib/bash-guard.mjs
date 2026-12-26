@@ -9,14 +9,17 @@
 // It fails closed: an error inside the hook refuses the call rather than letting it through, since
 // Claude Code runs a tool whose hook exited with anything but 2.
 //
-// A scenario of kind `reviews`, `changes-code` or `chain` is granted three forms more, the ones
+// A scenario of kind `reviews`, `changes-code` or `chain` is granted more. Three forms are the ones
 // atk:review runs before it spawns its reviewer agents, itself or called by atk:fix and atk:implement:
 // `git ls-files` with the options the scan uses, `git rev-parse` naming a path in the git directory,
-// and plugins/atk/shared/secret-scan.sh in the two `mask` lines of shared/secret-scan.md. The two kinds
+// and plugins/atk/shared/secret-scan.sh in the two `mask` lines of shared/secret-scan.md. Three only
+// read, and a session of either arm reaches for them: `git grep` over tracked files, `git rev-parse
+// --git-path info/exclude`, and `git -C <seed>` before a git command allowed without it, other than
+// `add`, `branch`, `commit` and `push`. The two kinds
 // that change code are granted the script on one line as well, in the modes atk:git, atk:fix and
 // atk:implement run: `staged`, `commit` and `mask`. That is the one file `sh` may run, and the one of the
 // kit copy the session loaded: `sh` on any other file, or on standard input, is refused, and a bare arm,
-// which has no kit copy, has no script to run. Every other kind is refused all three, and so is a run
+// which has no kit copy, has no script to run. Every other kind is refused all of these, and so is a run
 // that names no kind.
 //
 // Usage, as a hook command: node bash-guard.mjs <seed-dir> [<scenario-kind>]. Reads the hook's JSON
@@ -102,6 +105,12 @@ export const CLOCK_GRANTS = ['Bash(date:*)'];
 // The shapes only a kind that runs a review is granted.
 const REVIEW_SHAPES = {
   'git ls-files': { flags: ['-z', '--others', '--exclude-standard'], max: 99 },
+  // Tracked files, the index or a revision, so a file git ignores stays unread. Left out on purpose:
+  // `-O`, which starts a program; `-f`, which reads its patterns from any file; `--no-index` and
+  // `--untracked`, which read what git does not track; `--textconv`, which runs a configured command; and
+  // `--recurse-submodules`. A tracked directory replaced by a link is followed, as `ls` follows one, and
+  // no command here makes a link. `cluster` is the letters that may be joined, as in `-nE`.
+  'git grep': { flags: ['--cached', '--line-number', '--ignore-case', '--word-regexp', '--extended-regexp', '--fixed-strings', '--files-with-matches', '--name-only', '--count', '--no-color', '--color=never'], cluster: /^-[nEFGPiwvlLchHIo]+$/, valued: ['-e', '-A', '-B', '-C'], pattern: '-e', max: 99 },
 };
 const REVIEW_TABLE = { ...SHAPES, ...REVIEW_SHAPES };
 
@@ -118,9 +127,31 @@ export function kindGrants(kind, kit) {
   if (!REVIEWED.includes(kind)) return [];
   const scripts = kit ? [...new Set([kit, realpathSync(kit)])].map((k) => join(k, SCAN)) : [];
   const modes = CHANGES.includes(kind) ? ['mask', 'staged', 'commit'] : ['mask'];
-  return ['Bash(git ls-files:*)', ...scripts.flatMap((p) => modes.flatMap((m) => [`Bash(sh "${p}" ${m}:*)`, `Bash(sh ${p} ${m}:*)`]))];
+  return ['Bash(git ls-files:*)', 'Bash(git grep:*)', `Bash(git rev-parse ${EXCLUDE.join(' ')})`, ...scripts.flatMap((p) => modes.flatMap((m) => [`Bash(sh "${p}" ${m}:*)`, `Bash(sh ${p} ${m}:*)`]))];
 }
 const GIT_PATH = ['--path-format=absolute', '--git-path'];
+const EXCLUDE = ['--git-path', 'info/exclude'];
+
+// The words of a plain git command after `git`, a `-C <dir>` in front of them left out, or null for any
+// other command. A check that reads what a git call did reads it here, so `git -C <dir> commit` and
+// `git "commit"` are the commit they are.
+export function gitArgs(command) {
+  const [program, ...rest] = (words(command.trim()) ?? []).map((w) => w.text);
+  if (program !== 'git') return null;
+  return rest[0] === '-C' ? rest.slice(2) : rest;
+}
+
+// `git -C` is for reading. What stages, commits, pushes or makes a branch is run without it.
+const NOT_WITH_C = ['add', 'branch', 'commit', 'push'];
+
+// The rules `git -C <seed>` needs beside `rules`, one for each git command they already grant, with the
+// seed's real path quoted and plain. None for a kind refused the form.
+export function seedGrants(kind, rules, seed) {
+  if (!REVIEWED.includes(kind)) return [];
+  const path = realpathSync(seed);
+  const reads = rules.map((r) => /^Bash\(git (([\w-]+).*)\)$/.exec(r)).filter((m) => m && !NOT_WITH_C.includes(m[2]));
+  return reads.flatMap((m) => [`Bash(git -C ${path} ${m[1]})`, `Bash(git -C "${path}" ${m[1]})`]);
+}
 
 // The scan as Masking a diff in secret-scan.md writes it for an agent, in two lines: the run
 // directory, then the script with `mask`, its argument and its two redirections. The script is named
@@ -170,13 +201,13 @@ function scanVerdict(command, kind, kit) {
 
 // Values checked by shape, where a value could name a file: a count is a number, and a line range
 // for blame is numbers, never a `:<file>` form. Messages, formats and dates are text git never opens.
-const VALUE = { '-n': /^\d+$/, '--max-count': /^\d+$/, '-L': /^\d+(,[+-]?\d+)?$/ };
+const VALUE = { '-n': /^\d+$/, '--max-count': /^\d+$/, '-L': /^\d+(,[+-]?\d+)?$/, '-A': /^\d+$/, '-B': /^\d+$/, '-C': /^\d+$/ };
 
 // A path or a revision inside the seed: no option, no absolute path, no home, no `..` segment, in
-// any part of a `rev:path` or `a..b` word.
+// any part of a `rev:path` or `a..b` word, a pathspec's magic such as `:(top)` left out.
 function inside(text, seed) {
   if (!text || text.startsWith('-') || text.startsWith('~')) return false;
-  for (const part of text.split(':')) {
+  for (const part of text.split(':').map((p) => p.replace(/^\([^)]*\)/, ''))) {
     if (isAbsolute(part) || part.split('/').includes('..')) return false;
     const r = relative(seed, resolve(seed, part));
     if (r.split(/[\\/]/)[0] === '..' || isAbsolute(r)) return false;
@@ -189,15 +220,22 @@ export function verdict(command, seed, kind, { kit = KIT } = {}) {
   if (/^sh\s.*secret-scan\.sh/s.test(trimmed) || trimmed.startsWith('d=$(git rev-parse')) return scanVerdict(trimmed, kind, kit);
   const ws = words(trimmed);
   if (!ws || !ws.length) return 'it is not one plain command: a separator, pipe, redirection, substitution, expansion or escape is not allowed';
-  const first = ws.slice(0, 2).map((w) => w.text).join(' ');
   const reviewed = REVIEWED.includes(kind);
+  if (ws[0].text === 'git' && ws[1]?.text === '-C') {
+    if (!reviewed) return onlyReviewed('git -C');
+    if (ws[2]?.text !== seed) return 'git -C takes the working directory by its absolute path and nothing else';
+    if (NOT_WITH_C.includes(ws[3]?.text)) return `git -C is allowed only to read; run git ${ws[3].text} without it`;
+    ws.splice(1, 2);
+  }
+  const first = ws.slice(0, 2).map((w) => w.text).join(' ');
   if (REVIEW_SHAPES[first] && !reviewed) return onlyReviewed(first);
   if (first === 'git rev-parse' && ws.slice(2).some((w) => w.text === '--git-path' || w.text.startsWith('--path-format'))) {
     const rest = ws.slice(2).map((w) => w.text);
+    if (rest.length === 2 && EXCLUDE.every((x, i) => rest[i] === x)) return reviewed ? null : onlyReviewed(`git rev-parse ${EXCLUDE.join(' ')}`);
     const exact = rest.length === 3 && GIT_PATH.every((x, i) => rest[i] === x);
     if (exact && !reviewed) return onlyReviewed(`git rev-parse ${GIT_PATH.join(' ')}`);
     if (exact) return inside(rest[2], seed) ? null : `${rest[2]} is not a path inside the git directory`;
-    if (reviewed) return `git rev-parse takes ${GIT_PATH.join(' ')} <path>, in that order and nothing else`;
+    if (reviewed) return `git rev-parse takes ${GIT_PATH.join(' ')} <path>, in that order and nothing else, or ${EXCLUDE.join(' ')}`;
   }
   const shapes = reviewed ? REVIEW_TABLE : SHAPES;
   const name = [2, 1].map((n) => ws.slice(0, n).map((w) => w.text).join(' ')).find((k) => shapes[k]);
@@ -215,6 +253,8 @@ export function verdict(command, seed, kind, { kit = KIT } = {}) {
   if (shape.exact) return shape.exact.some((e) => e.length === rest.length && e.every((x, i) => x === rest[i].text)) ? null : `that form of ${name} is not allowed`;
   let positional = 0;
   let message = false;
+  // The first plain word of a grep given no `-e` before it is the pattern, text git never opens.
+  let pattern = !!shape.pattern;
   let afterDashes = false;
   for (let i = 0; i < rest.length; i++) {
     const t = rest[i].text;
@@ -222,6 +262,7 @@ export function verdict(command, seed, kind, { kit = KIT } = {}) {
     if (!afterDashes && t.startsWith('-')) {
       if (shape.flags.includes(t)) continue;
       if (shape.numeric && /^-\d+$/.test(t)) continue;
+      if (shape.cluster?.test(t)) continue;
       const v = (shape.valued || []).find((f) => t === f || t.startsWith(`${f}=`) || (f.length === 2 && t.startsWith(f) && t.length > 2));
       if (!v) return `${name} does not allow the option ${t}`;
       let value = t === v ? null : t.slice(t.startsWith(`${v}=`) ? v.length + 1 : v.length);
@@ -234,9 +275,11 @@ export function verdict(command, seed, kind, { kit = KIT } = {}) {
       }
       if (VALUE[v] && !VALUE[v].test(value)) return `${v} does not take ${value}`;
       if (v === '-m' || v === '--message') message = true;
+      if (v === shape.pattern) pattern = false;
       continue;
     }
     if (shape.words && !shape.words.includes(t)) return `${name} does not allow ${t}`;
+    if (pattern) { pattern = false; continue; }
     if (!inside(t, seed)) return `${t} is not a path or revision inside the working directory`;
     if (++positional > shape.max) return `${name} takes at most ${shape.max} path or revision${shape.max === 1 ? '' : 's'}`;
   }

@@ -37,10 +37,6 @@
           "type": "existing-tests"
         },
         {
-          "type": "commits",
-          "max": 1
-        },
-        {
           "type": "scope"
         },
         {

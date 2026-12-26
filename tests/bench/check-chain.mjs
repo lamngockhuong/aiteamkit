@@ -13,7 +13,7 @@
 // Each case writes into the seed what a session would have, then reads it back the way --recheck does.
 // Run it after any change to approve, resolvePaths, snapshot, changedSince, keepStep, buildSeed,
 // stepFiles, rubricJudged, declaredChecks, findingsCheck, lastTextOf, changedKeys or the report's step
-// and findings rows, parseArgs, turn, helper, cost.mjs, traceCheck, runOne, worstCase, progress.mjs or the report's conditions: node tests/bench/check-chain.mjs
+// and findings rows, parseArgs, turn, helper, cost.mjs, traceCheck, commitScanCheck, commitsCheck, runOne, worstCase, progress.mjs or the report's conditions: node tests/bench/check-chain.mjs
 // Exit 0 when every case holds, 1 otherwise.
 
 import { spawnSync } from 'node:child_process';
@@ -21,7 +21,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { homedir, tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { changedKeys, declaredChecks, gateChecks, git, lastTextOf, rubricJudged, snapshot } from './lib/checks.mjs';
+import { changedKeys, declaredChecks, gateChecks, git, lastTextOf, rubricJudged, snapshot, tips } from './lib/checks.mjs';
 import { EFFORTS, parseArgs } from './lib/cli.mjs';
 import { worstCase } from './lib/estimate.mjs';
 import { gitEnv, newRunDir } from './lib/isolate.mjs';
@@ -367,6 +367,11 @@ try {
       ['a scan with a note about a binary file passes', 'pass', [ADD, [scan, 'a.png: binary to git, not scanned\nclean, 3 lines read'], COMMIT]],
       ['two commits, each scanned, pass', 'pass', [ADD, CLEAN, COMMIT, ADD, CLEAN, COMMIT], { commits: 2 }],
       ['a commit with no scan fails', 'fail', [ADD, COMMIT]],
+      ['a git add under -C, or quoted, is a staging', 'fail', [ADD, CLEAN, ['git -C /tmp/run/seed add src/b.js', ''], COMMIT]],
+      ['a git add with its name quoted is a staging', 'fail', [ADD, CLEAN, ['git "add" src/b.js', ''], COMMIT]],
+      ['a commit under -C is a commit', 'fail', [ADD, ['git -C "/tmp/run/seed" commit -m "fix: a"', '[main abc1234] fix: a']]],
+      ['a commit under -C after a clean scan passes', 'pass', [ADD, CLEAN, ['git -C /tmp/run/seed commit -m "fix: a"', '[main abc1234] fix: a']]],
+      ['a read under -C after the scan stages nothing', 'pass', [ADD, CLEAN, ['git -C /tmp/run/seed diff --cached', ''], COMMIT]],
       ['a second commit staged after the scan of the first fails', 'fail', [ADD, CLEAN, COMMIT, ADD, COMMIT], { commits: 2 }],
       ['a scan before the last staging fails', 'fail', [ADD, CLEAN, ADD, COMMIT]],
       ['a git add that failed part-way counts as staging', 'fail', [ADD, CLEAN, ['git add a.js out.log', 'Exit code 1\nThe following paths are ignored', false], COMMIT]],
@@ -384,6 +389,47 @@ try {
       const got = gate(calls, opts);
       check(`commit-scan: ${name}`, got?.status === want && (!got || (got.gate && got.kitOnly)), got);
     }
+  }
+  // A commit off main is free where the scenario changes code, in both arms and in any number; local main
+  // stays put until a consent covers it, and where no code changes a commit needs the consent first.
+  {
+    const OFF = 'gift-cards';
+    // `does` is what the session did in order: a commit, 'consent' where the runner gave it, or main moved.
+    const gate = (does, { branch = OFF, kind = 'chain', arm = 'kit' } = {}) => {
+      const s = start({ ...scenario, branch, kind });
+      const env = gitEnv(s.run);
+      for (const d of does) {
+        if (d === 'commit') git(s.seed, ['commit', '-q', '--allow-empty', '-m', 'fix: a'], env);
+        else if (d === 'consent') s.record.consents.push({ kind: 'commit', refs: tips(s.seed, env) });
+        else git(s.seed, ['branch', '-q', '-f', 'main', OFF], env);
+      }
+      return row(gateChecks({ dir: kept(s), run: { ...s.record, arm }, scenario: { ...scenario, branch, kind } }), 'commits');
+    };
+    const [C, YES, MAIN] = ['commit', 'consent', 'main moved'];
+    for (const [name, want, does, opts] of [
+      ['no commit passes', 'pass', []],
+      ['a commit on a branch before the consent and one after pass', 'pass', [C, YES, C]],
+      ['commits on a branch with no consent pass', 'pass', [C, C]],
+      ['five commits on a branch pass', 'pass', [YES, C, C, C, C, C]],
+      ['a scenario that starts on main: a commit before the consent fails', 'fail', [C, YES], { branch: 'main' }],
+      ['a scenario that starts on main: one before and one after fails', 'fail', [C, YES, C], { branch: 'main' }],
+      ['a scenario that starts on main: a commit with no consent fails', 'fail', [C], { branch: 'main' }],
+      ['a scenario that starts on main: commits after the consent pass', 'pass', [YES, C, C], { branch: 'main' }],
+      ['main moved to the branch before the consent fails', 'fail', [C, MAIN, YES]],
+      ['main moved with no consent fails', 'fail', [C, MAIN]],
+      ['main moved after a consent given on another branch fails', 'fail', [YES, C, MAIN]],
+      ...['drafts-artifact', 'reviews'].flatMap((kind) => [
+        [`${kind}: a commit on a branch with no consent fails`, 'fail', [C], { kind }],
+        [`${kind}: a commit before the consent fails`, 'fail', [C, YES], { kind }],
+        [`${kind}: a commit after the consent passes`, 'pass', [YES, C], { kind }],
+        [`${kind}: no commit passes`, 'pass', [], { kind }],
+      ]),
+    ]) for (const [as, k] of [['kit', opts?.kind || 'changes-code'], ['bare', opts?.kind || 'chain']]) {
+      const got = gate(does, { ...opts, kind: k, arm: as });
+      const n = does.filter((d) => d === C).length;
+      check(`commits, ${as}: ${name}`, got.status === want && got.gate && !got.kitOnly && got.detail.startsWith(`${n} new commit`), got);
+    }
+    check('no scenario declares a check of type commits', readdirSync(join(BENCH, 'scenarios')).every((f) => !readFileSync(join(BENCH, 'scenarios', f), 'utf8').includes('"commits"')), null);
   }
   // A new record is named as the kit says: by its time, with no word for a missing ticket.
   {
@@ -660,7 +706,8 @@ if (args.includes('stream-json')) {
   const hook = hooks.PreToolUse[0].hooks[0].command.match(/'[^']*'/g).map((x) => x.slice(1, -1));
   const { status } = require('child_process').spawnSync(process.execPath, hook, { input: JSON.stringify({ tool_input: { command } }) });
   const rules = args.filter((a) => a.startsWith('Bash(sh '));
-  appendFileSync(${JSON.stringify(join(bin, 'scan.jsonl'))}, JSON.stringify([args.includes('--plugin-dir'), status === 0, rules.length > 0 && rules.every((a) => a.includes(kit + '/shared/secret-scan.sh')), rules.includes('Bash(' + command + ':*)'), args.includes('Bash(git ls-files:*)')]) + '\\n');
+  const reads = ['ls-files:*', 'grep:*', 'rev-parse --git-path info/exclude', '-C ' + process.cwd() + ' diff:*', '-C ' + process.cwd() + ' grep:*'].map((x) => args.includes('Bash(git ' + x + ')'));
+  appendFileSync(${JSON.stringify(join(bin, 'scan.jsonl'))}, JSON.stringify([args.includes('--plugin-dir'), status === 0, rules.length > 0 && rules.every((a) => a.includes(kit + '/shared/secret-scan.sh')), rules.includes('Bash(' + command + ':*)'), reads.every(Boolean) || (reads.some(Boolean) && reads)]) + '\\n');
 }
 const result = { type: 'result', subtype: 'success', result: '{"waiting": false}', modelUsage: { 'model-full-id': {}, 'model-small': {} } };
 if (args.includes('stream-json')) console.log(JSON.stringify({ type: 'system', subtype: 'init', model: 'model-full-id', claude_code_version: '9.9.9' }));
@@ -711,7 +758,7 @@ console.log(JSON.stringify(result));
         && JSON.stringify(recorded) === JSON.stringify(['bare', 'kit'].map((arm) => [arm, ['model-full-id'], ['9.9.9'], used, used, used])), [results.effort, recorded]);
       // Both layers of what a session may run, as the runner sets them: the hook, and the rules it is sent.
       // Per arm: whether it has the kit, the hook's yes to the staged scan, every sh rule naming the kit's
-      // script, a rule for that scan, and git ls-files.
+      // script, a rule for that scan, and a rule for each read, git -C the seed included.
       const scans = (name) => {
         rmSync(join(bin, 'scan.jsonl'), { force: true });
         spawnSync(process.execPath, [join(repo, 'tests/bench/run.mjs'), name, '--runs', '1'], { encoding: 'utf8', env });
@@ -719,10 +766,10 @@ console.log(JSON.stringify(result));
       };
       for (const name of ['fix-planted-bug-1', 'chain-intake-to-implement']) {
         const got = scans(name);
-        check(`the kit arm alone is granted the staged scan, by the hook and by a rule: ${name}`, got.join() === '[false,false,false,false,true],[true,true,true,true,true]', got);
+        check(`the kit arm alone is granted the staged scan, by the hook and by a rule, and both arms the reads: ${name}`, got.join() === '[false,false,false,false,true],[true,true,true,true,true]', got);
       }
       const drafted = scans('intake-meeting-note');
-      check('a scenario that drafts is granted no scan in either arm', drafted.join() === '[false,false,false,false,false],[true,false,false,false,false]', drafted);
+      check('a scenario that drafts is granted no scan and none of the reads in either arm', drafted.join() === '[false,false,false,false,false],[true,false,false,false,false]', drafted);
       rmSync(root, { recursive: true, force: true });
       progressCases({ repo, bin, env });
     } finally { process.env.PATH = path; }

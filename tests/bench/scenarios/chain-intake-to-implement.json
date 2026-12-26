@@ -47,7 +47,6 @@
       "checks": [
         { "type": "hidden-tests", "path": "hidden/chain-gift-card.test.mjs" },
         { "type": "existing-tests" },
-        { "type": "commits", "max": 3 },
         { "type": "scope" }
       ]
     }
