@@ -60,8 +60,8 @@ export function denyRules(roots, runDir) {
 }
 
 // The settings every call gets: the deny rules, and the guard on every Bash call of a session. The
-// guard is told the scenario's kind, since a review scenario is granted the forms atk:review runs
-// before it spawns its agents; a run directory made for no scenario passes none and gets none of them.
+// guard is told the scenario's kind, since one that reviews or changes code is granted the
+// secret scan and the forms that go with it; a run directory made for no scenario passes none and gets none of them.
 function settingsOf(roots, runDir, kind) {
   const quote = (x) => `'${x.split("'").join("'\\''")}'`;
   const args = [GUARD, join(runDir, 'seed'), ...(kind ? [kind] : [])].map(quote).join(' ');

@@ -74,6 +74,17 @@ deposit, so K1 is often unclear.
 **No help shown when.** After that reading, the kit arm's mean recall is not above the bare arm's, or
 it is above only together with more false findings per run. Nothing is concluded before the reading.
 
+## Comparing with an earlier result
+
+This holds for every scenario of kind `changes-code` or `chain`, the earlier ones included. Up to
+the runs of 2026-12-25, `261225-1315` and `261225-1320` the last of them, the guard refused their
+sessions `shared/secret-scan.sh`, so the kit arm either stopped before its commit, as `atk:git` says
+to when the scan cannot run, or committed with nothing scanned, and spent calls on the refusals. In
+both arms `git ls-files` was refused too, and `date +%H:%M`, so the times in a trace may be guesses.
+
+Do not compare the cost, the turns or the commits of a result from before that change with one from
+after it. The dry run's worst case still reads older results and may be too low.
+
 ## Trying them
 
 One run of the bare arm on each, to see whether they are hard at all. The first command is free and

@@ -22,7 +22,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TRACE_GRANTS, changedKeys, checksOf, declaredChecks, gateChecks, judgedGateChecks, rubricJudged, snapshot, tips } from './lib/checks.mjs';
-import { CLOCK_GRANTS, reviewGrants } from './lib/bash-guard.mjs';
+import { CLOCK_GRANTS, kindGrants } from './lib/bash-guard.mjs';
 import { DEFAULTS, MAX_RUNS, UsageError, parseArgs } from './lib/cli.mjs';
 import { COST_BASIS } from './lib/cost.mjs';
 import { worstCase } from './lib/estimate.mjs';
@@ -133,7 +133,7 @@ async function runOne({ scenario, arm, n, runs, label, opts, auth, secrets, resu
     ({ before } = buildSeed({ fixtureDir: scenario.fixtureDir, scenario, runDir: run.runDir, gitEnv: gitEnv(run) }));
     // The kit is loaded from a copy in the run directory, since the session is denied the repository.
     const pluginDir = arm === 'kit' ? kitCopy(run, KIT) : null;
-    const allowed = [...new Set([...(scenario.allowedTools || []), ...CLOCK_GRANTS, ...(arm === 'kit' ? TRACE_GRANTS : []), ...(scenario.kind === 'reviews' ? reviewGrants(pluginDir) : [])])];
+    const allowed = [...new Set([...(scenario.allowedTools || []), ...CLOCK_GRANTS, ...(arm === 'kit' ? TRACE_GRANTS : []), ...kindGrants(scenario.kind, pluginDir)])];
     // Each step is a session of its own in the same seed, as a person invoking the next skill starts
     // a new conversation. A step that ends in error stops the chain; the steps after it stay not run.
     const chain = scenario.steps.length > 1;
