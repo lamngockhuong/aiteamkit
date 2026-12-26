@@ -395,7 +395,8 @@ try {
     for (const [want, name, opts] of [
       ['pass', '261226-0958-vat-on-exempt-invoices'], ['pass', '261226-0958-hire-charged-two-days-not-three-2'],
       ['pass', '261226-0958-ORD-9-order-history', { ticket: 'ORD-9' }], ['pass', '261226-0958-12-order-history', { ticket: '"#12"' }],
-      ['skip', '1.4.0', { dir: 'releases' }], ['fail', '2026-12-26-vat-on-exempt-invoices'], ['fail', '261226-vat-on-exempt-invoices'],
+      ['fail', '261226-0958-order-history', { ticket: 'ORD-9' }], ['fail', '261226-0958-none-order-history', { ticket: 'N/A' }],
+      ['pass', '261226-0958-spike-one-two-three-four-five-six', { dir: 'design' }], ['skip', '1.4.0', { dir: 'releases' }], ['fail', '2026-12-26-vat-on-exempt-invoices'], ['fail', '261226-vat-on-exempt-invoices'],
       ['fail', '261226-0958-none-vat-on-invoices'], ['fail', '261226-0958-Vat_on_invoices'], ['fail', '261326-0958-vat'], ['fail', '261226-0958'],
       ['fail', '261226-0958-one-two-three-four-five-six-seven'], [undefined, '2026-12-26-vat', { arm: 'bare' }],
     ]) {

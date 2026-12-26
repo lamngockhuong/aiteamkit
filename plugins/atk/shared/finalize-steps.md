@@ -133,8 +133,9 @@ Move the ticket to the status the team's flow calls "in review" or its local equ
 it to done. Done is the approver's word, and this skill is the author.
 
 Then the work the change leaves behind is offered as issues, once the pull request is open. The
-items are every line of the record's left-for-later list, section 9 of a fix report or the
-noticed-but-not-done list of an implementation record, and every `SHOULD FIX` finding the record
+items are every line of the record's left-for-later list, section 9 of a fix report, its
+questions to a named person left out, or the noticed-but-not-done list of an implementation record,
+and every `SHOULD FIX` finding the record
 carries forward, the closing read's included, per `shared/review-fix-loop.md`. A `NIT` is never one.
 The skill that wrote the record hands it to `atk:git` and makes no offer of its own.
 

@@ -162,6 +162,10 @@ Split the work per `references/commit-craft.md`, which also holds what the body 
 subject says what changed; the body says why, and names the evidence: the failure that is gone, the
 requirement met, the check that ran. Never name the tool that produced the change.
 
+Each commit is scanned, not only the first: after the last `git add` of a commit, and before it, run
+the `staged` scan of step 2 again. A scan covers what was staged when it ran, so a part staged after
+it has been read by nobody.
+
 Never commit onto the default branch, and check the current branch name against the rule just
 resolved before committing onto it either. Both cases are step 2 of `shared/finalize-steps.md`:
 create the conforming branch now and carry the changes across, rather than finding out at the push

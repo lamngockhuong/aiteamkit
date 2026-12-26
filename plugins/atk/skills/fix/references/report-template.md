@@ -236,9 +236,8 @@ A reference document the fix owed and could not move goes here as the one line
 `shared/finalize-steps.md` asks for: what is stale, and who will fix it. Step 6 writes this section
 before the review, so the review reads the skip as stated rather than as a missing document.
 
-What the defect left outside the code, a refund, a document to reissue, a customer to tell, stored
-data to correct, goes here as a question, per step 7 of `SKILL.md`: who was affected and by how much,
-then the named person and what they have to decide, `<person>: <question>`. Section 7 says which
+What the defect left outside the code goes here as a question, per step 7 of `SKILL.md`: who was
+affected, by count or record ID and never by a person's name or contact, and by how much, then the named person and what they have to decide, `<person>: <question>`. Section 7 says which
 other cases were not looked at. Neither tells anyone to carry a choice out.
 
 An empty section is fine and common. A section used as a place to put work that this fix actually

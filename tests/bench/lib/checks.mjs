@@ -348,20 +348,23 @@ function commitScanCheck({ dir, seed, before }) {
 // Every new record is named as Naming in plugins/atk/shared/artifact-paths.md says: the date and time,
 // the ticket only when there is one, and a kebab-case slug of six words at most, a free suffix such as
 // `-2` left out of the count. With a ticket the key and the slug cannot be told apart by code, so the
-// words are not counted. The kinds named by an epic, a version or a sprint are not read.
-const OTHER_NAMES = /^docs\/records\/(?:planning|releases|retros)\//;
+// words are not counted, but a plain key has to be there. Only the kinds the scenarios can leave are
+// read; the others have names of another shape.
+const NAMED = /^docs\/records\/(?:fixes|requirements|verification|design)\/[^/]+\.md$/;
 function recordNamesCheck(seed, before) {
   const start = startTree(seed, before);
-  const added = allFiles(seed).filter((f) => /^docs\/records\/[^/]+\/[^/]+\.md$/.test(f) && !OTHER_NAMES.test(f) && !start.has(f));
+  const added = allFiles(seed).filter((f) => NAMED.test(f) && !start.has(f));
   const wrong = (f) => {
     const name = basename(f, '.md');
     const out = /^\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])-(?:[01]\d|2[0-3])[0-5]\d-/.test(name) ? [] : ['does not open with YYMMDD-HHMM'];
     const rest = name.replace(/^\d[\d-]*-/, '');
     const ticket = frontMatter(readFileSync(join(seed, f), 'utf8'))?.ticket;
-    const none = !ticket || ticket === 'none';
-    if (none && /^none-/.test(rest)) out.push('holds none in the place of a ticket');
+    const none = !ticket || /^(?:none|n\/a)\b/i.test(ticket);
+    const key = /^(?:#(\d+)|([A-Z][A-Z0-9]*-\d+))$/.exec(ticket || '');
+    if (key && !name.replace(/^\d{6}-\d{4}/, '').startsWith(`-${key[1] || key[2]}-`)) out.push('leaves out the ticket');
+    if (/^none-/.test(rest)) out.push('holds none in the place of a ticket');
     if (!(none ? /^[a-z0-9]+(?:-[a-z0-9]+)*$/ : /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/).test(rest)) out.push('is not in kebab-case');
-    else if (none && rest.replace(/^none-|-\d$/g, '').split('-').length > 6) out.push('has a slug of more than six words');
+    else if (none && rest.replace(/^none-|^spike-|-\d{1,2}$/g, '').split('-').length > 6) out.push('has a slug of more than six words');
     return out.join(' and ');
   };
   const bad = added.map((f) => [f, wrong(f)]).filter(([, why]) => why);

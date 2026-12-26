@@ -271,9 +271,11 @@ count of lines read lets the commit go on, per `shared/secret-scan.md`.
 
 **What the defect left outside the code is a question, not a task**: money charged, a document sent,
 a customer to tell, stored data to correct. In the report and in every closing message, say who was
-affected and by how much, then ask the person who owns the answer, by name: "Bench PM: refund or new
-invoice for these four?", never "the office must reissue them". The name comes from the Team section
-of the profile or a document of the project; where neither gives one, `TBD (ask <person>)`.
+affected and by how much, by count or by the system's own record ID and never by a person's name or
+contact, per The data a record must not carry in `skills/qa/references/test-run.md`. Then ask the
+person who owns the answer, by name: "`<name>`: correct the 12 exports already sent, or let the next
+one replace them?", never "support must resend them". The name comes from the Team section of the
+profile or a document of the project; where neither gives one, `TBD (ask <person>)`.
 
 A fix reaches that first step less often than an implementation does, and the case that matters is
 the one where the document was right all along and the code was wrong. Fixing the code closes the
@@ -353,7 +355,8 @@ yes per `shared/finalize-steps.md`, which also holds what this skill must not do
 - [ ] The report's path was checked with `git check-ignore` before the file was written, and
       one the project ignores was named to the team then rather than at the commit.
 - [ ] The report says what could not be verified.
-- [ ] Every commit, a later turn's included, went through `atk:git` or followed a clean `staged` scan.
+- [ ] Every commit, a later turn's included, went through `atk:git`, or, where that skill
+      is missing, followed a clean `staged` scan.
 - [ ] What the defect left outside the code is given with who is affected and by how much, as a
       question to a named person, in the report and in the closing message.
 - [ ] Under `--investigate-only`, `git status` shows nothing changed but the report and the progress log.

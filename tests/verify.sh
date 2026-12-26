@@ -69,7 +69,9 @@ check('atk names atkx only in atk:help (CONV-011)', r'\batkx\b', lambda f: f.sta
 check('no ignore decided by check-ignore -v', r'check-ignore[^`]*\s(-v|--verbose)\b(?!.*afterwards and read its)', lambda f: authored(f) and not records.match(f))
 # A run names its file from the path in the skill it is reading, so that path says the form: six runs of
 # atk:fix that read <date> there, and did not open Naming, all wrote 2026-12-26-<slug>.md
-check('no atk file name written with <date>', r'<date>-|-<date>\.', lambda f: f.startswith('plugins/atk/') and base(f) != 'CHANGELOG.md')
+check('no atk file name written with <date>', r'<date>[-/_]|[-/_]<date>|<date>\.[a-z]', lambda f: f.startswith('plugins/atk/') and base(f) != 'CHANGELOG.md')
+# A shipped line that names the benchmark's people hands the kit arm part of a hidden key
+check('no benchmark person named in a plugin', r'\bBench (PM|Lead|Dev|QA)\b', lambda f: f.startswith('plugins/'))
 links = [os.path.join(r, n) for r, ds, fs in os.walk('plugins') for n in ds + fs if os.path.islink(os.path.join(r, n))]
 print('OK no symlink under plugins/ (CONV-011)' if not links else 'FAIL symlinks under plugins/: %s' % links)
 PY
