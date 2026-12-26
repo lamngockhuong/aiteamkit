@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.13](https://github.com/lamngockhuong/aiteamkit/compare/atkx-v0.0.12...atkx-v0.0.13) (2026-12-26)
+
+
+### Features
+
+* add atkx:request-audit, measuring what a web app asks its APIs for ([#245](https://github.com/lamngockhuong/aiteamkit/issues/245)) ([12180ff](https://github.com/lamngockhuong/aiteamkit/commit/12180ff0f483862132218ee1485b5fe99af46c39))
+
+
+### Bug Fixes
+
+* report a socket tool started by an argument list in the network gate ([#251](https://github.com/lamngockhuong/aiteamkit/issues/251)) ([17b4279](https://github.com/lamngockhuong/aiteamkit/commit/17b4279359915b39826732c35e0f39449987f231))
+* report ssh, netcat, telnet, ftp and two-word package runners in the network gate ([#254](https://github.com/lamngockhuong/aiteamkit/issues/254)) ([79a82b6](https://github.com/lamngockhuong/aiteamkit/commit/79a82b630565aa082d57e9cdaec03365bb76b1f4))
+* write the byte-order mark as \uFEFF so the trigger runner measures atk again ([#246](https://github.com/lamngockhuong/aiteamkit/issues/246)) ([0bbb915](https://github.com/lamngockhuong/aiteamkit/commit/0bbb9151daa91445b4d2983763a27a47ee5c741e))
+
 ## [0.0.12](https://github.com/lamngockhuong/aiteamkit/compare/atkx-v0.0.11...atkx-v0.0.12) (2026-12-22)
 
 
