@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.32](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.31...atk-v0.1.32) (2026-12-26)
+
+
+### Features
+
+* add atkx:request-audit, measuring what a web app asks its APIs for ([#245](https://github.com/lamngockhuong/aiteamkit/issues/245)) ([12180ff](https://github.com/lamngockhuong/aiteamkit/commit/12180ff0f483862132218ee1485b5fe99af46c39))
+* ask when the sources of one request disagree in atk:intake ([#250](https://github.com/lamngockhuong/aiteamkit/issues/250)) ([a2cf0e3](https://github.com/lamngockhuong/aiteamkit/commit/a2cf0e3205c54e543f6b4315bb0520448ed4640c))
+* measure before and after when atk:fix takes a slow symptom ([#249](https://github.com/lamngockhuong/aiteamkit/issues/249)) ([6eb4caf](https://github.com/lamngockhuong/aiteamkit/commit/6eb4cafaf0f405b82a9540e1a875b0fd4cc71716))
+
+
+### Bug Fixes
+
+* re-run only what a review fix touched in atk:implement ([#243](https://github.com/lamngockhuong/aiteamkit/issues/243)) ([452aa34](https://github.com/lamngockhuong/aiteamkit/commit/452aa344a96038823ee184a6c4c821fab13be06f))
+* scan every commit a skill leaves, and name its reports by the date form ([#261](https://github.com/lamngockhuong/aiteamkit/issues/261)) ([60877a2](https://github.com/lamngockhuong/aiteamkit/commit/60877a2b550dd4936dbce21543c2a4e3d540d79e))
+* word atk:security so the trigger runner measures it, and check every skill passes its gate ([#248](https://github.com/lamngockhuong/aiteamkit/issues/248)) ([92ccbe7](https://github.com/lamngockhuong/aiteamkit/commit/92ccbe7c4b161b99db7ba66e3be7c70a81301cab))
+* write the byte-order mark as \uFEFF so the trigger runner measures atk again ([#246](https://github.com/lamngockhuong/aiteamkit/issues/246)) ([0bbb915](https://github.com/lamngockhuong/aiteamkit/commit/0bbb9151daa91445b4d2983763a27a47ee5c741e))
+
 ## [0.1.31](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.30...atk-v0.1.31) (2026-12-22)
 
 
