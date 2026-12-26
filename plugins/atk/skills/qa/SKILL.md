@@ -182,12 +182,14 @@ retest writes a new record at `docs/records/test-runs/<YYMMDD-HHMM>-<ticket-or-s
 over an existing one, whose content is never edited once committed apart from the three changes
 `references/test-run.md` allows: its `status`, the `Ticket` cells `--bug` sets, and a recorded
 redaction. A review writes only
-its report, at `docs/derived/reviews/qa-cases-<slug>-<date>.md`.
+its report, at `docs/derived/reviews/qa-cases-<slug>-<YYMMDD-HHMM>.md`.
 
 Putting it where the team can see it is `atk:git`, which follows the artifact section of
 `shared/finalize-steps.md`: the branch, the commit, and the judgement about whether this one belongs
 in a pull request for its approver to read. Whether it is committed at all is the persistence group
-it falls into, per `shared/artifact-paths.md`.
+it falls into, per `shared/artifact-paths.md`. Every commit of this run goes through `atk:git`, in a
+later turn too; where that skill is missing, the `staged` scan of `shared/secret-scan.md` runs
+before the commit.
 
 ## Ticket
 

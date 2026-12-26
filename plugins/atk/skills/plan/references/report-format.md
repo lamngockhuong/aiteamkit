@@ -107,7 +107,7 @@ ticket: <id or URL, or none>
 | Reviewed against | `main` at `<sha>`, <date> |
 | Plan written against | `<sha>`, <date>, where the plan or its history says |
 | Written by this session | no |
-| Earlier review | `plan-<slug>-<date>.md`, or none, so numbering starts at 1 |
+| Earlier review | `plan-<slug>-<YYMMDD-HHMM>.md`, or none, so numbering starts at 1 |
 
 ## Results by phase
 ## BLOCKING

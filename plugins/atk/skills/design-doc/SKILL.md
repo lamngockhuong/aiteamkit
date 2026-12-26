@@ -187,8 +187,9 @@ answered as changed or left open for the role, and the design carries them in a
 
 ## Output
 
-Design at `docs/records/design/<date>-<ticket>-<slug>.md`, ADR at `docs/adr/NNNN-<slug>.md`, per
-`shared/artifact-paths.md`. Both are records of a decision: while the design is `DRAFT` or
+Design at `docs/records/design/<YYMMDD-HHMM>-<ticket>-<slug>.md`, ADR at `docs/adr/NNNN-<slug>.md`, per
+`shared/artifact-paths.md`. With no ticket, `<ticket>-` is left out, never written as `none`; the
+slug is six words at most. Both are records of a decision: while the design is `DRAFT` or
 `IN REVIEW`, review changes both in place, an answer recorded, an option a reviewer asked for, a
 decision settled in review, and from `APPROVED` neither is edited, so a changed decision supersedes
 them, per Before writing in that file. The data
@@ -201,7 +202,7 @@ the same pull request: `status: SUPERSEDED`, a link to this design from each, an
 Nothing marks it automatically, and a directory where two designs both read as current sends the
 next reader to the wrong one. The rule is at the end of `shared/artifact-paths.md`.
 
-Under `--spike`, the spike record at `docs/records/design/<date>-<ticket>-spike-<slug>.md`, a record
+Under `--spike`, the spike record at `docs/records/design/<YYMMDD-HHMM>-<ticket>-spike-<slug>.md`, a record
 like the design and linked from the design that follows it.
 
 Diagrams are inline Mermaid so they stay readable in a pull request, drawn per
@@ -211,7 +212,9 @@ and nothing the prose does not also say.
 Putting it where the team can see it is `atk:git`, which follows the artifact section of
 `shared/finalize-steps.md`: the branch, the commit, and the judgement about whether this one belongs
 in a pull request for its approver to read. Whether it is committed at all is the persistence group
-it falls into, per `shared/artifact-paths.md`.
+it falls into, per `shared/artifact-paths.md`. Every commit of this run goes through `atk:git`, in a
+later turn too; where that skill is missing, the `staged` scan of `shared/secret-scan.md` runs
+before the commit.
 
 ## Ticket
 

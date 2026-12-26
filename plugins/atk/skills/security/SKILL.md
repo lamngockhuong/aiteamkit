@@ -219,8 +219,9 @@ keeps with a person. Set `status: IN REVIEW` and name the approver.
 
 ## Output
 
-The security record at `docs/records/security/<date>-<ticket>-<slug>.md`, or
-`docs/records/security/<version>.md` for a release scope, per `shared/artifact-paths.md`. It is a
+The security record at `docs/records/security/<YYMMDD-HHMM>-<ticket>-<slug>.md`, or
+`docs/records/security/<version>.md` for a release scope, per `shared/artifact-paths.md`.
+With no ticket, `<ticket>-` is left out, never written as `none`; the slug is six words at most. It is a
 record of what was checked on one day against one version of the code. It may be corrected until it
 is committed, per Before writing in `shared/artifact-paths.md`, and a finding fixed in that window
 changes the residual risk table as Residual risk in `references/record-template.md` says. From the
@@ -247,7 +248,8 @@ path to the file.
 Putting it where the team can see it is `atk:git`, which follows the artifact section of
 `shared/finalize-steps.md`. A record naming an unfixed vulnerability is itself sensitive: before it
 is committed to a repository the client or the public can read, say so and let its approver decide
-where it lives.
+where it lives. Every commit of this run goes through `atk:git`, in a later turn too; where that
+skill is missing, the `staged` scan of `shared/secret-scan.md` runs before the commit.
 
 ## Ticket
 

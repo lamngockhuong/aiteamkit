@@ -263,6 +263,20 @@ carries out, and it opens with the reference documents the change owes. The repo
 request body, and that skill, not this one, offers its section 9 and carried-forward findings as
 issues.
 
+**Every commit of this run goes through `atk:git`**, in a later turn too: the yes that comes after
+the report closed, a commit of the report alone, a correction. Never run `git commit` outside it.
+Where that skill is missing, `sh "<kit>/shared/secret-scan.sh" staged` runs after the last `git add`
+and before each commit, `<kit>` being `../../` from this file's directory; only exit 0 with its
+count of lines read lets the commit go on, per `shared/secret-scan.md`.
+
+**What the defect left outside the code is a question, not a task**: money charged, a document sent,
+a customer to tell, stored data to correct. In the report and in every closing message, say who was
+affected and by how much, by count or by the system's own record ID and never by a person's name or
+contact, per The data a record must not carry in `skills/qa/references/test-run.md`. Then ask the
+person who owns the answer, by name: "`<name>`: correct the 12 exports already sent, or let the next
+one replace them?", never "support must resend them". The name comes from the Team section of the
+profile or a document of the project; where neither gives one, `TBD (ask <person>)`.
+
 A fix reaches that first step less often than an implementation does, and the case that matters is
 the one where the document was right all along and the code was wrong. Fixing the code closes the
 gap, so the document needs nothing; say that in the report rather than leaving a reader to wonder
@@ -287,8 +301,9 @@ the progress log are the run's own output rather than a change to the code, and 
 
 ## Output
 
-Written to `docs/records/fixes/<date>-<ticket>-<slug>.md` per `shared/artifact-paths.md`. The sections, and
-which of them `--investigate-only` drops, are in `references/report-template.md`.
+Written to `docs/records/fixes/<YYMMDD-HHMM>-<ticket>-<slug>.md` per `shared/artifact-paths.md`.
+With no ticket, `<ticket>-` is left out, never written as `none`; the slug is six words at most.
+The sections, and which of them `--investigate-only` drops, are in `references/report-template.md`.
 
 Check whether the project ignores that directory before writing the file, with
 `git check-ignore -q <file>` on the report's own path, per Persistence in `shared/artifact-paths.md`, and say so there and
@@ -340,4 +355,8 @@ yes per `shared/finalize-steps.md`, which also holds what this skill must not do
 - [ ] The report's path was checked with `git check-ignore` before the file was written, and
       one the project ignores was named to the team then rather than at the commit.
 - [ ] The report says what could not be verified.
+- [ ] Every commit, a later turn's included, went through `atk:git`, or, where that skill
+      is missing, followed a clean `staged` scan.
+- [ ] What the defect left outside the code is given with who is affected and by how much, as a
+      question to a named person, in the report and in the closing message.
 - [ ] Under `--investigate-only`, `git status` shows nothing changed but the report and the progress log.

@@ -259,8 +259,10 @@ ran" and "nothing is left" are different claims.
 
 ## Output
 
-The proposal record at `docs/records/orchestration/<date>-<ticket>-<slug>.md`, one per approval, per
-`shared/artifact-paths.md`, opening with the shared front matter block. The run state under
+The proposal record at `docs/records/orchestration/<YYMMDD-HHMM>-<ticket>-<slug>.md`, one per approval, per
+`shared/artifact-paths.md`, opening with the shared front matter block.
+With no ticket, `<ticket>-` is left out, never written as `none`; the slug is six words at most.
+The run state under
 `docs/derived/orchestrate/<run-id>/`, and the job result files, implementation records and review
 reports under the same path in each job's worktree, copied there before the worktree is removed,
 never staged. Each job's own artifacts and commits, in its piece's worktree and branch.
@@ -271,6 +273,8 @@ inventory after cleanup, and per branch the `atk:verify` question with its answe
 
 Putting the proposal records where the team sees them is `atk:git`, per the artifact section of
 `shared/finalize-steps.md`; whether they are committed is their group in `shared/artifact-paths.md`.
+Every commit of this run goes through `atk:git`, in a later turn too; where that skill is missing,
+the `staged` scan of `shared/secret-scan.md` runs before the commit.
 
 ## Ticket
 

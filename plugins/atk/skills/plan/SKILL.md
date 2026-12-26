@@ -239,10 +239,12 @@ Putting it where the team can see it is `atk:git`, which follows the artifact se
 `shared/finalize-steps.md`: the branch, the commit, and the judgement about whether this one belongs
 in a pull request for its approver to read. Under `--inline` this skill does not run that sequence
 itself: the directory exists and is committed by the caller, which reaches `shared/finalize-steps.md`
-with the code the plan produced.
+with the code the plan produced. Every commit of this run goes through `atk:git`, in a later turn
+too; where that skill is missing, the `staged` scan of `shared/secret-scan.md` runs before the
+commit.
 
 Under `--review` no plan file is written at all. The findings go to
-`docs/derived/reviews/plan-<slug>-<date>.md`, which is derived: safe to delete, and rebuilt by
+`docs/derived/reviews/plan-<slug>-<YYMMDD-HHMM>.md`, which is derived: safe to delete, and rebuilt by
 running the review again. `--out <path>` moves that file as it moves a plan directory.
 
 ## Ticket

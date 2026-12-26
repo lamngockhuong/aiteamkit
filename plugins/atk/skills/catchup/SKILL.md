@@ -235,13 +235,14 @@ padded with questions the spec does answer is a block the spec author stops read
 
 ## Output
 
-Document mode writes its page to `docs/derived/catchup/documents/<date>-<slug>.md`, named and held
+Document mode writes its page to `docs/derived/catchup/documents/<YYMMDD-HHMM>-<slug>.md`, named and held
 out of git per `references/document-explainer.md`; it is temporary and never offered to be
 committed. The closing message names the page, the ignore file on the run that created it, and, when
 a sensitivity case of that file applies, why in one line. Under `--out` it also says that the trace
 keeps the path as given. The rest of this section is the brief's.
 
-Written to `docs/derived/catchup/<date>-<ticket>-<slug>.md` per `shared/artifact-paths.md`. Under
+Written to `docs/derived/catchup/<YYMMDD-HHMM>-<ticket>-<slug>.md` per `shared/artifact-paths.md`.
+With no ticket, `<ticket>-` is left out, never written as `none`; the slug is six words at most. Under
 the shared front matter block: the sections from the mode table in step 4, then the questions for
 the spec author from step 6, which closes the artifact in both modes because it is the part that
 leaves it.
@@ -253,7 +254,9 @@ what it draws. A feature that lives in one module does not get one.
 Putting it where the team can see it is `atk:git`, which follows the artifact section of
 `shared/finalize-steps.md`: the branch, the commit, and the judgement about whether this one belongs
 in a pull request for its approver to read. Whether it is committed at all is the persistence group
-it falls into, per `shared/artifact-paths.md`.
+it falls into, per `shared/artifact-paths.md`. Every commit of this run goes through `atk:git`, in a
+later turn too; where that skill is missing, the `staged` scan of `shared/secret-scan.md` runs
+before the commit.
 
 ## Ticket
 

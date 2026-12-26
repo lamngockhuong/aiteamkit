@@ -168,10 +168,11 @@ planning as they stand.
 
 ## Output
 
-Written to `docs/records/planning/estimate-<date>-<ticket>.md` per `shared/artifact-paths.md`, in the
-shape `references/estimate-template.md` fixes: front matter, a one-line total, two numbered
-sections (tasks, open questions), then a folded appendix, in the same order on every
-run, so two estimates for two tickets can be read side by side.
+Written to `docs/records/planning/estimate-<YYMMDD-HHMM>-<ticket>.md` per `shared/artifact-paths.md`,
+`-<ticket>` left out when there is no ticket and never written as `none`, in the shape
+`references/estimate-template.md` fixes: front matter, a one-line total, two numbered sections
+(tasks, open questions), then a folded appendix, in the same order on every run, so two estimates
+for two tickets can be read side by side.
 
 The run also keeps the comparables snapshot of step 2, derived and never staged, per
 `references/comparables-pool.md`; it is not an output anyone reviews.
@@ -179,7 +180,9 @@ The run also keeps the comparables snapshot of step 2, derived and never staged,
 Putting it where the team can see it is `atk:git`, which follows the artifact section of
 `shared/finalize-steps.md`: the branch, the commit, and the judgement about whether this one belongs
 in a pull request for its approver to read. Whether it is committed at all is the persistence group
-it falls into, per `shared/artifact-paths.md`.
+it falls into, per `shared/artifact-paths.md`. Every commit of this run goes through `atk:git`, in a
+later turn too; where that skill is missing, the `staged` scan of `shared/secret-scan.md` runs
+before the commit.
 
 ## Ticket
 

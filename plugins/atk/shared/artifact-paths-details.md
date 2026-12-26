@@ -215,7 +215,7 @@ Only the first two groups raise the question of an ignored path. A project that 
 `docs/derived/` is doing what the group already allows, so there is nothing to say and nothing to
 ask.
 
-The split is why `docs/records/design/<date>-<ticket>-<slug>.md` and `docs/api/<resource>.md` are
+The split is why `docs/records/design/<YYMMDD-HHMM>-<ticket>-<slug>.md` and `docs/api/<resource>.md` are
 two documents rather than one. A design argues for a change and cites the code as it stood before
 it; the day the change merges, that citation stops being true and the document becomes an account of
 a decision. The reference document begins where the design ends, and from then on it is the code

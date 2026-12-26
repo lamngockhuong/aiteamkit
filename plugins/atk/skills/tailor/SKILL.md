@@ -184,7 +184,7 @@ paragraphs to work out how much is wrong and reading all of them to find what is
 Ask that question once per finding rather than once per run. One bad run usually produces findings
 of more than one kind, and sorting them is the work. A finding that lands on the override side
 rejoins step 2 above and is written like any other. A finding that belongs to the author goes into
-`docs/derived/feedback/<skill>-<date>.md` and stops there.
+`docs/derived/feedback/<skill>-<YYMMDD-HHMM>.md` and stops there.
 
 The skill need not be one of this kit's, and a skill kept in the project or in another kit gets a
 record and no override. The first of the three outcomes is closed to it: `.atk/overrides/<skill>.md`
@@ -242,7 +242,7 @@ Written to `.atk/overrides/<skill>.md` in the target project, not under `docs/`,
 kit. See `shared/project-overrides.md` for the format and the ten exclusions, and
 The exceptions in `shared/artifact-paths-details.md` for why this skill is one of the three exceptions to the docs-root rule.
 
-A `--feedback` record goes to `docs/derived/feedback/<skill>-<date>.md` instead. It is derived under
+A `--feedback` record goes to `docs/derived/feedback/<skill>-<YYMMDD-HHMM>.md` instead. It is derived under
 `shared/artifact-paths.md`, because once it is filed the issue holds the original, the same reason
 an implementation record is derived from the pull request that carries it. Until somebody files it
 the record is the only copy, which is a reason to keep the directory rather than a reason to place
@@ -251,7 +251,9 @@ it elsewhere.
 Putting it where the team can see it is `atk:git`, which follows the artifact section of
 `shared/finalize-steps.md`: the branch, the commit, and the judgement about whether this one belongs
 in a pull request for its approver to read. Whether it is committed at all is the persistence group
-it falls into, per `shared/artifact-paths.md`.
+it falls into, per `shared/artifact-paths.md`. Every commit of this run goes through `atk:git`, in a
+later turn too; where that skill is missing, the `staged` scan of `shared/secret-scan.md` runs
+before the commit.
 
 ## Ticket
 

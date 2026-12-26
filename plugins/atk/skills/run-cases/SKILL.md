@@ -202,7 +202,9 @@ opens with the shared front matter block and its `## In short` section follows
 `shared/plain-writing.md`, as the shape it reuses already requires. Committing the record and its
 evidence is `atk:git`'s, after the QA lead has said where a record naming a security defect lives,
 which holds back the evidence directory and this run's `docs/derived/run-cases/<run-id>/` with it, per
-The record in `references/execution.md`.
+The record in `references/execution.md`. Every commit of this run goes through `atk:git`, in a later
+turn too; where that skill is missing, the `staged` scan of `shared/secret-scan.md` runs before the
+commit.
 
 ## Ticket
 

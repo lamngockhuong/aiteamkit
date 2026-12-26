@@ -73,7 +73,7 @@ it never runs what it recommends: which skill runs is the asker's call.
 
 ## `atk:orchestrate`
 
-**Produces.** A proposal record at `docs/records/orchestration/<date>-<ticket>-<slug>.md`: for each
+**Produces.** A proposal record at `docs/records/orchestration/<YYMMDD-HHMM>-<ticket>-<slug>.md`: for each
 piece of work, where it stands and the chain of `atk` jobs it still needs, each with the agent, the
 way it runs, and the person who answers its questions. Once approved, the jobs themselves: each
 piece in its own worktree and branch, its artifacts at the state their skills give them, and code at
@@ -149,7 +149,7 @@ loud with what the profile there can and cannot be, before the file is written.
 differently, as a `## Before` section, an `## After` section, or both, with the role that owns the
 skill's output named as approver. It takes effect once that approver moves it to `APPROVED`, and
 not before. Under `--feedback` it produces a record instead, at
-`docs/derived/feedback/<skill>-<date>.md`, in a fixed shape: the run in a table, the findings counted
+`docs/derived/feedback/<skill>-<YYMMDD-HHMM>.md`, in a fixed shape: the run in a table, the findings counted
 and split by where each one lands, one row per finding carrying a severity and the line of the
 definition it cites, a section per finding, and which steps of the skill ran out of how many.
 
@@ -429,7 +429,7 @@ must answer.
 **Use when.** Before starting work large enough to need stages, or when picking up something
 somebody else designed and the steps are not obvious. `--review` points the same reading at a plan
 that is already written, including one in a pull request, and writes a report to
-`docs/derived/reviews/plan-<slug>-<date>.md` instead of a plan; `--comment` posts its results on the
+`docs/derived/reviews/plan-<slug>-<YYMMDD-HHMM>.md` instead of a plan; `--comment` posts its results on the
 pull request that carries the plan, shown first and posted on a yes. `--challenge` puts one agent per
 lens over the written plan: stopping halfway, assumptions, scope, and security when the plan crosses
 a trust boundary. Each kept objection is answered `Changed` or `Open` in the plan, and a scope
@@ -625,7 +625,7 @@ After the fix is deployed, `--env --baseline <that report>` gives the before-and
 
 ## `atk:review`
 
-**Produces.** A review report at `docs/derived/reviews/<pr>-<date>.md`, written on every run, `<pr>`
+**Produces.** A review report at `docs/derived/reviews/<pr>-<YYMMDD-HHMM>.md`, written on every run, `<pr>`
 replaced by what was reviewed when the target is not a pull request, and a summary in the session
 that says how many findings there are at each severity, names the blocking ones, points at the
 file, and gives the line `/atk:catchup <report path>` that explains each finding in plain words. The findings are ranked `BLOCKING`, `SHOULD FIX`, and `NIT`, each citing a line, stating the

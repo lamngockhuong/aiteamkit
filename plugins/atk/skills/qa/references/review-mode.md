@@ -91,7 +91,7 @@ finding is fixed or changes severity, and for numbering from 1 when there is no 
 
 ## The report
 
-Written to `docs/derived/reviews/qa-cases-<slug>-<date>.md` per `shared/artifact-paths.md`, on every
+Written to `docs/derived/reviews/qa-cases-<slug>-<YYMMDD-HHMM>.md` per `shared/artifact-paths.md`, on every
 run. It is derived: safe to delete, and rebuilt by running the review again. `--out` moves it.
 
 A derived file may be untracked, and the author may be on another machine, so the findings reach the

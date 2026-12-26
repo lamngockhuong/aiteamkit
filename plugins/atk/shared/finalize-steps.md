@@ -15,6 +15,13 @@ what is asked for, and what never happens. A skill that has finished its work ha
 `atk:git` rather than running git itself, so there is one road to a commit instead of one per
 skill.
 
+That holds for every commit of the run, whenever it is made: the yes that arrives turns after the
+skill closed, a second commit, a correction of the report alone. The road matters because the secret
+scan is on it, and a later turn that runs `git add` and `git commit` by itself has scanned nothing.
+Where `atk:git` is not in the host's skill list, the session scans what is staged with the `staged`
+mode of `shared/secret-scan.md` after the last `git add` and before each commit, and a hit, a failed
+scan or a missing count of lines stops that commit.
+
 Two kinds of work reach here. A change to the code is the first, and everything below is written for
 it. The second is a change that produces only an artifact, which every skill that writes a document
 into the docs root produces; the section at the end says what is different about it.
@@ -126,8 +133,9 @@ Move the ticket to the status the team's flow calls "in review" or its local equ
 it to done. Done is the approver's word, and this skill is the author.
 
 Then the work the change leaves behind is offered as issues, once the pull request is open. The
-items are every line of the record's left-for-later list, section 9 of a fix report or the
-noticed-but-not-done list of an implementation record, and every `SHOULD FIX` finding the record
+items are every line of the record's left-for-later list, section 9 of a fix report, its
+questions to a named person left out, or the noticed-but-not-done list of an implementation record,
+and every `SHOULD FIX` finding the record
 carries forward, the closing read's included, per `shared/review-fix-loop.md`. A `NIT` is never one.
 The skill that wrote the record hands it to `atk:git` and makes no offer of its own.
 
