@@ -12,15 +12,15 @@
 // A scenario of kind `reviews`, `changes-code` or `chain` is granted more. Three forms are the ones
 // atk:review runs before it spawns its reviewer agents, itself or called by atk:fix and atk:implement:
 // `git ls-files` with the options the scan uses, `git rev-parse` naming a path in the git directory,
-// and plugins/atk/shared/secret-scan.sh in the two `mask` lines of shared/secret-scan.md. Three only
-// read, and a session of either arm reaches for them: `git grep` over tracked files, `git rev-parse
-// --git-path info/exclude`, and `git -C <seed>` before a git command allowed without it, other than
-// `add`, `branch`, `commit` and `push`. The two kinds
-// that change code are granted the script on one line as well, in the modes atk:git, atk:fix and
-// atk:implement run: `staged`, `commit` and `mask`. That is the one file `sh` may run, and the one of the
-// kit copy the session loaded: `sh` on any other file, or on standard input, is refused, and a bare arm,
-// which has no kit copy, has no script to run. Every other kind is refused all of these, and so is a run
-// that names no kind.
+// and plugins/atk/shared/secret-scan.sh with `mask`, in the two lines of shared/secret-scan.md or alone
+// on one line, since Claude Code itself refused the two lines in a paid run. Three only read, and a
+// session of either arm reaches for them: `git grep` over tracked files, `git rev-parse --git-path
+// info/exclude`, and `git -C <seed>` before a git command allowed without it, other than `add`,
+// `branch`, `commit` and `push`. The two kinds that change code are granted `staged` and `commit` on
+// one line as well, the modes atk:git, atk:fix and atk:implement run. That is the one file `sh` may
+// run, and the one of the kit copy the session loaded: `sh` on any other file, or on standard input, is
+// refused, and a bare arm, which has no kit copy, has no script to run. Every other kind is refused all
+// of these, and so is a run that names no kind.
 //
 // Usage, as a hook command: node bash-guard.mjs <seed-dir> [<scenario-kind>]. Reads the hook's JSON
 // on standard input; exit 2 with a reason on standard error refuses the call, exit 0 lets it through.
@@ -120,9 +120,9 @@ const REVIEW_TABLE = { ...SHAPES, ...REVIEW_SHAPES };
 // and `git rev-parse` are granted already, by the scenario and with the trace, and the scan's `sh` is
 // named to the script of the run's kit copy and to its mode, the path quoted and plain, as the copy was
 // made and as its real path. A run with no kit copy, the bare arm, has no script to run.
-// That Claude Code accepts the two-line form is not proven here: it writes to a path worked out by the
-// shell, under the seed's git directory, which the deny rules close to Edit and Write. Read the denials
-// of a paid run for it.
+// These rules do not carry the two-line form: in a paid run of 2026-12-26 Claude Code refused it with
+// "Quoted text in this command can't be checked before it runs", after this guard had let it through. The
+// one-line form is the one a session can run.
 export function kindGrants(kind, kit) {
   if (!REVIEWED.includes(kind)) return [];
   const scripts = kit ? [...new Set([kit, realpathSync(kit)])].map((k) => join(k, SCAN)) : [];
@@ -173,13 +173,16 @@ export function scanForm(text, skills = ['review']) {
     .replace(esc('<base>...HEAD'), () => ARG);
   return new RegExp(`^${form}$`);
 }
-// The script on one line, printing to the session, for the kinds that change code. `tree` is no mode of
-// theirs: only atk:security runs it.
+// The script on one line, printing to the session: `mask` for a kind that reviews, which commits nothing,
+// and `staged` and `commit` too for the kinds that change code. `tree` is no mode of theirs: only
+// atk:security runs it.
+const MASK_LINE = new RegExp(`^sh ${SCRIPT} mask ${ARG}$`);
 const ONE_LINE = new RegExp(`^sh ${SCRIPT} (?:staged|commit|mask ${ARG})$`);
 const CHANGE_SKILLS = ['fix', 'git', 'implement', 'review'];
 
 const SCAN_NAME = 'the scan of shared/secret-scan.md';
 const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path with no .., in the two lines of Masking a diff in shared/secret-scan.md";
+const NOT_THE_MASK = `${NOT_THE_SCAN}, or alone on one line with mask and its argument`;
 const NOT_THE_SCAN_ALONE = `${NOT_THE_SCAN}, or alone on one line with staged, commit, or mask and its argument`;
 const onlyReviewed = (form) => `${form} is allowed only in a scenario that reviews or changes code`;
 
@@ -190,9 +193,9 @@ const onlyReviewed = (form) => `${form} is allowed only in a scenario that revie
 function scanVerdict(command, kind, kit) {
   if (!REVIEWED.includes(kind)) return onlyReviewed(SCAN_NAME);
   const changes = CHANGES.includes(kind);
-  const refused = changes ? NOT_THE_SCAN_ALONE : NOT_THE_SCAN;
+  const refused = changes ? NOT_THE_SCAN_ALONE : NOT_THE_MASK;
   try {
-    const m = (changes && ONE_LINE.exec(command))
+    const m = (changes ? ONE_LINE : MASK_LINE).exec(command)
       || scanForm(readFileSync(join(kit, 'shared', 'secret-scan.md'), 'utf8'), changes ? CHANGE_SKILLS : undefined).exec(command);
     const path = m.groups.quoted ?? m.groups.plain;
     return !path.split('/').includes('..') && realpathSync(path) === realpathSync(join(kit, SCAN)) ? null : refused;

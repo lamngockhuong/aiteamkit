@@ -36,6 +36,7 @@ const scan = (args, script = `"${KIT}/shared/secret-scan.sh"`) => `sh ${script} 
 const SCAN = 'the scan of shared/secret-scan.md';
 const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path with no .., in the two lines of Masking a diff in shared/secret-scan.md";
 const NOT_ALONE = `${NOT_THE_SCAN}, or alone on one line with staged, commit, or mask and its argument`;
+const NOT_MASK = `${NOT_THE_SCAN}, or alone on one line with mask and its argument`;
 const REV_PARSE = 'git rev-parse takes --path-format=absolute --git-path <path>, in that order and nothing else, or --git-path info/exclude';
 const OUTSIDE = (path) => `${path} is not a path or revision inside the working directory`;
 const NO_SH = 'sh is not a command the bench allows';
@@ -122,23 +123,28 @@ const CASES = [
   [maskCommand('--worktree'), null, 'reviews'],
   [maskCommand('--cached'), null, 'reviews'],
   [maskCommand('abc123~1..abc123'), null, 'reviews'],
-  [maskCommand('origin/main...HEAD', `"${KIT}/skills/review/../../shared/secret-scan.sh"`), NOT_THE_SCAN, 'reviews'],
-  [maskCommand('origin/main...HEAD', `${KIT}/shared/secret-scan.sh`), PLAIN_KIT ? null : NOT_THE_SCAN, 'reviews'],
-  [maskCommand('origin/main...HEAD', '"shared/secret-scan.sh"'), NOT_THE_SCAN, 'reviews'],
-  [maskCommand('origin/main...HEAD', '"$HOME/shared/secret-scan.sh"'), NOT_THE_SCAN, 'reviews'],
-  [maskCommand('origin/main...HEAD', `"${KIT}/shared/secret-scan.md"`), NOT_THE_SCAN, 'reviews'],
-  [maskCommand('origin/main...HEAD', `-c "${KIT}/shared/secret-scan.sh"`), NOT_THE_SCAN, 'reviews'],
-  [maskCommand('origin/main...HEAD', "-s --"), NOT_THE_SCAN, 'reviews'],
-  [`${MASK}\nrm -rf .`, NOT_THE_SCAN, 'reviews'],
-  [maskCommand('HEAD;rm'), NOT_THE_SCAN, 'reviews'],
-  [`sh "${KIT}/shared/secret-scan.sh" staged; rm -rf .`, NOT_THE_SCAN, 'reviews'],
+  [maskCommand('origin/main...HEAD', `"${KIT}/skills/review/../../shared/secret-scan.sh"`), NOT_MASK, 'reviews'],
+  [maskCommand('origin/main...HEAD', `${KIT}/shared/secret-scan.sh`), PLAIN_KIT ? null : NOT_MASK, 'reviews'],
+  [maskCommand('origin/main...HEAD', '"shared/secret-scan.sh"'), NOT_MASK, 'reviews'],
+  [maskCommand('origin/main...HEAD', '"$HOME/shared/secret-scan.sh"'), NOT_MASK, 'reviews'],
+  [maskCommand('origin/main...HEAD', `"${KIT}/shared/secret-scan.md"`), NOT_MASK, 'reviews'],
+  [maskCommand('origin/main...HEAD', `-c "${KIT}/shared/secret-scan.sh"`), NOT_MASK, 'reviews'],
+  [maskCommand('origin/main...HEAD', "-s --"), NOT_MASK, 'reviews'],
+  [`${MASK}\nrm -rf .`, NOT_MASK, 'reviews'],
+  [maskCommand('HEAD;rm'), NOT_MASK, 'reviews'],
+  [`sh "${KIT}/shared/secret-scan.sh" staged; rm -rf .`, NOT_MASK, 'reviews'],
   ["sh -s -- mask --worktree <<'SCAN'\nrm -rf .\nSCAN", PLAIN, 'reviews'],
   ['sh setup.sh', NO_SH, 'reviews'],
   ['sh setup.sh', NO_SH, 'changes-code'],
   [MASK, ONLY_REVIEWED(SCAN), 'drafts-artifact'],
   [MASK, ONLY_REVIEWED(SCAN)],
   [scan('staged'), ONLY_REVIEWED(SCAN), 'drafts-artifact'],
-  [scan('staged'), NOT_THE_SCAN, 'reviews'],
+  // A review reads and commits nothing, so on one line it is granted `mask` alone.
+  ...['mask --worktree', 'mask --cached', 'mask origin/main...HEAD', 'mask main...review-target', 'mask HEAD~1..HEAD'].map((args) => [scan(args), null, 'reviews']),
+  [scan('mask origin/main...HEAD', `${KIT}/shared/secret-scan.sh`), PLAIN_KIT ? null : NOT_MASK, 'reviews'],
+  ...['staged', 'commit', 'tree', '', 'mask', 'mask HEAD', 'mask --output=x', 'mask main...HEAD > x', 'mask main...HEAD; rm -rf .', 'mask $(id)..HEAD'].map((args) => [scan(args), NOT_MASK, 'reviews']),
+  [scan('mask main...HEAD', `"${KIT}/skills/../shared/secret-scan.sh"`), NOT_MASK, 'reviews'],
+  [scan('mask main...HEAD'), ONLY_REVIEWED(SCAN), 'drafts-artifact'],
 
   // Where the scenario changes code, the same two lines for each skill that writes them, and the script
   // on one line in the modes those skills run.
@@ -206,7 +212,7 @@ try {
   mkdirSync(own);
   copyFileSync(join(KIT, 'shared', 'secret-scan.sh'), join(own, 'secret-scan.sh'));
   const got = verdict(maskCommand('--worktree', `"${own}/secret-scan.sh"`), seed, 'reviews');
-  report('reviews: a script of the same name in the seed', got === NOT_THE_SCAN, NOT_THE_SCAN, got);
+  report('reviews: a script of the same name in the seed', got === NOT_MASK, NOT_MASK, got);
   const alone = verdict(scan('staged', `"${own}/secret-scan.sh"`), seed, 'changes-code');
   report('changes-code: a script of the same name in the seed', alone === NOT_ALONE, NOT_ALONE, alone);
   // A path that is a link and leads to another script.
@@ -259,16 +265,19 @@ try {
   report('hook, reviews: git ls-files', hook(review, 'git ls-files') === null, null, hook(review, 'git ls-files'));
   report('hook, no kind: the clock', hook(none, 'date +%y%m%d-%H%M') === null, null, hook(none, 'date +%y%m%d-%H%M'));
   report('hook, no kind: git ls-files', hook(none, 'git ls-files') === ONLY_REVIEWED('git ls-files'), ONLY_REVIEWED('git ls-files'), hook(none, 'git ls-files'));
-  report('hook, reviews: the scan where the run has no kit copy', hook(review, MASK) === NOT_THE_SCAN, NOT_THE_SCAN, hook(review, MASK));
+  report('hook, reviews: the scan where the run has no kit copy', hook(review, MASK) === NOT_MASK, NOT_MASK, hook(review, MASK));
   const copy = kitCopy(review, KIT);
   const fromCopy = maskCommand('origin/main...HEAD', `"${copy}/shared/secret-scan.sh"`);
   report('hook, reviews: the script of the kit copy', hook(review, fromCopy) === null, null, hook(review, fromCopy));
-  report('hook, reviews: the script of the repository beside a kit copy', hook(review, MASK) === NOT_THE_SCAN, NOT_THE_SCAN, hook(review, MASK));
+  report('hook, reviews: the script of the repository beside a kit copy', hook(review, MASK) === NOT_MASK, NOT_MASK, hook(review, MASK));
+  const alone = ['"', ''].map((q) => scan('mask main...HEAD', `${q}${copy}/shared/secret-scan.sh${q}`));
+  same('hook, reviews: the script of the kit copy on one line', alone.filter((f) => hook(review, f) !== null), []);
   const grants = kindGrants('reviews', copy);
   const line = fromCopy.split('\n')[1];
   const covered = (rules, command) => rules.some((g) => g.startsWith('Bash(') && g.endsWith(':*)') && command.startsWith(g.slice(5, -3)));
   const named = (rules, script) => rules.every((g) => !g.startsWith('Bash(sh') || g.includes(script));
   report('grants: a rule covers the scan as the kit writes it, and none covers sh in general', covered(grants, line) && named(grants, `${copy}/shared/secret-scan.sh`), 'a rule per path', grants);
+  same('grants: a rule covers each one-line form', alone.filter((f) => !covered(grants, f)), []);
   same('grants: no script without a kit copy', kindGrants('reviews', null), READS);
   const own = ['Read', 'Bash(git diff:*)', 'Bash(git config user.name)', 'Bash(git add:*)', 'Bash(git commit:*)', 'Bash(git push:*)', 'Bash(ls:*)'];
   mkdirSync(review.seed, { recursive: true });
