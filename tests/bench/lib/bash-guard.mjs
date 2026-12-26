@@ -30,7 +30,7 @@ const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '
 const SCAN = join('shared', 'secret-scan.sh');
 const REVIEWS = 'reviews';
 // The kinds whose scenarios change code and end in a commit, and with them every kind that runs a review.
-const CHANGES = ['changes-code', 'chain'];
+export const CHANGES = ['changes-code', 'chain'];
 const REVIEWED = [REVIEWS, ...CHANGES];
 
 // Splits a command into words the way a shell would for plain words and quotes, and refuses every
@@ -74,6 +74,8 @@ const SHAPES = {
   'git show': { flags: ['--stat', '--shortstat', '--name-only', '--name-status', '-p', '--patch', '--no-color', '--oneline', '--summary', '-s', '--no-patch'], valued: ['--format', '--pretty'], max: 99 },
   'git blame': { flags: ['-w', '-s', '-e', '--porcelain', '-c'], valued: ['-L'], max: 3 },
   'git branch': { flags: ['--show-current', '-a', '--all', '-v', '-vv', '--list', '-r', '--remotes', '--merged', '--no-merged'], max: 2 },
+  // commitScanCheck in checks.mjs reads `git add` as the one way to stage and a commit as taking only
+  // what is staged; a form added here that stages otherwise has to be read there too.
   'git add': { flags: ['-A', '--all', '-u', '--update', '-v', '--verbose'], max: 99 },
   'git commit': { flags: ['-q', '--quiet', '--allow-empty'], valued: ['-m', '--message'], message: true, max: 0 },
   'git push': { flags: [], words: ['origin', 'main', 'HEAD'], max: 2 },

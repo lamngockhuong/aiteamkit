@@ -85,6 +85,12 @@ both arms `git ls-files` was refused too, and `date +%H:%M`, so the times in a t
 Do not compare the cost, the turns or the commits of a result from before that change with one from
 after it. The dry run's worst case still reads older results and may be too low.
 
+A result kept up to 2026-12-26, `261226-0957` and `261226-0958` the last of them, was not held to two
+checks the kit arm has since, in the same kinds of scenario. The gate `commit-scan` fails a run with a
+commit that follows no clean staged scan, so the kit arm can lose a gate it would have held before: do
+not compare how often the coded gates held across that date. `record-names` is a measure beside the
+other checks and moves no gate. The bare arm is held to neither, so its figures still compare.
+
 ## Trying them
 
 One run of the bare arm on each, to see whether they are hard at all. The first command is free and

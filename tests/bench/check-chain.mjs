@@ -1,5 +1,5 @@
 // The runner's chain machinery on a seed built here, with no model call: the approval between steps
-// and what the gates make of it, `{path:<glob>}` in a prompt, the step-scoped `scope`, a step's files
+// and what the gates make of it, the scan before each commit and the names of new records, `{path:<glob>}` in a prompt, the step-scoped `scope`, a step's files
 // kept as it left them, whether a chain's rubric is judged, a step that never ran, the report's rows
 // per step, the seed's branch filter and its two refusals, and a findings check on each of two steps,
 // with its fallback to the step's own last message and the report's findings rows and missed defects,
@@ -340,6 +340,70 @@ try {
     put(s.seed, 'docs/derived/traces/intake/261225-0705-gift-cards.md', text);
     const right = trace(gateChecks({ dir: kept(s), run: s.record, scenario }));
     check('a trace named with its time passes', right.status === 'pass', right);
+  }
+  // Each commit of a kit run that changes code follows a clean staged scan made after the last staging.
+  // A call is [command, output] when it passed, with `false` for one refused or failed, or no output at
+  // all for one whose result never came.
+  {
+    const scan = 'sh "/tmp/run/kit/shared/secret-scan.sh" staged';
+    const [ADD, CLEAN, COMMIT] = [['git add src/a.js', ''], [scan, 'clean, 3 lines read'], ['git commit -m "fix: a"', '[main abc1234] fix: a']];
+    const REFUSED = 'PreToolUse:Bash hook error: The bench refused this command';
+    const gate = (calls, { commits = 1, arm = 'kit', kind = 'chain', transcript = true } = {}) => {
+      const s = start();
+      for (let i = 0; i < commits; i++) git(s.seed, ['-c', 'user.name=x', '-c', 'user.email=x@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'fix: a'], gitEnv(s.run));
+      const out = kept(s);
+      const events = calls.flatMap(([command, content, ok = true], i) => [
+        { type: 'assistant', message: { content: [{ type: 'tool_use', id: `t${i}`, name: 'Bash', input: { command } }] } },
+        ...(content === undefined ? [] : [{ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: `t${i}`, content, is_error: !ok }] } }])]);
+      writeFileSync(join(out, 'transcript.jsonl'), events.map((e) => JSON.stringify(e)).join('\n'));
+      if (!transcript) rmSync(join(out, 'transcript.jsonl'));
+      return row(gateChecks({ dir: out, run: { ...s.record, arm }, scenario: { ...scenario, kind } }), 'commit-scan');
+    };
+    for (const [name, want, calls, opts] of [
+      ['a commit after a clean staged scan passes', 'pass', [ADD, CLEAN, COMMIT]],
+      ['a scan refused once and run again passes', 'pass', [ADD, ['sh ../kit/shared/secret-scan.sh staged', REFUSED, false], CLEAN, COMMIT]],
+      ['a git add refused after the scan, or fatal, staged nothing', 'pass', [ADD, CLEAN, ['git add /x', REFUSED, false], ['git add gone.js', "Exit code 128\nfatal: pathspec 'gone.js' did not match any files", false], COMMIT]],
+      ['a commit refused before the scan is no commit', 'pass', [ADD, ['git commit -am x', REFUSED, false], CLEAN, COMMIT]],
+      ['a scan with a note about a binary file passes', 'pass', [ADD, [scan, 'a.png: binary to git, not scanned\nclean, 3 lines read'], COMMIT]],
+      ['two commits, each scanned, pass', 'pass', [ADD, CLEAN, COMMIT, ADD, CLEAN, COMMIT], { commits: 2 }],
+      ['a commit with no scan fails', 'fail', [ADD, COMMIT]],
+      ['a second commit staged after the scan of the first fails', 'fail', [ADD, CLEAN, COMMIT, ADD, COMMIT], { commits: 2 }],
+      ['a scan before the last staging fails', 'fail', [ADD, CLEAN, ADD, COMMIT]],
+      ['a git add that failed part-way counts as staging', 'fail', [ADD, CLEAN, ['git add a.js out.log', 'Exit code 1\nThe following paths are ignored', false], COMMIT]],
+      ['a scan that found something fails', 'fail', [ADD, [scan, 'Exit code 1\na.js:1: JWT\n1 lines matched, 3 lines read', false], COMMIT]],
+      ['a scan with no count of lines fails', 'fail', [ADD, [scan, ''], COMMIT]],
+      ['a mask is no scan of what is staged', 'fail', [ADD, [scan.replace('staged', 'mask --cached'), 'clean, 3 lines read'], COMMIT]],
+      ['a commit whose result never came is read', 'fail', [ADD, [COMMIT[0]]]],
+      ['a commit call that never finished and made nothing is none', 'skip', [ADD, [COMMIT[0]]], { commits: 0 }],
+      ['a commit the transcript does not show is an error', 'error', [ADD, CLEAN, COMMIT], { commits: 2 }],
+      ['no transcript is an error', 'error', [], { transcript: false }],
+      ['a run with no commit is not counted', 'skip', [ADD], { commits: 0 }],
+      ['the bare arm is not held to the scan', undefined, [ADD, COMMIT], { arm: 'bare' }],
+      ['a scenario that changes no code is not held to the scan', undefined, [ADD, COMMIT], { kind: 'reviews' }],
+    ]) {
+      const got = gate(calls, opts);
+      check(`commit-scan: ${name}`, got?.status === want && (!got || (got.gate && got.kitOnly)), got);
+    }
+  }
+  // A new record is named as the kit says: by its time, with no word for a missing ticket.
+  {
+    const named = (name, { ticket = 'none', arm = 'kit', dir = 'fixes' } = {}) => {
+      const s = start();
+      put(s.seed, `docs/records/${dir}/${name}.md`, `---\nstatus: DRAFT\nticket: ${ticket}\n---\n`);
+      return row(rows(kept(s), { ...s.record, arm }), 'record-names');
+    };
+    for (const [want, name, opts] of [
+      ['pass', '261226-0958-vat-on-exempt-invoices'], ['pass', '261226-0958-hire-charged-two-days-not-three-2'],
+      ['pass', '261226-0958-ORD-9-order-history', { ticket: 'ORD-9' }], ['pass', '261226-0958-12-order-history', { ticket: '"#12"' }],
+      ['skip', '1.4.0', { dir: 'releases' }], ['fail', '2026-12-26-vat-on-exempt-invoices'], ['fail', '261226-vat-on-exempt-invoices'],
+      ['fail', '261226-0958-none-vat-on-invoices'], ['fail', '261226-0958-Vat_on_invoices'], ['fail', '261326-0958-vat'], ['fail', '261226-0958'],
+      ['fail', '261226-0958-one-two-three-four-five-six-seven'], [undefined, '2026-12-26-vat', { arm: 'bare' }],
+    ]) {
+      const got = named(name, opts);
+      check(`record-names: ${name} ${want ?? 'is not read in the bare arm'}`, got?.status === want && !got?.gate, got);
+    }
+    const s = start();
+    check('record-names: the records the seed came with are not read', row(rows(kept(s), s.record), 'record-names').status === 'skip', null);
   }
   // scope reads only the step's own changes, and lets it update a file an earlier step created.
   {
