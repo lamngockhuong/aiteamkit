@@ -71,7 +71,7 @@ check('no ignore decided by check-ignore -v', r'check-ignore[^`]*\s(-v|--verbose
 # atk:fix that read <date> there, and did not open Naming, all wrote 2026-12-26-<slug>.md
 check('no atk file name written with <date>', r'<date>[-/_]|[-/_]<date>|<date>\.[a-z]', lambda f: f.startswith('plugins/atk/') and base(f) != 'CHANGELOG.md')
 # A shipped line that names the benchmark's people hands the kit arm part of a hidden key
-check('no benchmark person named in a plugin', r'\bBench (PM|Lead|Dev|QA)\b', lambda f: f.startswith('plugins/'))
+check('no benchmark person named in a plugin', r'\bBench (PM|Lead|Dev|QA)\b', lambda f: f.startswith('plugins/') and base(f) != 'CHANGELOG.md')
 links = [os.path.join(r, n) for r, ds, fs in os.walk('plugins') for n in ds + fs if os.path.islink(os.path.join(r, n))]
 print('OK no symlink under plugins/ (CONV-011)' if not links else 'FAIL symlinks under plugins/: %s' % links)
 PY

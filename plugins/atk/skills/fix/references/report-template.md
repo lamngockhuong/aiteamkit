@@ -229,8 +229,8 @@ list section 7 draws from, and the first thing a reviewer will check against the
 Anything found during the investigation and deliberately not done: the second bug, the refactor the
 file needs, the missing test elsewhere. One line each, with enough detail to become a ticket.
 
-Step 5 of `shared/finalize-steps.md` offers these lines, and the `SHOULD FIX` findings section 6b
-carries forward, as issues, and ends each line with the result it writes back.
+Step 5 of `shared/finalize-steps.md` offers these lines, the questions to a named person left out, and
+the `SHOULD FIX` findings section 6b carries forward, as issues, and ends each line with the result it writes back.
 
 A reference document the fix owed and could not move goes here as the one line
 `shared/finalize-steps.md` asks for: what is stale, and who will fix it. Step 6 writes this section

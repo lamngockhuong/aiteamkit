@@ -162,8 +162,8 @@ Split the work per `references/commit-craft.md`, which also holds what the body 
 subject says what changed; the body says why, and names the evidence: the failure that is gone, the
 requirement met, the check that ran. Never name the tool that produced the change.
 
-Each commit is scanned, not only the first: after the last `git add` of a commit, and before it, run
-the `staged` scan of step 2 again. A scan covers what was staged when it ran, so a part staged after
+Each commit is scanned, not only the first: where anything was staged since the last scan, run the
+`staged` scan of step 2 again before the commit. A scan covers what was staged when it ran, so a part staged after
 it has been read by nobody.
 
 Never commit onto the default branch, and check the current branch name against the rule just
@@ -257,7 +257,7 @@ ticket, per `shared/finalize-steps.md`.
 ## Definition of done
 
 - [ ] The diff was read before anything was staged, and unrelated edits were left alone.
-- [ ] What is staged was scanned, and a hit stopped the run rather than being reported and committed.
+- [ ] What each commit staged was scanned, and a hit stopped the run rather than being reported and committed.
 - [ ] The commit convention came from the project, and the source was named. Where the document and
       the history disagreed, the document decided and the conflict was reported.
 - [ ] Nothing was committed onto the default branch, and a branch name that does not match the
