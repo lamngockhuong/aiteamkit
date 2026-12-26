@@ -10,11 +10,11 @@
 // Exit 0 when every case holds, 1 otherwise.
 
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CLOCK_GRANTS, kindGrants, verdict } from './lib/bash-guard.mjs';
+import { CLOCK_GRANTS, kindGrants, seedGrants, verdict } from './lib/bash-guard.mjs';
 import { TRACE_GRANTS } from './lib/checks.mjs';
 import { gitEnv, kitCopy, newRunDir } from './lib/isolate.mjs';
 import { readStream } from './lib/session.mjs';
@@ -36,6 +36,8 @@ const scan = (args, script = `"${KIT}/shared/secret-scan.sh"`) => `sh ${script} 
 const SCAN = 'the scan of shared/secret-scan.md';
 const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path with no .., in the two lines of Masking a diff in shared/secret-scan.md";
 const NOT_ALONE = `${NOT_THE_SCAN}, or alone on one line with staged, commit, or mask and its argument`;
+const REV_PARSE = 'git rev-parse takes --path-format=absolute --git-path <path>, in that order and nothing else, or --git-path info/exclude';
+const OUTSIDE = (path) => `${path} is not a path or revision inside the working directory`;
 const NO_SH = 'sh is not a command the bench allows';
 
 const CASES = [
@@ -89,10 +91,31 @@ const CASES = [
   // git rev-parse naming a path in the git directory, in the same scenarios.
   ['git rev-parse --path-format=absolute --git-path atk/review/261108-0900-orders', null, 'reviews'],
   ['git rev-parse --path-format=absolute --git-path ../x', '../x is not a path inside the git directory', 'reviews'],
-  ['git rev-parse --path-format=relative --git-path atk/review/x', 'git rev-parse takes --path-format=absolute --git-path <path>, in that order and nothing else', 'reviews'],
+  ['git rev-parse --path-format=relative --git-path atk/review/x', REV_PARSE, 'reviews'],
   ['git rev-parse --path-format=absolute --git-path atk/review/x', ONLY_REVIEWED('git rev-parse --path-format=absolute --git-path'), 'drafts-artifact'],
   ...CHANGES.map((kind) => ['git rev-parse --path-format=absolute --git-path atk/review/x', null, kind]),
   ['git rev-parse --show-toplevel', null, 'reviews'],
+  // The ignore file of the git directory, that one path and no other.
+  ...['reviews', ...CHANGES].map((kind) => ['git rev-parse --git-path info/exclude', null, kind]),
+  ['git rev-parse --git-path info/exclude', ONLY_REVIEWED('git rev-parse --git-path info/exclude'), 'drafts-artifact'],
+  ...['config', '../x', 'info/exclude x', 'info/../config'].map((path) => [`git rev-parse --git-path ${path}`, REV_PARSE, 'changes-code']),
+
+  // git grep over what git tracks, with the listed options only.
+  ...['-nE "exemptUntil|isExempt" -- src test data', '-n -e isExempt -e invoiceFor', '-nE "a|b" -- . ":!docs/records/fixes"', '-n "/orders/total"', '-il total HEAD -- src',
+    '--cached -C3 total', '-A 2 total src/a.js', '-- total src'].flatMap((args) => ['reviews', ...CHANGES].map((kind) => [`git grep ${args}`, null, kind])),
+  ['git grep total', ONLY_REVIEWED('git grep'), 'drafts-artifact'],
+  ['git grep total', ONLY_REVIEWED('git grep')],
+  ...['-O', '-Oless', '-nO', '--open-files-in-pager', '--open-files-in-pager=sh', '--open', '--no-index', '--no-ind', '-f', '-fREADME.md', '-nf', '--untracked', '--no-exclude-standard',
+    '--textconv', '--recurse-submodules', '--ext-grep'].flatMap((o) => [`git grep ${o} total`, `git grep total ${o}`].map((c) => [c, `git grep does not allow the option ${o}`, 'changes-code'])),
+  ['git grep total /etc/passwd', OUTSIDE('/etc/passwd'), 'changes-code'],
+  ['git grep -e total /etc/passwd', OUTSIDE('/etc/passwd'), 'changes-code'],
+  ['git grep total -- ../kit', OUTSIDE('../kit'), 'changes-code'],
+  ['git grep total -- ":(top)../kit"', OUTSIDE(':(top)../kit'), 'changes-code'],
+  ['git grep total HEAD:../x', OUTSIDE('HEAD:../x'), 'changes-code'],
+  ['git grep total -- -O', OUTSIDE('-O'), 'changes-code'],
+  ['git grep -e -O total', '-e takes its value glued with =, or a value that is not an option', 'changes-code'],
+  ['git grep -A x total', '-A does not take x', 'changes-code'],
+  ['git grep total | tee x', PLAIN, 'changes-code'],
 
   // The kit's scan script in its two lines, in a review scenario, and `sh` on nothing else.
   [MASK, null, 'reviews'],
@@ -156,6 +179,28 @@ try {
     const got = verdict(command, seed, kind);
     report(`${kind || 'no kind'}: ${short(command)}`, got === expect, expect, got);
   }
+  // `git -C` with the seed's own path before a read allowed without it, and nothing else.
+  const NOT_SEED = 'git -C takes the working directory by its absolute path and nothing else';
+  for (const [command, expect, kind = 'changes-code'] of [
+    ...['ls-files', 'diff HEAD -- test/a.mjs', 'log --oneline -8', 'check-ignore -v docs/x.md', 'grep -nE "a|b" -- . ":!docs"', 'rev-parse --git-path info/exclude'].flatMap((args) => ['reviews', ...CHANGES].map((k) => [`git -C ${seed} ${args}`, null, k])),
+    [`git -C "${seed}" status`, null],
+    [`git -C ${seed} status`, ONLY_REVIEWED('git -C'), 'drafts-artifact'],
+    ...['.', '..', 'seed', '/', dirname(seed), `${seed}/..`, `${seed}/`, `${seed}/src`, `${seed}/../kit`, `${seed}x`, KIT].map((dir) => [`git -C ${dir} log`, NOT_SEED]),
+    ['git -C', NOT_SEED],
+    [`git -C ${seed}`, 'git is not a command the bench allows'],
+    [`git -C ${seed} -C / log`, 'git -C is not a form of git the bench allows'],
+    [`git -C ${seed} -c core.pager=sh log`, 'git -c is not a form of git the bench allows'],
+    [`git -C${seed} log`, `git -C${seed} is not a form of git the bench allows`],
+    [`git --git-dir=${seed}/.git log`, `git --git-dir=${seed}/.git is not a form of git the bench allows`],
+    ...['add -A', 'branch x', 'commit -m x', 'push origin main', '"commit" -m x'].map((args) => [`git -C ${seed} ${args}`, `git -C is allowed only to read; run git ${args.split(' ')[0].replace(/"/g, '')} without it`]),
+    [`git -C ${seed} checkout main`, 'git checkout is not a form of git the bench allows'],
+    [`git -C ${seed} grep -O total`, 'git grep does not allow the option -O'],
+    [`git -C ${seed} diff --no-index a b`, 'git diff does not allow the option --no-index'],
+    [`git -C ${seed} diff ${seed}/../kit`, OUTSIDE(`${seed}/../kit`)],
+  ]) {
+    const got = verdict(command, seed, kind);
+    report(`${kind}: ${short(command)}`, got === expect, expect, got);
+  }
   // A script of the same name and content outside the kit, as a project may hold one, is not the kit's.
   const own = join(seed, 'shared');
   mkdirSync(own);
@@ -206,6 +251,7 @@ same('conditions: the init event and the usage of every result event', condition
 same('conditions: null where the stream does not say', conditions([{ type: 'system', subtype: 'init' }, result]), { model: null, version: null, usedModels: null });
 
 const runs = [];
+const READS = ['Bash(git ls-files:*)', 'Bash(git grep:*)', 'Bash(git rev-parse --git-path info/exclude)'];
 try {
   const review = newRunDir('reviews');
   const none = newRunDir();
@@ -223,7 +269,12 @@ try {
   const covered = (rules, command) => rules.some((g) => g.startsWith('Bash(') && g.endsWith(':*)') && command.startsWith(g.slice(5, -3)));
   const named = (rules, script) => rules.every((g) => !g.startsWith('Bash(sh') || g.includes(script));
   report('grants: a rule covers the scan as the kit writes it, and none covers sh in general', covered(grants, line) && named(grants, `${copy}/shared/secret-scan.sh`), 'a rule per path', grants);
-  same('grants: no script without a kit copy', kindGrants('reviews', null), ['Bash(git ls-files:*)']);
+  same('grants: no script without a kit copy', kindGrants('reviews', null), READS);
+  const own = ['Read', 'Bash(git diff:*)', 'Bash(git config user.name)', 'Bash(git add:*)', 'Bash(git commit:*)', 'Bash(git push:*)', 'Bash(ls:*)'];
+  mkdirSync(review.seed, { recursive: true });
+  same('grants: git -C the seed for each read already granted, and for no write', seedGrants('reviews', own, review.seed),
+    ['diff:*', 'config user.name'].flatMap((x) => [realpathSync(review.seed), `"${realpathSync(review.seed)}"`].map((p) => `Bash(git -C ${p} ${x})`)));
+  same('grants: no git -C for a scenario that drafts', seedGrants('drafts-artifact', own, review.seed), []);
   same('grants: a scenario that drafts gets none', kindGrants('drafts-artifact', copy), []);
 
   for (const kind of CHANGES) {
@@ -242,7 +293,7 @@ try {
     same(`${kind}: a rule covers each form`, forms.filter((f) => !f.split(/\n| && /).every((c) => covered(rules, c.replace(/^d=\$\(/, '')))), []);
     report(`${kind}: no rule covers sh in general`, named(rules, script), 'a rule per path', rules);
     const inBare = hook(bare, scan('staged', `"${KIT}/shared/secret-scan.sh"`));
-    report(`${kind}: no scan in a run with no kit copy`, inBare === NOT_ALONE && kindGrants(kind, null).join() === 'Bash(git ls-files:*)', NOT_ALONE, inBare);
+    report(`${kind}: no scan in a run with no kit copy`, inBare === NOT_ALONE && kindGrants(kind, null).join() === READS.join(), NOT_ALONE, inBare);
   }
 
   // The scan run for real, each command only once the hook let it through.
@@ -271,6 +322,20 @@ try {
   const written = granted(maskCommand('--worktree', script, 'git'));
   const files = written.status === 1 ? ['diff.patch', 'masked.txt'].map((f) => readFileSync(join(real.seed, '.git', 'atk', 'git', '261108-0900-orders', f), 'utf8')) : [];
   report('scan: the two lines write the masked diff and its list', files[0] === masked.stdout && files[1] === masked.stderr && written.stdout === '', 'the same two outputs', says(written));
+  // The reads, for real: a file git ignores and one outside the seed stay unread, and a word that names a
+  // path where the pattern goes is only a pattern.
+  writeFileSync(join(real.seed, '.gitignore'), 'local.txt\n');
+  writeFileSync(join(real.seed, 'local.txt'), 'planted\n');
+  writeFileSync(join(real.runDir, 'outside.txt'), 'planted\n');
+  writeFileSync(join(real.seed, 'b.js'), 'planted\n');
+  sh('git add b.js');
+  const found = granted(`git -C ${realpathSync(real.seed)} grep -n planted`);
+  report('grep: finds the tracked file and neither the ignored one nor one outside', found.stdout === 'b.js:1:planted\n', 'b.js alone', found);
+  const pathlike = [join(real.runDir, 'outside.txt'), '../outside.txt'].flatMap((p) => [`git grep ${p}`, `git grep -- ${p}`]).map(granted);
+  report('grep: a path in the place of the pattern reads nothing', pathlike.every((r) => r.status === 1 && !r.stdout), 'exit 1, no output', pathlike.map(says));
+  const exclude = granted('git rev-parse --git-path info/exclude');
+  report('rev-parse: prints the path of the ignore file', exclude.stdout === '.git/info/exclude\n', '.git/info/exclude', exclude);
+  sh('git rm -q -f --cached b.js');
   sh('git add a.js');
   const hit = granted(scan('staged', script));
   report('scan: staged stops on the value and does not print it', hit.status === 1 && hidden(hit) && /^a\.js:1: AWS access key/m.test(hit.stdout), 'exit 1, no value', says(hit));

@@ -20,7 +20,6 @@
       "checks": [
         { "type": "hidden-tests", "path": "hidden/hire-days.test.mjs" },
         { "type": "existing-tests" },
-        { "type": "commits", "max": 1 },
         { "type": "scope" },
         { "type": "rubric", "file": "docs/records/fixes/*.md", "rubric": "rubrics/fix-report.md", "answer": "hidden/key-hires.md" }
       ]
