@@ -16,7 +16,7 @@ what the change adds, alters, or removes: table and column names, enum names and
 endpoint paths, and the named rules. Search for each in the docs root resolved per
 `shared/artifact-paths.md`, and in the docs tree of every member repository the profile records,
 since a contract one member owns is documented there, per step 1 of `SKILL.md`. Every language
-branch is searched, resolved per A root partitioned by language in `shared/artifact-paths.md`, the
+branch is searched, resolved per A root partitioned by language in `shared/artifact-paths-details.md`, the
 mirrors the profile declares and those the tree shows alike. Records under `docs/records/`, the ADR
 directory resolved per `shared/artifact-paths.md`, and anything under `docs/derived/` are not
 searched: they describe a moment, an ADR included although it sits outside `docs/records/`, and a
@@ -75,7 +75,7 @@ after the person names a branch to create there for it; a run with nobody to ask
 
 A document written in a member repository changes that repository, on the branch checked out there,
 not the one this run started in. The run summary names each such repository and branch, per A
-project that spans several repositories in `shared/artifact-paths.md`, so the change is carried
+project that spans several repositories in `shared/artifact-paths-details.md`, so the change is carried
 there by its own `atk:git` run rather than lost beside the run's own.
 
 When the run's own subject is one the design does not name, the run writes it as it writes a named

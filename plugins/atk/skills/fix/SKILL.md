@@ -84,8 +84,8 @@ Before step 1, read `.atk/overrides/fix.md` when it exists, per rule 7 of `share
 Then, before anything else, create this run's trace, `<docs root>/derived/traces/fix/<run-id>.md`:
 read the kit's `shared/run-trace.md` and do what it says before the file, at each step, and at the close.
 Then read the newest unfinished progress log of this skill for the same defect and offer to resume
-it, asking first when it looks stale, per Progress log in `shared/artifact-paths.md`. Through the run,
-add an entry to the log each time a hypothesis is proved or ruled out, and for each review round in
+it, asking first when it looks stale, per Taking up an unfinished log in `shared/progress-log.md`. Through the run,
+add an entry to the log, held out of git per Path and masked per What it holds in `shared/progress-log.md`, each time a hypothesis is proved or ruled out, and for each review round in
 step 6.
 
 Under `--findings`, and for a pull request URL or a review report given without it, to ask whether
@@ -124,7 +124,7 @@ the target from the spec or the ticket, and find the costliest part by measuring
 measurement is the captured reproduction.
 
 The step has a ceiling of three hypotheses per defect, counted across the whole run, a resume
-included, per Progress log in `shared/artifact-paths.md`. Past the third the investigation stops
+included, per Taking up an unfinished log in `shared/progress-log.md`. Past the third the investigation stops
 and hands over the four things `references/investigate.md` lists under the ceiling, the last of
 which is the name of the person who has to look. "Needs further investigation" is not a handover:
 rule 1 in `shared/team-roles.md` applies here as everywhere, and an owner is a person.
@@ -225,8 +225,8 @@ left-for-later list that goes into section 9 below, per The sync obligation in
 Write sections 1 to 4b and 9 of the report now: the reviewer is an agent given paths rather than
 this conversation, so the cause and what the fix leaves for later reach it only from a file. The
 draft is the report itself at `DRAFT`, at its path under `## Output` and after the `git check-ignore`
-that section asks for, and its path goes into the progress log as a labelled entry, per Progress log
-in `shared/artifact-paths.md`, so a resume finds it. A draft moved later is re-checked and re-logged
+that section asks for, and its path goes into the progress log as a labelled entry, per Last
+line under What it holds in `shared/progress-log.md`, so a resume finds it. A draft moved later is re-checked and re-logged
 at its new path; a resume that finds it gone rewrites it from the log and says so. Then say what the review will cost, per Calling the review
 in `shared/review-fix-loop.md`, and run the loop that file holds: call `atk:review` on the change,
 giving it the defect and the draft's path as intent, never as a path to review; fix every

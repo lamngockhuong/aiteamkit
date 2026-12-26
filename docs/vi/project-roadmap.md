@@ -52,7 +52,7 @@ Android native trên emulator hoặc điện thoại, xem
 đo khả năng tự động hóa thiết bị trên Cursor và Codex ở #156.
 
 Lớp `plugins/atk/shared/` chứa những gì nếu không gom lại thì phải viết hai mươi lăm lần: từ vựng
-vai trò, quy ước đường dẫn artifact và các adapter tracker, skill nào cũng dẫn tới. Hai mươi file
+vai trò, quy ước đường dẫn artifact và các adapter tracker, skill nào cũng dẫn tới. Các file
 còn lại là giao ước giữa các nhóm nhỏ hơn. `review-checklist.md` là giao ước giữa `convention` và
 `review`. `finalize-steps.md` và `layer-verification.md` dành cho ba skill sửa code,
 `diagram-conventions.md` cho bảy skill có sơ đồ trong artifact. `host-capabilities.md` và
@@ -69,7 +69,9 @@ phép quét giá trị bí mật duy nhất; `secret-scan.md` nói cách chạy 
 theo quy tắc 9.
 `review-fix-loop.md` là vòng review mà `implement`, `fix` và `orchestrate` chạy trên chính thay đổi
 của mình. `run-trace.md` quy định những gì mỗi lần chạy để lại cho `tailor` đọc, còn
-`run-trace-details.md` giữ các trường hợp hiếm.
+`run-trace-details.md` giữ các trường hợp hiếm. `artifact-paths-details.md` cũng giữ các trường hợp
+hiếm, nhưng về nơi đặt artifact. `progress-log.md` quy định log mà `fix`, `verify`, `implement` và
+`orchestrate` dựa vào để làm tiếp một lần chạy dở.
 `device-sessions.md` quy định `verify` và `run-cases` làm gì trên thiết bị khi client là một app.
 `before-after-evidence.md` hướng dẫn `fix`, `verify` và `run-cases` cho thấy hệ thống trước và sau
 một thay đổi. `project-profile.md` mô tả `.atk/profile.md`, file nằm trong dự án đích chứ không nằm

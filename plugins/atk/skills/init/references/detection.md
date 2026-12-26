@@ -84,7 +84,7 @@ Detection then runs once per repository. The package manager, the commands, the 
 the app, and whether the member keeps a docs tree of its own are per repository in the last two
 shapes, and every source path is recorded from the project root, so a citation says which repository
 it came from. A member with its own docs tree gets a line in the profile's `Docs` section, because
-`shared/artifact-paths.md` sends that member's fix reports and verification records there rather than
+A project that spans several repositories in `shared/artifact-paths-details.md` sends that member's fix reports and verification records there rather than
 to the project docs root.
 
 A submodule of a submodule is the inner repository's own business and gets no row here. The parent

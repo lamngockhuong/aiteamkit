@@ -252,7 +252,7 @@ Read the newest earlier report on the same target first, and on a pull request i
 summary: a second review reuses its identifiers, so `B1` stays `B1`. `references/report-format.md` holds
 what a severity change and a missing earlier report do. `atk:plan --review` and `atk:qa --review` read
 their own the same way, and step 1 of `atk:convention` takes its `Convention gaps`;
-`shared/artifact-paths.md` lists every derived kind the kit reads.
+What losing a derived file costs in `shared/artifact-paths-details.md` lists every derived kind the kit reads.
 
 `--out <path>` moves the file. It no longer decides whether one is written.
 

@@ -107,6 +107,8 @@ Vì vậy cả bộ kit phải giữ kỷ luật về độ dài:
 | `plugins/atk/shared/*.md` | Chỉ khi có skill dẫn tới | Ngắn, vì có thể nhiều skill cùng mở |
 | `plugins/atk/shared/run-trace.md` | Ở mọi lần chạy, do hai dòng trace trong workflow của skill nào cũng dẫn tới, trừ khi profile ghi `Run trace: off` | 9.000 byte, do `tests/verify.sh` giữ; trường hợp hiếm và chi phí đã đo nằm ở `run-trace-details.md`, mỗi lần chỉ mở một mục |
 | `plugins/atk/shared/secret-scan.md` | Khi một lần chạy cần quét hoặc che diff; `secret-scan.sh` bên cạnh chỉ để chạy, không đọc | 10.000 byte, do `tests/verify.sh` giữ |
+| `plugins/atk/shared/artifact-paths.md` | Khi một lần chạy có ghi artifact | 15.000 byte, do `tests/verify.sh` giữ; các trường hợp hiếm nằm ở `artifact-paths-details.md`, mỗi lần chỉ mở một mục |
+| `plugins/atk/shared/progress-log.md` | Khi chạy `atk:fix`, `atk:verify`, `atk:implement` và `atk:orchestrate`, bốn skill có ghi progress log; riêng mục Path thì skill nào stage file cũng đọc | 7.000 byte, do `tests/verify.sh` giữ |
 | `.atk/profile.md` | Một lần mỗi lần chạy. Skill cần thông tin dự án thì đọc hết; các skill còn lại chỉ đọc dòng `Run trace` và cột Name của mục Team, thêm dòng `Reading agent model` hoặc `Review agent model` trong mục Team nếu có tạo loại agent tương ứng | Một trang gồm đường dẫn và lệnh, không bao giờ có văn xuôi |
 
 Đi kèm các skill có một agent, `plugins/atk/agents/read-only-reviewer.md`. Claude Code nạp
@@ -144,17 +146,20 @@ là chủ ý. Vì sao quyền chọn model thuộc về team, và vì sao không
 
 ## Lớp `shared/`
 
-Hai mươi sáu file giữ phần nội dung dùng chung, để các skill khỏi phải chép lại. Cả 25 skill đều dẫn
-tới ba file đầu:
+Hai mươi tám file giữ phần nội dung dùng chung, để các skill khỏi phải chép lại. Cả 25 skill đều dẫn
+tới ba file đầu; gặp trường hợp hiếm thì file thứ hai dẫn tiếp sang một file riêng:
 
 - `plugins/atk/shared/team-roles.md`: bảng vai trò và mười quy tắc mà skill nào cũng phải theo.
-- `plugins/atk/shared/artifact-paths.md`: đường dẫn output mặc định của từng skill, đường dẫn đó đổi
-  thế nào khi thư mục docs chia theo ngôn ngữ, artifact nằm ở repository nào khi dự án trải trên
-  nhiều repository, quy tắc đặt tên và front matter.
+- `plugins/atk/shared/artifact-paths.md`: thư mục docs gốc, đường dẫn output mặc định của từng
+  skill, ba nhóm lưu giữ, quy tắc đặt tên, front matter, và file nào được ghi đè.
 - `plugins/atk/shared/ticket-adapters.md`: cách nhận ra tracker và ba kết quả có thể gặp, kể cả
   trường hợp tracker đã cấu hình nhưng không phản hồi; bảng đối chiếu từ vựng; tracker nào lưu ngày
   bắt đầu và kết thúc của sprint; báo cáo ra sao khi tracker không có lịch sử thay đổi của trường;
   và cách tìm trong các issue đang mở trước khi đề nghị tạo issue cho một mục.
+- `plugins/atk/shared/artifact-paths-details.md`: những gì một lần chạy bình thường không cần, mỗi
+  trường hợp một mục: đường dẫn đổi thế nào khi thư mục docs chia theo ngôn ngữ, artifact nằm ở
+  repository nào khi dự án trải trên nhiều repository, xóa một file dẫn xuất thì mất gì, và lý do của
+  các quy tắc. Bảng ở đầu `artifact-paths.md` cho biết gặp trường hợp nào thì mở mục nào.
 
 Có một file mà workflow của skill nào cũng dẫn tới, vì workflow nào cũng mở đầu bằng hai dòng khởi
 động run trace theo quy tắc 10 của `team-roles.md`. Gặp trường hợp hiếm thì file đó dẫn tiếp sang file
@@ -172,8 +177,12 @@ thứ hai:
   được dọn bớt và chỉ khi có người đồng ý), các lý do và chi phí. Bảng trong file ngắn cho biết gặp
   trường hợp nào thì mở mục nào.
 
-Mười chín file tiếp theo không phải quy tắc cho cả kit, mà là giao ước giữa một nhóm skill cụ thể:
+Hai mươi file tiếp theo không phải quy tắc cho cả kit, mà là giao ước giữa một nhóm skill cụ thể:
 
+- `plugins/atk/shared/progress-log.md`: progress log mà `atk:fix`, `atk:verify`, `atk:implement` và
+  `atk:orchestrate` ghi dần trong lúc chạy: đường dẫn và cách giữ log ngoài git, từng dòng ghi gì, khi
+  nào lần chạy sau đề nghị làm tiếp. `atk:git` dẫn tới file này để biết thứ gì không bao giờ được
+  stage; `atk:help` dẫn tới, qua `state-signals.md`, để nhận ra log của một lần chạy đã dừng giữa chừng.
 - `plugins/atk/shared/review-checklist.md`: dự án đặt quy ước của mình ở đâu và tìm theo thứ tự nào;
   định dạng để `atk:convention` ghi một quy tắc và `atk:review` dẫn lại theo ID; dự án đã tự viết
   quy ước thì giữ nguyên cách trình bày của mình; khi review thấy thiếu một quy ước thì báo cáo

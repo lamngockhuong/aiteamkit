@@ -220,7 +220,7 @@ moved to `SUPERSEDED` on its approver's yes, asked once first, and otherwise lis
 ### State and resuming
 
 The run state is a progress log at `<docs root>/derived/orchestrate/<run-id>/progress.md` in the
-coordinator's tree, per Progress log in `shared/artifact-paths.md`. Its `subject:` is the slug of the
+coordinator's tree, per Path and What it holds in `shared/progress-log.md`. Its `subject:` is the slug of the
 run's first proposal record. One entry per job: piece, its base, worktree, branch, state, result
 file, the child skill's progress log, and the review round; the child paths are required, since a child's log
 is invisible from the main tree. While any chain waits, the close writes one `<time> waiting:` entry
@@ -228,7 +228,7 @@ per chain, naming the piece and the person, and leaves the log open so that `atk
 back, as it does while a decision-queue entry is unanswered, per `references/unattended.md`; once
 neither holds, the last line is the newest proposal record's path.
 
-A later run offers Resume, Start fresh, Stop, or Run separately, as Progress log says, and
+A later run offers Resume, Start fresh, Stop, or Run separately, as Taking up an unfinished log in `shared/progress-log.md` says, and
 `--resume` is how a person asks for that offer; a log whose state records `mode: unattended` is
 offered and read per `references/unattended.md`. On Resume it checks every recorded worktree, branch
 and agent, and its own `HEAD` against `branch:`, asks the person about one gone or different, reads

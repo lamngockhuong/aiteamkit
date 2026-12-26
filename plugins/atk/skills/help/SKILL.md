@@ -101,15 +101,15 @@ and only read:
   `shared/project-overrides.md`.
 - **The artifacts.** The docs root and each artifact's path, resolved through
   `shared/artifact-paths.md`, including a root partitioned by language, where the authored branch is
-  the one to read. From each artifact read the front matter block only: `status`, `owner`,
+  the one to read, per A root partitioned by language in `shared/artifact-paths-details.md`. From each artifact read the front matter block only: `status`, `owner`,
   `approver`, `updated`, `ticket`. The body is not needed to know what comes next, with one
   exception: under `Contract: first`, row 1 of `shared/state-signals.md` also reads whether the
   items of each reference document a design names cite the design or its ticket, and the date of the
   last commit touching that document against the design's first commit.
 - **The plans.** The index `plan.md` of each directory under `plans/`, front matter only.
 - **The progress logs.** The first and last line of each `progress.md` under
-  `<docs root>/derived/<skill>/`, for each skill that Progress log names in
-  `shared/artifact-paths.md`. A log has no front matter; those two lines are what row 5 of
+  `<docs root>/derived/<skill>/`, for each skill that
+  `shared/progress-log.md` names. A log has no front matter; those two lines are what row 5 of
   `shared/state-signals.md` reads.
 - **The conventions.** Where the project keeps them, resolved per `shared/review-checklist.md`,
   and whether any are recorded there.

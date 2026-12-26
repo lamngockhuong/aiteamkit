@@ -233,8 +233,8 @@ A parked entry writes `continued on: none` and its reason on a `parked:` line un
 - **The log kept open.** Each provisional or parked entry adds one `<time> waiting:` entry naming the
   entry and its person, as a parked chain does. While any entry is `provisional` or `parked` and
   unanswered, the close writes one `<time> waiting:` entry per such entry and never ends the log on
-  the proposal record's path, so `atk:help` keeps sending the person back to `--resume`, per Progress
-  log in `shared/artifact-paths.md`.
+  the proposal record's path, so `atk:help` keeps sending the person back to `--resume`, per Taking
+  up an unfinished log in `shared/progress-log.md`.
 
 ## Answering the queue
 
@@ -293,7 +293,7 @@ those entries first, each with its person.
 - **Start fresh** is refused until each is accepted, rejected, answered or closed: it would remove the
   provisional branches' worktrees and supersede the queue. The person is told which entries stand in
   the way, and for whom.
-- **Stop** stays as Progress log in `shared/artifact-paths.md` gives it: this run ends and the old
+- **Stop** stays as Taking up an unfinished log in `shared/progress-log.md` gives it: this run ends and the old
   one, still going in another session, is left as it is.
 - **Run separately** leaves the old log open, its queue with it, and starts this run with a
   `<run-id>` of its own.

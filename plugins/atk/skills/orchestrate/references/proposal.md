@@ -37,7 +37,7 @@ run, and the tree is left as it is. A stop between the commit and the switch is 
 ## What it holds
 
 1. **The pieces.** One row each: the input, by ticket key or path where it has one, and otherwise
-   as given, masked by the list a progress log uses, per Progress log in `shared/artifact-paths.md`:
+   as given, masked by the list a progress log uses, per What it holds in `shared/progress-log.md`:
    a secret value, a real person's data, an internal host; its piece ID, `r<n>`, numbered across
    the whole run and never reused by a later record of it; where it stands, and the row of
    `shared/state-signals.md` that said so; its base, branch and worktree, per
@@ -281,8 +281,8 @@ A job is `proposed`, `waiting`, `running`, `needs-person`, `done`, or `failed`. 
 
 - `needs-person`, of a job or of its chain, carries the question and the name of the person it is
   for, or the reason a commit waits. The question is relayed word for word in the session, as the
-  way it ran reports it, per `references/ways-to-run.md`, and written to the run state masked per Progress log in
-  `shared/artifact-paths.md`, the name left unmasked. Who is in the session is asked once, at
+  way it ran reports it, per `references/ways-to-run.md`, and written to the run state masked per What it holds in
+  `shared/progress-log.md`, the name left unmasked. Who is in the session is asked once, at
   the first stop that names a person, and recorded in the run state, never assumed.
 - `parked` is a chain whose question is for a person not in the session: the question stays in the
   run state and is listed at the close with their name, and the other chains go on. Its

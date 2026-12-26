@@ -195,7 +195,8 @@ from the other will put a document in the wrong place. Team says which language 
 prose in. Docs says which branch of a language-partitioned tree is the source the mirrors copy
 from, which is a fact about the directory layout and stays true when a Vietnamese team writes an
 English document. A tree that is not partitioned records that and nothing else;
-`shared/artifact-paths.md` owns what each skill then does with it.
+A root partitioned by language in `shared/artifact-paths-details.md` owns what each skill
+then does with it.
 
 Three entries in Docs change what a skill does rather than where it writes. Beside the kinds table,
 the front-matter map changes what one field is called, and answer lines record what a file already

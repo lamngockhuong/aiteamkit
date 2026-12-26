@@ -19,7 +19,7 @@ An ordinary run needs this file alone. When a case below arises, open its sectio
 A run that writes nothing, `--audit`, `--check` and `--report-only` among them, still writes its
 trace. Wherever a file of the kit says a run writes or changes nothing, the trace and its ignore
 file are the exception it means, and nothing else is: neither is staged, offered for a commit, or
-named as the run's output. A progress log, per `shared/artifact-paths.md`, is a separate file.
+named as the run's output. A progress log, per `shared/progress-log.md`, is a separate file.
 
 ## When it is off
 
@@ -35,8 +35,8 @@ the Team section when the profile is there, and still never mentions the profile
 time the run started, from `date +%y%m%d-%H%M` or PowerShell's `Get-Date -UFormat` with that format,
 never guessed, nor is an event's time; and a kebab-case slug of the subject, six words at most, made
 after the subject was masked. With no subject the slug is the mode, or `run`. A name already taken
-gets `-2`, `-3`, before `.md`. In a project of several repositories, that file says which one holds
-the trace, and the `git` commands below run there.
+gets `-2`, `-3`, before `.md`. With several repositories, the first case of that file's table says
+which one holds the trace, and the `git` commands below run there.
 
 Before its first step, the run does these in order, and stops at the first that fails:
 

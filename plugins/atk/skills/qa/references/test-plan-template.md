@@ -259,7 +259,7 @@ Reading a section reads it the same way.
 ## Reading a section
 
 **Where the master plan is.** `docs/qa/master-test-plan.md`, resolved against the project's docs
-root, per A project that spans several repositories in `shared/artifact-paths.md`, or the location
+root, per A project that spans several repositories in `shared/artifact-paths-details.md`, or the location
 the `Master test plan:` line of `.atk/overrides/qa.md` names for a master plan the team keeps outside
 the repository, per The one line other skills read in `shared/project-overrides.md`, which says who
 reads the line and that it applies only from an approved override. A reader opens an outside one per

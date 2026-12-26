@@ -162,7 +162,7 @@ agents that write no trace of their own are the band 1 reviewer of `atk:review`,
 - **Two lines in every workflow.** Rule 10 of `shared/team-roles.md` alone was tried and was not
   enough: a run reads the skill it runs, and opens a shared file only when the skill sends it there.
 - **Not a progress log.** `atk:fix`, `atk:verify`, `atk:implement` and `atk:orchestrate` keep
-  writing theirs, per Progress log in `shared/artifact-paths.md`, because it holds what a resume
+  writing theirs, per `shared/progress-log.md`, because it holds what a resume
   needs. The trace holds what an analysis needs: which steps ran, who waited for whom, where a
   ceiling stopped the run. `atk:tailor --feedback` reads one trace or many, and is the only skill
   that judges what a trace means.

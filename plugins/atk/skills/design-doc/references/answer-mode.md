@@ -38,7 +38,7 @@ typed the invocation and answers a later turn brought it, and is named instead.
 ## What it reads
 
 A design under `docs/records/design/`, resolved per `shared/artifact-paths.md` with its language
-branch, and the ADR it links when one was written. Without a path, list the designs at `DRAFT` or
+branch, per A root partitioned by language in `shared/artifact-paths-details.md`, and the ADR it links when one was written. Without a path, list the designs at `DRAFT` or
 `IN REVIEW` and ask which one; a run with nobody to ask lists them and stops. Where there is none,
 say so and stop.
 
@@ -53,7 +53,7 @@ Each check stops or changes the run before a file is touched.
   about in the turn below: the person names the section, and the run records under it.
 - **About another repository.** A design is a project-level record, and the code it cites may sit in
   a member. Before any citation is checked, each cited path is resolved in the repository the
-  design names for it, per A project that spans several repositories in `shared/artifact-paths.md`;
+  design names for it, per A project that spans several repositories in `shared/artifact-paths-details.md`;
   where the design is about another repository altogether, the test of
   `## Is this plan about this repository` in `skills/plan/references/plan-review-mode.md` applies,
   and on positive evidence the run stops there.
