@@ -9,7 +9,9 @@ Cited by `implement` and `fix`, each once its change is written, verified, and t
 Each keeps its own verification step and its own record; where this file says "the record" and "the
 verification", it means the calling skill's. For `orchestrate` they are the implementation record
 the code job wrote into the run directory, or, for an `atk:fix` job whose fix report is already
-committed, the run state, never a committed file; either names the coordinator's review reports.
+committed, the run state; either names the coordinator's review reports. One thing goes from that run
+state into the committed fix report, once the loop has ended: the `SHOULD FIX` findings carried
+forward, per Findings carried forward in `skills/orchestrate/references/proposal.md`.
 The verification is that job's own; each fix job runs Re-verify after each round, below, in its
 place.
 

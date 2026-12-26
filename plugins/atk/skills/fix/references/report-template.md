@@ -180,7 +180,9 @@ or left as a `NIT`. Then one line for the closing read: its report path and coun
 from the two rounds, or that there was nothing to read, or that it did not run and why; its findings
 are listed like a round's, none of them fixed. Then, after a clean loop, the question of running `atk:verify`: what was asked, the answer and who gave it, and whether it ran.
 Under `--no-review`, the one line `shared/review-fix-loop.md` asks for: the fix is
-unreviewed, and who must review it before merge.
+unreviewed, and who must review it before merge. Where `atk:orchestrate` ran the review after this
+report was committed, it adds the `SHOULD FIX` findings carried forward below that line, a change
+allowed after the commit.
 
 ## 6c. Before and after
 

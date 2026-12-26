@@ -1570,7 +1570,11 @@ for f in ['fix', 'implement', 'orchestrate']:
     assert 'The closing read' in ' '.join(open(d + f + '/SKILL.md').read().split()), '%s/SKILL.md does not cite The closing read' % f
 assert 'After the last round' in open(d + 'git/references/pr-body.md').read(), 'git/references/pr-body.md does not place After the last round'
 assert 'left-for-later items and carried-forward findings' in ' '.join(open(d + 'git/SKILL.md').read().split()), 'git/SKILL.md does not offer the leftovers as issues'
-print('OK closing read cited by fix, implement and orchestrate, leftovers offered by git')"
+# A fix report is committed before orchestrate reviews it, and git offers only what the record holds
+for f in ['orchestrate/SKILL.md', '../shared/review-fix-loop.md']:
+    assert 'Findings carried forward in' in ' '.join(open(d + f).read().split()), '%s does not send carried-forward findings to the fix report' % f
+assert '\n## Findings carried forward\n' in open(d + 'orchestrate/references/proposal.md').read(), 'proposal.md of orchestrate lost Findings carried forward'
+print('OK closing read cited by fix, implement and orchestrate, carried-forward findings reach the fix report, leftovers offered by git')"
 
 # The counts docs/flow/skill-lifecycle.md and its mirror give for how one skill names another: each
 # atk:<name> in a SKILL.md other than its own skill and the read-only agent, and the ordered pairs.

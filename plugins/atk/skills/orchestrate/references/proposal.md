@@ -168,6 +168,24 @@ confirmation to the person as a gate, relayed like any other. A large score stop
 file changed, and the chain is `escalated` to the Tech Lead as The ceiling in
 `shared/review-fix-loop.md` escalates: findings that need a design are not a fix job's.
 
+## Findings carried forward
+
+An `atk:fix` job's fix report is committed before its review runs, and the run state is on this
+machine alone. So once the loop on that job has ended, clean or escalated, the closing read included,
+and before the next job of the chain or a piece stacked on this one starts, the coordinator adds each
+`SHOULD FIX` finding the loop carried forward to section 6b of the fix report, below its
+`--no-review` line: the finding's ID, severity and `path:line`, what it says, the reason it was
+carried forward, and the path of the review report. Nothing else in the report changes.
+
+The report alone is then committed in the piece's worktree, as steps 3 and 5 of After a job ends in
+`references/worktrees.md` commit a job's change, and the commit is recorded as the piece's last. It
+is not reviewed: it changes no code. With nothing carried forward there is no edit and no commit. A
+resumed run that finds the loop ended, findings carried forward and no such commit recorded does it
+then, adding only what section 6b does not already hold.
+
+A job with an implementation record needs none of this: its record is not committed, so the findings
+are written into it directly.
+
 ## How far an approval reaches
 
 Approving a record covers each chain up to and including its first job that produces a gating
