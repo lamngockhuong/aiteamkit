@@ -800,6 +800,10 @@ so each plugin's tags stay apart; `separate-pull-requests`, so each plugin gets 
 request of its own; and `last-release-sha`, the `v0.1.0` commit, also tagged `atk-v0.1.0`, so the first
 release after the split has a boundary even though no GitHub release named `atk-v*` exists yet.
 
+`always-update` rebuilds an open release pull request on every push to `main`, even when its notes did
+not change. Both packages write `.release-please-manifest.json`, so without it merging one release
+pull request leaves the other in conflict.
+
 `plugins/atkx` is a second package, tagged `atkx-v<version>`, whose three `plugin.json` files share
 its version. Its state started at `0.0.0` with `"initial-version": "0.0.1"`: release-please treats a
 `0.0.0` package as never released and would have opened its first release at `1.0.0` without that

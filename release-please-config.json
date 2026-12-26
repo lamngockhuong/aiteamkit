@@ -5,6 +5,7 @@
   "include-component-in-tag": true,
   "last-release-sha": "f90acac2562d964bf202917e8ee60be612ab015b",
   "separate-pull-requests": true,
+  "always-update": true,
   "packages": {
     "plugins/atk": {
       "component": "atk",
