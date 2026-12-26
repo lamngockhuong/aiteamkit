@@ -121,7 +121,8 @@ Set `status: IN REVIEW` and name the approver. Do not mark anything `APPROVED` o
 
 ## Output
 
-Written to `docs/records/requirements/<date>-<ticket>-<slug>.md` per `shared/artifact-paths.md`.
+Written to `docs/records/requirements/<YYMMDD-HHMM>-<ticket>-<slug>.md` per `shared/artifact-paths.md`.
+With no ticket, `<ticket>-` is left out, never written as `none`; the slug is six words at most.
 From a design, the screen's component table is the next artifact, and `atk:spec --kind screen`
 writes it. Sections:
 front matter, original request, context and current behavior, user stories with acceptance criteria,
@@ -131,7 +132,9 @@ headings, their order, and the shape of each section are in `references/requirem
 Putting it where the team can see it is `atk:git`, which follows the artifact section of
 `shared/finalize-steps.md`: the branch, the commit, and the judgement about whether this one belongs
 in a pull request for its approver to read. Whether it is committed at all is the persistence group
-it falls into, per `shared/artifact-paths.md`.
+it falls into, per `shared/artifact-paths.md`. Every commit of this run goes through `atk:git`, in a
+later turn too; where that skill is missing, the `staged` scan of `shared/secret-scan.md` runs
+before the commit.
 
 ## Ticket
 

@@ -77,7 +77,7 @@ commit đều ở trên máy, còn mọi việc sau commit thì lần nào cũng
 
 ## Skill này gọi đến skill khác như thế nào
 
-Trong hai mươi lăm file `SKILL.md`, tên của một skill khác được nhắc đến hai trăm bốn mươi lăm lượt,
+Trong hai mươi lăm file `SKILL.md`, tên của một skill khác được nhắc đến hai trăm sáu mươi tám lượt,
 tạo thành một trăm hai mươi bảy cặp có thứ tự. Con số này đếm mọi `atk:<name>`, trừ tên của chính
 skill trong file đó và trừ agent `atk:read-only-reviewer`. Nghe thì như một đồ thị dày đặc, nhưng
 không phải: phần lớn chỉ để vạch ranh giới chứ không phải lời gọi. Quan hệ giữa hai skill có năm

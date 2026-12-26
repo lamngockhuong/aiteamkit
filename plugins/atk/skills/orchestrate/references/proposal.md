@@ -8,7 +8,7 @@ that order. It is a record, in the Record group of `shared/artifact-paths.md`, c
 
 ## Where it goes
 
-`docs/records/orchestration/<date>-<ticket>-<slug>.md`, named per Naming in
+`docs/records/orchestration/<YYMMDD-HHMM>-<ticket>-<slug>.md`, named per Naming in
 `shared/artifact-paths.md`, with `<ticket>` the one ticket when the run carries exactly one and left
 out otherwise. `<slug>` is made from the pieces after they are masked, below, so nothing the mask
 takes out reaches a file name or a branch. Check the path first with `git check-ignore -q <file>`,

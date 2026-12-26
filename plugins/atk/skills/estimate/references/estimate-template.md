@@ -8,10 +8,10 @@ by section.
 
 ## The file
 
-One file, at `docs/records/planning/estimate-<date>-<ticket>.md` per
-`shared/artifact-paths.md`: front matter, a title, the summary line, two numbered sections, then
-the appendix. A section with nothing in it is kept and says why it is empty: a missing heading reads
-as a section the run forgot.
+One file, at `docs/records/planning/estimate-<YYMMDD-HHMM>-<ticket>.md` per
+`shared/artifact-paths.md`, `-<ticket>` left out when there is no ticket: front matter, a title, the
+summary line, two numbered sections, then the appendix. A section with nothing in it is kept and
+says why it is empty: a missing heading reads as a section the run forgot.
 
 ## Front matter
 

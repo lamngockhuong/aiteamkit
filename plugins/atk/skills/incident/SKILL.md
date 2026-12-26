@@ -90,7 +90,7 @@ Actions with no owner do not go in the document.
 
 ## Output
 
-Incident at `docs/records/incidents/<date>-<slug>.md`, runbook at `docs/runbooks/<slug>.md`, per
+Incident at `docs/records/incidents/<YYMMDD-HHMM>-<slug>.md`, runbook at `docs/runbooks/<slug>.md`, per
 `shared/artifact-paths.md`. Sections: front matter, summary, impact, timeline, root cause with
 evidence, detection gap, mitigation, follow-up actions, and lessons. The summary is written per The
 opening summary in `shared/plain-writing.md`, and the prose of the rest follows the same file.
@@ -102,7 +102,9 @@ where detection should have fired.
 Putting it where the team can see it is `atk:git`, which follows the artifact section of
 `shared/finalize-steps.md`: the branch, the commit, and the judgement about whether this one belongs
 in a pull request for its approver to read. Whether it is committed at all is the persistence group
-it falls into, per `shared/artifact-paths.md`.
+it falls into, per `shared/artifact-paths.md`. Every commit of this run goes through `atk:git`, in a
+later turn too; where that skill is missing, the `staged` scan of `shared/secret-scan.md` runs
+before the commit.
 
 ## Ticket
 

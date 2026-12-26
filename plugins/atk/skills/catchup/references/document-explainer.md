@@ -87,7 +87,7 @@ page or heading, since it has no `path:line`.
 
 ### Where it lives, and its name
 
-`docs/derived/catchup/documents/<date>-<slug>.md`, by the naming rule of `shared/artifact-paths.md`.
+`docs/derived/catchup/documents/<YYMMDD-HHMM>-<slug>.md`, by the naming rule of `shared/artifact-paths.md`.
 
 - **The slug** is the kind from the table above, `security-record` or `threat-model` for instance,
   or `document` for anything else, pasted text included. The trace is named `document` from its

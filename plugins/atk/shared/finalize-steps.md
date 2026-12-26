@@ -15,6 +15,13 @@ what is asked for, and what never happens. A skill that has finished its work ha
 `atk:git` rather than running git itself, so there is one road to a commit instead of one per
 skill.
 
+That holds for every commit of the run, whenever it is made: the yes that arrives turns after the
+skill closed, a second commit, a correction of the report alone. The road matters because the secret
+scan is on it, and a later turn that runs `git add` and `git commit` by itself has scanned nothing.
+Where `atk:git` is not in the host's skill list, the session scans what is staged with the `staged`
+mode of `shared/secret-scan.md` after the last `git add` and before each commit, and a hit, a failed
+scan or a missing count of lines stops that commit.
+
 Two kinds of work reach here. A change to the code is the first, and everything below is written for
 it. The second is a change that produces only an artifact, which every skill that writes a document
 into the docs root produces; the section at the end says what is different about it.

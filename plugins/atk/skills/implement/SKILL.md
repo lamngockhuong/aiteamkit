@@ -200,6 +200,10 @@ record as the pull request body. `shared/finalize-steps.md` is the contract that
 and it opens with the reference documents the change owes. The consent line in that file is what
 keeps a push, a pull request, or a ticket comment from happening on an assumed yes.
 
+Every commit of this run goes through `atk:git`, in a later turn too: the yes that comes after the
+run closed, a commit of the record alone, a correction. Where that skill is missing, the `staged`
+scan of `shared/secret-scan.md` runs after the last `git add` and before each commit.
+
 Its first step is the one this skill reaches most often: a change that altered an endpoint, a
 response, an error code, a column, or an enum carries its reference document in the same commit,
 and leaves it true, per

@@ -62,7 +62,8 @@ Before section 1, the summary from The opening summary in `shared/plain-writing.
 case that showed it, the cause in words, what changed, and who has to approve or decide what. Under
 `--investigate-only` it says the cause and that no file changed; after a ceiling stop, that no cause
 was proven and who has to look. Where one report holds several defects, one summary covers them, a
-sentence or two each.
+sentence or two each. What the defect left outside the code is asked here, not ordered, as section 9
+says.
 
 Where section 6c holds a pair, one representative verbatim pair from it follows the sentences as a
 code block, before and after: the reader who stops here sees what the system printed, not only the
@@ -234,6 +235,11 @@ carries forward, as issues, and ends each line with the result it writes back.
 A reference document the fix owed and could not move goes here as the one line
 `shared/finalize-steps.md` asks for: what is stale, and who will fix it. Step 6 writes this section
 before the review, so the review reads the skip as stated rather than as a missing document.
+
+What the defect left outside the code, a refund, a document to reissue, a customer to tell, stored
+data to correct, goes here as a question, per step 7 of `SKILL.md`: who was affected and by how much,
+then the named person and what they have to decide, `<person>: <question>`. Section 7 says which
+other cases were not looked at. Neither tells anyone to carry a choice out.
 
 An empty section is fine and common. A section used as a place to put work that this fix actually
 needed is not.

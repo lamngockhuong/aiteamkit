@@ -3,8 +3,8 @@
 Where every `atk` skill writes its files, under what name, and what may be done to them afterwards.
 `shared/artifact-paths.md` is `../../shared/artifact-paths.md` relative to a skill file.
 
-An ordinary run needs this file alone. When a case below arises, open the section it names and no
-more; a section with no file beside it is in `shared/artifact-paths-details.md`.
+An ordinary run needs this file alone. When a case below arises, open only the section it names:
+it is in `shared/artifact-paths-details.md` unless a file is named.
 
 | Case | Section |
 |------|---------|
@@ -15,18 +15,16 @@ more; a section with no file beside it is in `shared/artifact-paths-details.md`.
 | A kind of file has no row below | Placing a kind |
 | A file under `docs/derived/` is to be deleted, or someone asks what it is for | What losing a derived file costs |
 | Names are put in order and one carries no time | Sorting dated names |
-| Someone asks why a rule or a row here is as it is | Why the rules are what they are |
+| Someone asks why a rule or a row is as it is | Why the rules are what they are |
 | The skill is `fix`, `verify`, `implement` or `orchestrate`, which keep a progress log | `shared/progress-log.md`, the whole file |
 
 ## Root
 
-Every file goes into the **target project**, never into the kit, and is Markdown unless its row below
-says otherwise. The docs root is `docs/` unless the
-project says otherwise. Before writing, use the first of these that exists: the one the project
-`CLAUDE.md` or `AGENTS.md` names, an existing docs folder with the same shape, then `docs/`. Never
-create a second parallel tree beside one that already exists. The root hangs off the project root,
-per Where the project root is in `shared/project-profile.md`: in a project of one repository, the
-repository root.
+Every file goes into the **target project**, never into the kit, and is Markdown unless its row says
+otherwise. The docs root is the first of these that exists: the one its `CLAUDE.md` or `AGENTS.md`
+names, an existing docs folder with the same shape, then `docs/`. Never create a second parallel
+tree beside one that already exists. The root hangs off the project root, per Where the project root
+is in `shared/project-profile.md`: in a project of one repository, the repository root.
 
 ## Default paths
 
@@ -34,30 +32,30 @@ repository root.
 |-------|----------------|
 | every skill | a run trace, which is not an artifact, per `shared/run-trace.md` |
 | `help` | No other file: the answer is given in the session |
-| `orchestrate` | `docs/records/orchestration/<date>-<ticket>-<slug>.md`, one per approval, never edited once committed: a later approval is a new record linking the one before; its run state at `docs/derived/orchestrate/<run-id>/` |
+| `orchestrate` | `docs/records/orchestration/<YYMMDD-HHMM>-<ticket>-<slug>.md`, one per approval, never edited once committed: a later approval is a new record linking the one before; its run state at `docs/derived/orchestrate/<run-id>/` |
 | `init` | `.atk/profile.md` |
-| `tailor` | `.atk/overrides/<skill>.md`; a `--feedback` record at `docs/derived/feedback/<skill>-<date>.md`, everything in the skill name that is not a letter, a digit or a hyphen flattened to a hyphen |
-| `intake` | `docs/records/requirements/<date>-<ticket>-<slug>.md` |
-| `catchup` | `docs/derived/catchup/<date>-<ticket>-<slug>.md`; in document mode, a temporary page at `docs/derived/catchup/documents/<date>-<slug>.md`, never offered to be committed |
-| `estimate` | `docs/records/planning/estimate-<date>-<ticket>.md`, `-<ticket>` the epic when the run was given one, the ticket when it was given exactly one, left out otherwise; the comparables snapshot at `docs/derived/estimate/comparables-<tracker>-<project>.tsv`, which `--out` does not move |
-| `design-doc` | `docs/records/design/<date>-<ticket>-<slug>.md`, ADR at `docs/adr/NNNN-<slug>.md`; under `--spike`, `docs/records/design/<date>-<ticket>-spike-<slug>.md` and no ADR |
+| `tailor` | `.atk/overrides/<skill>.md`; a `--feedback` record at `docs/derived/feedback/<skill>-<YYMMDD-HHMM>.md`, everything in the skill name that is not a letter, a digit or a hyphen flattened to a hyphen |
+| `intake` | `docs/records/requirements/<YYMMDD-HHMM>-<ticket>-<slug>.md` |
+| `catchup` | `docs/derived/catchup/<YYMMDD-HHMM>-<ticket>-<slug>.md`; in document mode, a temporary page at `docs/derived/catchup/documents/<YYMMDD-HHMM>-<slug>.md`, never offered to be committed |
+| `estimate` | `docs/records/planning/estimate-<YYMMDD-HHMM>-<ticket>.md`, `-<ticket>` the epic when the run was given one, the ticket when it was given exactly one, left out otherwise; the comparables snapshot at `docs/derived/estimate/comparables-<tracker>-<project>.tsv`, which `--out` does not move |
+| `design-doc` | `docs/records/design/<YYMMDD-HHMM>-<ticket>-<slug>.md`, ADR at `docs/adr/NNNN-<slug>.md`; under `--spike`, `docs/records/design/<YYMMDD-HHMM>-<ticket>-spike-<slug>.md` and no ADR |
 | `spec` | One file per subject, per the kinds table below; `docs/api/conventions.md` (read beside any `api` document) and `docs/database/index.md` where the kit's template is the shape or the project already keeps one |
 | `breakdown` | `docs/records/planning/breakdown-<epic>.md` |
 | `convention` | `docs/standards/`, an `index.md` plus one `<tech>.md` per technology and a `<layer>/<tech>.md` where its rules differ by layer, for a project with nothing written; `docs/conventions.md` where the kit wrote one before; on request `CONTRIBUTING.md`, the pull request template and `CODEOWNERS`, where the host reads them, per `shared/host-file-locations.md`, which `--out` does not move |
-| `plan` | `plans/<YYMMDD-HHMM>-<slug>/` at the project root, or where the project's `CLAUDE.md` or `AGENTS.md` keeps plans, holding `plan.md` and one file per phase; under `--review` no plan file, and a report at `docs/derived/reviews/plan-<slug>-<date>.md` |
-| `implement` | The code; its record is the pull request body, with an optional copy at `docs/derived/implementation/<date>-<ticket>-<slug>.md` |
-| `fix` | `docs/records/fixes/<date>-<ticket>-<slug>.md` |
-| `verify` | `docs/records/verification/<date>-<ticket>-<slug>.md`, screenshots in the directory of the same name without `.md` beside it |
-| `review` | `docs/derived/reviews/<pr>-<date>.md`, on every run, `<pr>` replaced as `## Output` of `atk:review` says where the target is not a pull request; under `--comment` the findings also go to the pull request |
-| `qa` | `docs/qa/master-test-plan.md`, one per project, under `--master`; `docs/qa/test-plan-<slug>.md`; `docs/qa/test-cases-<slug>.md`, and a `.csv` of the same name when exported, committed and regenerated with its source, never edited; under `--record` and `--retest`, `docs/records/test-runs/<YYMMDD-HHMM>-<ticket-or-slug>-<scope>.md`, never written over, changed once committed only in its `status`, the `Ticket` cells `--bug` sets, and a recorded redaction; under `--review`, no cases file, and a report at `docs/derived/reviews/qa-cases-<slug>-<date>.md` |
+| `plan` | `plans/<YYMMDD-HHMM>-<slug>/` at the project root, or where the project's `CLAUDE.md` or `AGENTS.md` keeps plans, holding `plan.md` and one file per phase; under `--review` no plan file, and a report at `docs/derived/reviews/plan-<slug>-<YYMMDD-HHMM>.md` |
+| `implement` | The code; its record is the pull request body, with an optional copy at `docs/derived/implementation/<YYMMDD-HHMM>-<ticket>-<slug>.md` |
+| `fix` | `docs/records/fixes/<YYMMDD-HHMM>-<ticket>-<slug>.md` |
+| `verify` | `docs/records/verification/<YYMMDD-HHMM>-<ticket>-<slug>.md`, screenshots in the directory of the same name without `.md` beside it |
+| `review` | `docs/derived/reviews/<pr>-<YYMMDD-HHMM>.md`, on every run, `<pr>` replaced as `## Output` of `atk:review` says where the target is not a pull request; under `--comment` the findings also go to the pull request |
+| `qa` | `docs/qa/master-test-plan.md`, one per project, under `--master`; `docs/qa/test-plan-<slug>.md`; `docs/qa/test-cases-<slug>.md`, and a `.csv` of the same name when exported, committed and regenerated with its source, never edited; under `--record` and `--retest`, `docs/records/test-runs/<YYMMDD-HHMM>-<ticket-or-slug>-<scope>.md`, never written over, changed once committed only in its `status`, the `Ticket` cells `--bug` sets, and a recorded redaction; under `--review`, no cases file, and a report at `docs/derived/reviews/qa-cases-<slug>-<YYMMDD-HHMM>.md` |
 | `run-cases` | `docs/records/test-runs/<YYMMDD-HHMM>-<ticket-or-slug>-ids.md`, under the rules of a `qa` run record, its evidence in the directory of the same name beside it; the triage report and run log at `docs/derived/run-cases/<run-id>/` |
-| `security` | `docs/records/security/<date>-<ticket>-<slug>.md`, or `docs/records/security/<version>.md` for a release scope; `docs/security/threat-model-<slug>.md` under `--threat-model`; under `--delivery`, `<run-id>-report.md` and `<run-id>-detail.tsv` in `docs/derived/security/delivery/`, only behind the checks of `skills/security/references/delivery-readiness.md`, and no record unless the person asks for one |
-| `git` | The commits and the pull request; an optional shipping record at `docs/derived/shipping/<date>-<slug>.md` |
+| `security` | `docs/records/security/<YYMMDD-HHMM>-<ticket>-<slug>.md`, or `docs/records/security/<version>.md` for a release scope; `docs/security/threat-model-<slug>.md` under `--threat-model`; under `--delivery`, `<run-id>-report.md` and `<run-id>-detail.tsv` in `docs/derived/security/delivery/`, only behind the checks of `skills/security/references/delivery-readiness.md`, and no record unless the person asks for one |
+| `git` | The commits and the pull request; an optional shipping record at `docs/derived/shipping/<YYMMDD-HHMM>-<slug>.md` |
 | `release` | `docs/records/releases/<version>.md` |
-| `incident` | `docs/records/incidents/<date>-<slug>.md`, runbook at `docs/runbooks/<slug>.md` |
+| `incident` | `docs/records/incidents/<YYMMDD-HHMM>-<slug>.md`, runbook at `docs/runbooks/<slug>.md` |
 | `retro` | `docs/records/retros/<sprint-or-date>.md` |
 | `onboard` | `docs/onboarding-<role>.md` under `--role`, `docs/onboarding.md` without it; a defect found in a setup step at `docs/derived/onboarding/setup-defects.md` |
-| `handover` | `docs/records/handover/<date>-<from>-to-<to>.md` |
+| `handover` | `docs/records/handover/<YYMMDD-HHMM>-<from>-to-<to>.md` |
 
 Recordings, raw output and scripts of a `fix`, `verify` or `run-cases` run go to
 `docs/derived/<skill>/<run-id>/media/`, per `shared/before-after-evidence.md`. `--out <path>`
@@ -94,7 +92,7 @@ A plan under `plans/` is checked like the first two groups, below, and supersede
 **Is the path ignored?** Before writing a Reference or Record file, or a plan, run `git check-ignore -q <file>`
 on that file's own path, not its directory's, and judge by the exit status: 0 is ignored, 1 is not.
 Where it is ignored, the project's choice wins, but the team hears it first: name the directory
-before writing, say the artifact will not be staged and will not travel in the pull request, and let
+before writing, say the artifact will be neither staged nor in the pull request, and let
 the team decide whether to track it, put it elsewhere, or write it there anyway. To name the pattern,
 run `git check-ignore -v <file>` afterwards and read its output, never its exit status, which is 0 on
 a path a pattern starting with `!` re-includes. Where the file's directory belongs to no repository,
@@ -102,7 +100,7 @@ nothing tracks it either: say so before writing, the same way.
 
 ## Naming
 
-- `<date>` is `YYMMDD-HHMM`, from `date +%y%m%d-%H%M`, or `Get-Date -UFormat "%y%m%d-%H%M"` on
+- `<YYMMDD-HHMM>` is from `date +%y%m%d-%H%M`, or `Get-Date -UFormat "%y%m%d-%H%M"` on
   Windows PowerShell, in the machine's local time, never guessed. A sprint in the place of
   `<sprint-or-date>` carries no time. `<run-id>` is `<YYMMDD-HHMM>-<slug>`, the time the run started
   and the slug of its subject, with the next free suffix where that directory exists; `run-cases` adds a
@@ -114,7 +112,7 @@ nothing tracks it either: say so before writing, the same way.
 - **A path that already exists is not taken by a new artifact** of a kind that is never written over, a
   record whose name carries the time and a plan directory among them: add the next free suffix, `-2`,
   `-3`, before `.md` or at the end of a directory name.
-- ADR numbers have four digits and are never reused: read the ADR directory for the next one.
+- ADR numbers have four digits and are never reused: read the directory for the next one.
 - A lookup by shape accepts `YYMMDD` as well as `YYMMDD-HHMM`. Names sort by date and time, then by
   suffix, the unsuffixed name first, whatever order a directory listing shows.
 - A date inside a document is `YYYY-MM-DD`; a time of day there carries its offset, `10:51 +07:00`.

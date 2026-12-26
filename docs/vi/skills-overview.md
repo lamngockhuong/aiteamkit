@@ -76,7 +76,7 @@ do người hỏi quyết định.
 
 ## `atk:orchestrate`
 
-**Kết quả.** Một record đề xuất tại `docs/records/orchestration/<date>-<ticket>-<slug>.md`. Với mỗi
+**Kết quả.** Một record đề xuất tại `docs/records/orchestration/<YYMMDD-HHMM>-<ticket>-<slug>.md`. Với mỗi
 phần việc, record ghi nó đang ở bước nào và còn cần chuỗi job `atk` nào, mỗi job kèm agent, cách
 chạy và người trả lời câu hỏi. Khi đề xuất được duyệt thì đến lượt các job: mỗi phần việc chạy trong
 worktree và nhánh riêng, artifact ở đúng trạng thái mà skill tạo ra nó đặt cho, còn code dừng ở một
@@ -154,7 +154,7 @@ thẳng ra, kèm việc profile đặt ở đó làm được gì và không là
 **Kết quả.** File `.atk/overrides/<skill>.md` trong dự án, ghi những điểm team muốn một skill làm
 khác đi, trong mục `## Before`, mục `## After` hoặc cả hai. Người duyệt là vai trò phụ trách kết quả
 của skill đó, và file chỉ có hiệu lực từ khi người này chuyển nó sang `APPROVED`. Với `--feedback`,
-kết quả lại là một record tại `docs/derived/feedback/<skill>-<date>.md` theo khuôn cố định: một bảng
+kết quả lại là một record tại `docs/derived/feedback/<skill>-<YYMMDD-HHMM>.md` theo khuôn cố định: một bảng
 tóm tắt lần chạy; số finding, chia theo nơi xử lý; mỗi finding một dòng, ghi mức nghiêm trọng và
 dòng nào trong định nghĩa skill liên quan; mỗi finding một mục riêng; và số bước đã chạy trên tổng
 số bước của skill.
@@ -445,7 +445,7 @@ những chỗ còn chưa rõ kèm tên người phải trả lời.
 **Dùng khi.** Sắp làm một việc đủ lớn để phải chia giai đoạn, hoặc nhận lại thiết kế của người khác
 mà chưa rõ phải làm từng bước thế nào. `--review` dùng chính cách đọc đó để soát một bản plan đã
 viết, kể cả plan nằm trong pull request, và ghi báo cáo ra
-`docs/derived/reviews/plan-<slug>-<date>.md` thay vì viết plan mới. `--comment` đăng kết quả lên
+`docs/derived/reviews/plan-<slug>-<YYMMDD-HHMM>.md` thay vì viết plan mới. `--comment` đăng kết quả lên
 pull request chứa plan đó, cho bạn xem trước và chỉ đăng khi bạn đồng ý. `--challenge` giao plan đã
 viết cho nhiều agent, mỗi agent soi một góc: dừng giữa chừng thì sao, các giả định, phạm vi, và bảo
 mật nếu plan đi qua ranh giới tin cậy. Ý phản biện nào được giữ lại đều có câu trả lời `Changed`
@@ -639,7 +639,7 @@ là báo cáo kiểm chứng, không bao giờ là record chạy test. Sau khi b
 
 ## `atk:review`
 
-**Kết quả.** Lần chạy nào cũng có một báo cáo review ở `docs/derived/reviews/<pr>-<date>.md`; nếu
+**Kết quả.** Lần chạy nào cũng có một báo cáo review ở `docs/derived/reviews/<pr>-<YYMMDD-HHMM>.md`; nếu
 đối tượng không phải pull request thì `<pr>` được thay bằng tên của đối tượng đó. Trong phiên có
 thêm bản tóm tắt: bao nhiêu finding ở mỗi mức, finding nào chặn merge, file nằm ở đâu, và dòng
 `/atk:catchup <report path>` để xem giải thích từng finding bằng lời dễ hiểu. Finding được xếp mức

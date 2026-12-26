@@ -268,6 +268,10 @@ how a fix made at six o'clock gets committed by somebody else tomorrow, inside a
 something else. A run that changed no code still hands over the report: it is a record, which is
 committed per Persistence in `shared/artifact-paths.md`, so the commit carries the report alone.
 
+Every commit of this run goes through `atk:git`, in a later turn too: the yes that comes after the
+run closed, a commit of the report alone, a correction. Where that skill is missing, the `staged`
+scan of `shared/secret-scan.md` runs after the last `git add` and before each commit.
+
 ## Process management
 
 This skill starts long-running processes, which makes it one of the two skills in the kit, with
@@ -320,9 +324,11 @@ and "nothing is left" are different claims, and only the second one is worth wri
 
 ## Output
 
-Written to `docs/records/verification/<date>-<ticket>-<slug>.md` per `shared/artifact-paths.md`, opening
-with the shared front matter block. `--out` overrides the path. Check the file's own path first,
-with `git check-ignore -q <file>` per Persistence in `shared/artifact-paths.md`, and say so then.
+Written to `docs/records/verification/<YYMMDD-HHMM>-<ticket>-<slug>.md` per
+`shared/artifact-paths.md`, opening with the shared front matter block. With no ticket, `<ticket>-`
+is left out, never written as `none`; the slug is six words at most. `--out` overrides the path.
+Check the file's own path first, with `git check-ignore -q <file>` per Persistence in
+`shared/artifact-paths.md`, and say so then.
 
 The report holds: what was verified and against which criteria; the local-only check and its result;
 the processes started, with command, PID, and port; per case, what was sent, what was asserted, and

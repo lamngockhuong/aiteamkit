@@ -67,6 +67,9 @@ check('atk names atkx only in atk:help (CONV-011)', r'\batkx\b', lambda f: f.sta
 # git check-ignore -v exits 0 on a path a negated pattern re-includes, so only -q decides whether a
 # path is ignored; the one -v kept is the Persistence sentence of artifact-paths.md, which reads it
 check('no ignore decided by check-ignore -v', r'check-ignore[^`]*\s(-v|--verbose)\b(?!.*afterwards and read its)', lambda f: authored(f) and not records.match(f))
+# A run names its file from the path in the skill it is reading, so that path says the form: six runs of
+# atk:fix that read <date> there, and did not open Naming, all wrote 2026-12-26-<slug>.md
+check('no atk file name written with <date>', r'<date>-|-<date>\.', lambda f: f.startswith('plugins/atk/') and base(f) != 'CHANGELOG.md')
 links = [os.path.join(r, n) for r, ds, fs in os.walk('plugins') for n in ds + fs if os.path.islink(os.path.join(r, n))]
 print('OK no symlink under plugins/ (CONV-011)' if not links else 'FAIL symlinks under plugins/: %s' % links)
 PY
@@ -1548,6 +1551,15 @@ for f in [d + 'SKILL.md', d + 'references/review-rounds.md', d + 'references/rep
     assert 'default of rule 5' in ' '.join(open(f).read().split()), '%s does not cite the default of rule 5' % f
 print('OK review reach in three files, five consequences, rule 5 default cited')"
 
+# Every skill that leaves something to commit says in its own SKILL.md that each commit goes through
+# atk:git, or follows the staged scan: a session that takes the yes in a later turn reads no more than that
+python3 -c "
+import glob
+files = [f for f in sorted(glob.glob('plugins/atk/skills/*/SKILL.md')) if f.split('/')[3] not in ('git', 'help', 'review')]
+bad = [f for f in files if not all(w in ' '.join(open(f).read().replace('**', '').split()) for w in ('Every commit of this run goes through \x60atk:git\x60, in a later turn too', '\x60shared/secret-scan.md\x60'))]
+assert files and not bad, 'a skill does not send every commit through atk:git: %s' % bad
+print('OK every commit goes through atk:git, %d skills' % len(files))"
+
 # The closing read of review-fix-loop.md reaches a run only through the skills that cite it, and the
 # offer of a record's leftovers only through atk:git; a citer that loses its sentence loses the step
 python3 -c "
@@ -1569,13 +1581,13 @@ for f in glob.glob('plugins/atk/skills/*/SKILL.md'):
     own = f.split('/')[3]
     for x in re.findall(r'atk:([a-z][a-z-]*[a-z])', open(f).read()):
         if x != own and x in names: mentions += 1; pairs.add((own, x))
-assert (mentions, len(pairs)) == (245, 127), 'skill-lifecycle counts moved to %d mentions, %d pairs: update both documents and this check' % (mentions, len(pairs))
-words = {'docs/flow/skill-lifecycle.md': ('two hundred and forty-five times', 'a hundred and twenty-seven ordered pairs'),
-         'docs/vi/flow/skill-lifecycle.md': ('hai trăm bốn mươi lăm lượt', 'một trăm hai mươi bảy cặp')}
+assert (mentions, len(pairs)) == (268, 127), 'skill-lifecycle counts moved to %d mentions, %d pairs: update both documents and this check' % (mentions, len(pairs))
+words = {'docs/flow/skill-lifecycle.md': ('two hundred and sixty-eight times', 'a hundred and twenty-seven ordered pairs'),
+         'docs/vi/flow/skill-lifecycle.md': ('hai trăm sáu mươi tám lượt', 'một trăm hai mươi bảy cặp')}
 for doc, phrases in words.items():
     text = ' '.join(open(doc).read().split())
     for w in phrases: assert w in text, '%s no longer says \'%s\': update it, or the words in this check' % (doc, w)
-print('OK skill-lifecycle counts, 245 mentions in 127 pairs')"
+print('OK skill-lifecycle counts, 268 mentions in 127 pairs')"
 
 # The count of files in plugins/atk/shared/ that CLAUDE.md and both system-architecture documents
 # spell out in words. Adding or removing a shared file fails here, and the fix is the three

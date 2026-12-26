@@ -119,9 +119,9 @@ Say it in the report rather than leaving a claim looking satisfied.
 
 ## The report
 
-Written to `docs/derived/reviews/plan-<slug>-<date>.md` per `shared/artifact-paths.md`, on every run
-that reached the pass. A run that stopped before it writes no report, and says in the session why.
-The report is derived: safe to delete, and rebuilt by running the review again.
+Written to `docs/derived/reviews/plan-<slug>-<YYMMDD-HHMM>.md` per `shared/artifact-paths.md`, on
+every run that reached the pass. A run that stopped before it writes no report, and says in the
+session why. The report is derived: safe to delete, and rebuilt by running the review again.
 
 The `<slug>` comes from the plan directory's name, or the phase file's slug, or the pull request
 number, in that order. Two reviews of one plan in one minute write the same name, and the second

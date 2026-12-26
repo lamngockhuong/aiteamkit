@@ -281,7 +281,7 @@ one run of many is a finding like any other, not a pattern, and says so.
   the trace already masked them.
 - **Steps that ran** counts per step across the runs, as the template above shows.
 
-The record goes to `docs/derived/feedback/<skill>-<date>.md` like any other.
+The record goes to `docs/derived/feedback/<skill>-<YYMMDD-HHMM>.md` like any other.
 
 ### Removing old traces
 
