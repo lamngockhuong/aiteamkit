@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.33](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.32...atk-v0.1.33) (2026-12-26)
+
+
+### Bug Fixes
+
+* keep an atk:fix job's carried-forward findings in its fix report ([#264](https://github.com/lamngockhuong/aiteamkit/issues/264)) ([ae680bd](https://github.com/lamngockhuong/aiteamkit/commit/ae680bd15a3f5ab8481522d020c22823d292a1c1)), closes [#151](https://github.com/lamngockhuong/aiteamkit/issues/151)
+
 ## [0.1.32](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.31...atk-v0.1.32) (2026-12-26)
 
 
