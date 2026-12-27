@@ -34,7 +34,7 @@ flowchart TB
 | Nhóm | Gồm những gì | Commit | Sửa về sau | Xóa về sau |
 |------|--------------|--------|------------|------------|
 | Tham chiếu | `docs/api/`, `docs/database/`, `docs/features/`, `docs/screens/`, `docs/qa/`, `docs/security/`, `docs/standards/` và `docs/conventions.md`, các tài liệu onboarding, `docs/runbooks/`, `.atk/profile.md`, `.atk/overrides/` | Có, trừ dự án kiểu `workspace`: gốc dự án không thuộc repository nào nên git không theo dõi các file này | Lúc nào cũng được, sửa tại chỗ | Không. Chỉ nơi này nói hệ thống hôm nay làm gì, hoặc, với `Contract: first`, đã thống nhất sẽ làm gì |
-| Record | mọi thứ trong `docs/records/`, cộng `docs/adr/` | Có | Không. Viết bản mới thay thế chứ không sửa. Thiết kế và ADR đi kèm được sửa tại chỗ cho tới khi `APPROVED`; kế hoạch đã `APPROVED` được sửa tại chỗ cho tới khi có phase bắt đầu. Record của một lần chạy test chỉ được đổi `status`, các ô `Ticket` và phần che dữ liệu có ghi lại, ngoài ra không gì khác | Chỉ khi có người đứng ra quyết định, không bao giờ xóa hàng loạt theo quy tắc |
+| Record | mọi thứ trong `docs/records/`, cộng `docs/adr/` | Có | Không. Viết bản mới thay thế chứ không sửa. Thiết kế và ADR đi kèm được sửa tại chỗ cho tới khi `APPROVED`; tài liệu yêu cầu cũng vậy khi `atk:intake --decide` ghi câu trả lời; kế hoạch đã `APPROVED` được sửa tại chỗ cho tới khi có phase bắt đầu. Record của một lần chạy test chỉ được đổi `status`, các ô `Ticket` và phần che dữ liệu có ghi lại, ngoài ra không gì khác | Chỉ khi có người đứng ra quyết định, không bao giờ xóa hàng loạt theo quy tắc |
 | Dẫn xuất | mọi thứ trong `docs/derived/` | Tùy team, trừ sáu thứ không bao giờ được stage: progress log, run trace, trang giải thích tài liệu của `atk:catchup` trong `docs/derived/catchup/documents/`, snapshot việc tương tự của `atk:estimate` trong `docs/derived/estimate/`, báo cáo kiểm tra trước bàn giao của `atk:security` trong `docs/derived/security/delivery/`, và media của một lần chạy trong `docs/derived/<skill>/<run-id>/media/` | Chạy lại skill | Được, cứ xóa thoải mái, trừ hai thứ. Xóa progress log chưa xong thì mất phần đã loại trừ được. Xóa snapshot việc tương tự thì lần ước lượng sau phải đọc lại toàn bộ tracker, và khi tracker sập thì không còn gì để dùng thay. Riêng báo cáo kiểm tra trước bàn giao thì phải xóa trước khi bàn giao bằng cách copy hay nén thư mục |
 
 ## Ba file không thuộc nhóm nào
@@ -175,7 +175,8 @@ bản mới, và bản mới có link ngược lại. Nội dung vẫn đúng v�
 chỉ tốn hai cái link.
 
 Dùng cách này khi thiết kế thứ hai làm lại phần mà thiết kế đầu đã bàn, hoặc khi tài liệu yêu cầu
-được viết lại sau khi thương lượng lại phạm vi. Khi có người nói "file này cũ rồi", hãy làm như vậy
+được viết lại sau khi thương lượng lại phạm vi. `atk:intake --decide` cũng làm như vậy khi câu trả
+lời về một kịch bản quan sát được đến sau lúc tài liệu yêu cầu đã `APPROVED`. Khi có người nói "file này cũ rồi", hãy làm như vậy
 thay vì xóa, vì về sau vẫn trả lời được câu "chuyện này đã từng được cân nhắc chưa".
 
 ## Ba chính sách để team chọn

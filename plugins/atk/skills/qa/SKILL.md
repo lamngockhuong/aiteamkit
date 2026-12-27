@@ -93,7 +93,9 @@ names, and those under `docs/api/`, `docs/database/`, `docs/features/` and `docs
 the change touches, resolved per `shared/artifact-paths.md`, `conventions.md` in the `api` directory among them
 where it exists. List every
 acceptance criterion with an ID. A criterion that cannot be turned into a test is reported back as a
-requirement defect, not quietly skipped.
+requirement defect, not quietly skipped. A scenario under Observed behaviour, `SC N.M`, is background
+for the criterion that cites it and gives no case of its own: its controls are another system's, and
+its evidence label is never a result for ours.
 
 Each source answers a different question, per `shared/spec-docs.md`. The design gives what a
 reference document never carries: migration, rollback, backward compatibility, rollout, and the

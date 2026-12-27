@@ -174,10 +174,10 @@ needs a test" is checkable by a person with no kit installed, so it is a `CONV-N
 `atk:convention` writes and `atk:review` enforces. "`atk:review` should also check our i18n helper"
 is about the skill and belongs here. When both readings fit, the rule about the code wins.
 
-**The habit that matters.** It refuses. Ten things an override may never remove are listed in
+**The habit that matters.** It refuses. Eleven things an override may never remove are listed in
 `plugins/atk/shared/project-overrides.md`, and the approver line, the rule that a skill does not decide what a
 role owns, and the consent line before anything leaves the local repository are three of them. A
-refused instruction is not dropped in silence: the skill says which of the ten it breaks and
+refused instruction is not dropped in silence: the skill says which of the eleven it breaks and
 offers the nearest thing that does not, which is usually an instruction that surfaces the decision
 earlier rather than one that takes it.
 
@@ -196,6 +196,15 @@ turns what the user can see on them into stories, while anything the design does
 with its source or asked. The screen's component table is `atk:spec --kind screen`, not this skill.
 When the request comes from more than one source and they disagree, a message saying 5 photos and a
 design saying 10, the artifact quotes both and asks a named person; the skill never picks one.
+
+And when the client wants an existing app built again and has no document of what it does:
+`--observe <file|dir>` reads screenshots, videos and manuals of it and writes three to five scenarios
+per behaviour, each with a starting state, an action, a visible result, and a label saying how the
+result is known: `From material`, `Inferred`, `Not observed`, or `Results differ` where two items say
+different things. A scenario becomes an acceptance criterion only after the approver, or someone the
+approver named, keeps or changes it. `--decide` on the written requirement records the answers that
+come later. Material showing real people's data is read only once a named person at the client has
+agreed. The skill opens no URL: given one, it says so and asks for material instead.
 
 **Do not use when.** The requirement is already agreed and written; you want effort numbers
 (`atk:estimate`) or a technical approach (`atk:design-doc`).

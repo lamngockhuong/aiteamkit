@@ -1522,6 +1522,31 @@ for name, words in held.items():
 assert '*.sh text eol=lf' in open('.gitattributes').read().splitlines(), '.gitattributes no longer keeps .sh files on LF'
 print('OK always-read files under their ceilings, %d sections of the details' % sections)"
 
+# What atk:intake --observe may do stays with atk:intake: under plugins/, its reference is named only in
+# the skill's own folder and in the override row that keeps a project from widening it, and neither the
+# shared file that refuses production nor any file of the two skills that obey it names it or the flag.
+# A permission another skill can read is one a later edit lets it cite. The skill must still open the
+# reference, and the reference and the row must still say the limits, or the isolation guards nothing
+python3 -c "
+import glob
+ROW = 'plugins/atk/shared/project-overrides.md'
+named = [(f, l) for f in glob.glob('plugins/**/*', recursive=True) if f.endswith(('.md', '.json', '.mjs', '.sh', '.tsv')) and not f.endswith('CHANGELOG.md') for l in open(f, encoding='utf-8') if 'observe-app' in l]
+away = sorted({f for f, l in named if not f.startswith('plugins/atk/skills/intake/') and not (f == ROW and l.startswith('| 11 | '))})
+assert not away, 'observe-app.md is named outside atk:intake and override row 11: %s' % away
+assert [f for f, l in named].count(ROW) == 1, 'override row 11 no longer names observe-app.md'
+words = lambda f: ' '.join(open(f, encoding='utf-8').read().split())
+SKILL = 'plugins/atk/skills/intake/'
+assert 'is read per \x60references/observe-app.md\x60, opened whole before the first item is' in words(SKILL + 'SKILL.md'), 'atk:intake no longer opens observe-app.md before the material'
+gone = [w for w in ('permits nothing to any other skill', 'No URL is opened', 'who at the client agreed that an AI agent reads it', 'do not open it') if w not in words(SKILL + 'references/observe-app.md')]
+row = [l for f, l in named if f == ROW][0]
+gone += ['row 11: ' + w for w in ('no URL opened', 'real people\'s data', 'named person at the client') if w not in row]
+assert not gone, 'the limits of --observe no longer say: %s' % gone
+refuse = ['plugins/atk/shared/environment-safety.md'] + [f for s in ('run-cases', 'verify') for f in glob.glob('plugins/atk/skills/%s/**/*.*' % s, recursive=True)]
+assert len(refuse) > 6, 'the files that refuse production were not found'
+leak = [f for f in refuse if 'observe-app' in open(f).read() or '--observe' in open(f).read()]
+assert not leak, 'a file that refuses production names what atk:intake may do: %s' % leak
+print('OK atk:intake --observe stays with atk:intake, %d files that refuse production never name it' % len(refuse))"
+
 # atk ships no model name: the model of a read-only agent is the team's choice, written in its
 # profile, and a name in a skill is how a default starts. The pattern holds the Claude families and
 # the GPT ones Codex and Cursor take; the plugin manifests sit in dot-directories, which a recursive

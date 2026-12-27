@@ -185,8 +185,8 @@ harness the hook does not reach and on Claude Code whenever the hook is turned o
 
 ## What an override cannot change
 
-Ten things, in four groups: the roles and the consent line (1 to 4), the stops and boundaries of
-a run (5 to 8), the handling of secrets (9), and the run trace (10). All four exist because a kit
+Eleven things, in four groups: the roles and the consent line (1 to 4), the stops and boundaries of
+a run (5 to 8, and 11), the handling of secrets (9), and the run trace (10). All four exist because a kit
 that lets a project switch them off is a kit that quietly stops being about a team. The trace is in
 the list because a team that wants none turns it off for the whole project in `.atk/profile.md`,
 where the profile's approver sees it, rather than for one skill in a file the next reader may never
@@ -204,6 +204,7 @@ open.
 | 8 | The limits of an agent-executed run: never against production or the local stack, never automating a case that changes data the run did not create or that submits wrong credentials, never recording a result it did not observe, and the stop after three rounds; and on a device, never booting, installing or uninstalling an app, never clearing data but on an emulator with the profile's command, and a real device only once the person says it holds test accounts only; for `atk:verify`, installing on a real device only on the person's yes; and for `atk:verify --env`, every limit above on its deployed target, no round of fix and retry, and no write to the environment's data store, queue or logs but a person's own step | `shared/environment-safety.md`, `skills/verify/references/runtime-checks.md`, `skills/verify/references/deployed-env.md`, `shared/device-sessions.md` |
 | 9 | The rule that a skill neither opens nor searches `.env` or a credential file without the person's permission, and masks a secret value in everything a run writes or relays | `shared/team-roles.md` rule 9 |
 | 10 | The run trace every run leaves, which only `Run trace: off` in `.atk/profile.md` turns off, for the whole project | `shared/team-roles.md` rule 10 |
+| 11 | The limits of `atk:intake --observe`: no URL opened, no material opened before its question on real people's data is answered, with the yes of a named person at the client where it shows any, and no scenario made a criterion without the decision of the approver or someone the approver named | `skills/intake/references/observe-app.md` |
 
 An override that conflicts with one of these is skipped in the part that conflicts. The rest of the
 file still applies, because a single bad paragraph rarely means the whole file is wrong.
@@ -214,7 +215,7 @@ language per rule 6 of `shared/team-roles.md`, and the instruction it quotes sta
 file used.
 
 > Skipped one instruction from `.atk/overrides/<skill>.md`: `<what it asked for>`. It would have
-> `<which of the ten it breaks>`. Raise it with `<the approver named in that file>`.
+> `<which of the eleven it breaks>`. Raise it with `<the approver named in that file>`.
 
 Never silently. The person who wrote the instruction is the only one who can fix it, and they will
 not learn it had no effect from a run that looks normal.

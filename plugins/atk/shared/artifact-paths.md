@@ -174,10 +174,10 @@ Two exceptions to these limits:
 - **A plan.** `atk:plan --answer` and `atk:plan <plan-path> --challenge` edit an `APPROVED` plan in
   place while none of its phases is `done` or `in progress`, and move its index back to `IN REVIEW` with
   the same approver. Once a phase has started, both supersede it.
-- **A design and its ADR.** While the design is `DRAFT` or `IN REVIEW`, `atk:design-doc` edits both in
-  place, committed or not, in a later session too. From `APPROVED` neither is edited. An ADR written
-  alone by `--adr` follows the same rule by its own status.
+- **A design with its ADR, and a requirement.** At `DRAFT` or `IN REVIEW`, `atk:design-doc` edits the
+  first two in place and `atk:intake --decide` the third, committed or not, in a later session too. From
+  `APPROVED` none is edited. An ADR written alone by `--adr` follows the same rule by its own status.
 
 **To supersede**, any record and any plan: the old file keeps its content, takes `status: SUPERSEDED`
 and links its replacement, and the new one links back and says which decision changed. Planning the
-same work again always needs it, since the new plan gets its own directory.
+same work again always needs it.

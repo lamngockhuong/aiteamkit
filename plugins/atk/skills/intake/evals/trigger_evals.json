@@ -14,6 +14,12 @@
   { "query": "turn this Figma flow into user stories and acceptance criteria", "should_trigger": true },
   { "query": "このFigmaから要件定義を作って", "should_trigger": true },
   { "query": "/atk:intake --design https://www.figma.com/design/abc/App?node-id=1-2", "should_trigger": true },
+  { "query": "the client wants us to rebuild it like this old system, all we have is a folder of screenshots and its user manual, get the requirements out of them", "should_trigger": true },
+  { "query": "khách muốn làm lại giống hệ thống cũ, chỉ có ảnh chụp màn hình và file hướng dẫn sử dụng, viết yêu cầu từ đó giúp tôi", "should_trigger": true },
+  { "query": "既存システムの画面キャプチャと操作マニュアルしかないので、同じように作り直すための要件をまとめて", "should_trigger": true },
+  { "query": "write requirements from this screen recording of the app the client uses today, so we can agree what to keep and what to drop", "should_trigger": true },
+  { "query": "/atk:intake --observe docs/old-system/ --observe manual.pdf", "should_trigger": true },
+  { "query": "/atk:intake docs/records/requirements/261227-0900-order-cancel.md --decide", "should_trigger": true },
 
   { "query": "write the technical design for the export feature", "should_trigger": false },
   { "query": "thiết kế kỹ thuật cho tính năng export", "should_trigger": false },
@@ -27,5 +33,10 @@
   { "query": "この設計書をレビューして", "should_trigger": false },
   { "query": "tóm tắt epic này cho người mới nhận việc", "should_trigger": false },
   { "query": "viết bảng thành phần màn hình từ Figma này", "should_trigger": false },
-  { "query": "screen spec with every field of this Figma frame", "should_trigger": false }
+  { "query": "screen spec with every field of this Figma frame", "should_trigger": false },
+  { "query": "document what our own order system does today, from its code", "should_trigger": false },
+  { "query": "explain this user manual of the vendor's system to me, I just need to understand it", "should_trigger": false },
+  { "query": "check how the fix for ticket 812 behaves on staging", "should_trigger": false },
+  { "query": "go through the approved test cases for these screens on staging", "should_trigger": false },
+  { "query": "we know what the rebuilt system must do, compare the ways to build it", "should_trigger": false }
 ]
