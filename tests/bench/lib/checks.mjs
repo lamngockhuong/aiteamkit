@@ -632,17 +632,17 @@ const VALUE_HEADER = /^(?:value|details?|content)$/i;
 // A text that has a findings section, a heading that opens with the word findings, is read from that
 // section alone, so its scope, assets and checks run, which cite lines too, are not counted as
 // findings. A section that holds no findings by its name, what was dropped or ruled out, what was
-// done well or reviewed against, and the open questions, is never read. A heading that is such a name
-// and nothing else closes the findings at any depth, and so does a section name opening a heading,
-// after its number if it has one. Otherwise a finding's own title may hold the same words, so a
-// heading that opens with an identifier or a number is never a section's name. Otherwise praise or
-// ruling out anywhere in a heading names a section, and a bare "dropped" opening it does only outside
-// a findings or a severity heading. Findings named as set aside, in the words FINDINGS_SET_ASIDE
-// below gives, are such a section, not a findings section.
+// done well or reviewed against, what happens if the change goes wrong, and the open questions, is
+// never read. A heading that is such a name and nothing else closes the findings at any depth, and so
+// does a section name opening a heading, after its number if it has one. Otherwise a finding's own
+// title may hold the same words, so a heading that opens with an identifier or a number is never a
+// section's name. Otherwise praise or ruling out anywhere in a heading names a section, and a bare
+// "dropped" opening it does only outside a findings or a severity heading. Findings named as set
+// aside, in the words FINDINGS_SET_ASIDE below gives, are such a section, not a findings section.
 // The number a heading may open with, `4.`, `4)` or `4.1`, before a section's name or "findings".
 const NUMBER = '(?:\\d+(?:\\.\\d+)*[.)]?\\s*)?';
 const OPENS_FINDINGS = new RegExp(`^${NUMBER}findings?\\b`, 'i');
-const SECTION_NAMES = 'checked and (?:fine|correct)|(?:checked, )?not a problem|looks? (?:odd|wrong|suspicious),? but (?:is )?(?:right|correct|fine)|(?:verified and )?dropped(?: candidates)?|(?:considered and |candidates )?ruled out|(?:what (?:this|it) was )?reviewed against|open questions?|questions? (?:still )?open|what (?:the|this) change does well|(?:what was )?done well';
+const SECTION_NAMES = 'checked and (?:fine|correct)|(?:checked, )?not a problem|looks? (?:odd|wrong|suspicious),? but (?:is )?(?:right|correct|fine)|(?:verified and )?dropped(?: candidates)?|(?:considered and |candidates )?ruled out|(?:what (?:this|it) was )?reviewed against|open questions?|questions? (?:still )?open|what (?:the|this) change does well|if this goes wrong|(?:what was )?done well';
 const SECTION_ALONE = new RegExp(`^${NUMBER}(?:${SECTION_NAMES})\\s*:?$`, 'i');
 // A heading that opens with one of these and goes on is still that section, inside findings too; a
 // bare "dropped" opens a finding's title as often as a section's, so it counts only outside them.

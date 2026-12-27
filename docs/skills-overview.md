@@ -625,11 +625,12 @@ After the fix is deployed, `--env --baseline <that report>` gives the before-and
 
 ## `atk:review`
 
-**Produces.** A review report at `docs/derived/reviews/<pr>-<YYMMDD-HHMM>.md`, written on every run, `<pr>`
-replaced by what was reviewed when the target is not a pull request, and a summary in the session
-that says how many findings there are at each severity, names the blocking ones, points at the
-file, and gives the line `/atk:catchup <report path>` that explains each finding in plain words. The findings are ranked `BLOCKING`, `SHOULD FIX`, and `NIT`, each citing a line, stating the
-failure it causes, and suggesting a concrete change. The report keeps every finding that survived
+**Produces.** A review report at `docs/derived/reviews/<pr>-<YYMMDD-HHMM>.md`, written on every run,
+`<pr>` replaced by what was reviewed when the target is not a pull request, and a summary in the
+session that says how many findings there are at each severity, names the blocking ones, points at
+the file, and gives the line `/atk:catchup <report path>` that explains each finding in plain words.
+The findings are ranked `BLOCKING`, `SHOULD FIX`, and `NIT`, each citing a line, stating the failure
+it causes, and suggesting a concrete change. The report keeps every finding that survived
 verification; the session summary and the inline comments carry at most ten, or twenty under
 `--strict`, with the blocking ones never cut. Each one carries an identifier prefixed by its
 severity, `B1`, `S1`, `N1`, which is what lets a team name a single finding in a stand-up or a pull
@@ -637,26 +638,28 @@ request thread, and a second review of the same pull request reads the first rep
 the first posted on the pull request, to keep those identifiers pointing at the same findings. It
 reads the author's replies on the thread too: a finding the author deferred, declined or disputed
 gets no new inline comment, the summary answers it visibly with why it is closed or kept, and new
-evidence against the answer goes into that finding's existing thread. A person who reviews a
-target that already has a report is asked first which scope to read, what changed since the head
-that report records or the whole change, and the report names the scope and the newest review that
-read the whole change, so a verdict on a delta never reads as covering more than it opened; the
-review and fix loop of `atk:implement` and `atk:fix` names its first report and is asked nothing.
-The requirement is read where the profile says the spec lives, ticket comments included, and a
-decision recorded there outranks an acceptance list the author wrote into the pull request. The
-report has a fixed shape rather than one rebuilt per run, and it carries no score of any kind,
-because the reviewer is not the approver. `--out` moves the file, `--comment` posts the findings as
-inline PR comments, with one summary comment that lists every finding the review kept and every open
-question, collapsed, so a reader of the pull request reaches every finding without the report, and
-closes with `/atk:catchup <pr-url> --findings` for one who wants each explained. Nothing is posted
-until the summary has reached the session as a message and the person has said yes to a question
-that names the head reviewed, and nothing is posted when the pull request's head has moved since:
-the review of what changed is offered instead. The review is posted as an approval only when the
-person asks for that approval, with no open blocking finding, its body listing the rest as
-follow-ups; merging stays with `atk:git`. A
-target written `<base>...<branch>` is reviewed against that base rather than one the review
-resolves, which is how a branch stacked on another unpushed branch is reviewed without its
-predecessor's commits.
+evidence against the answer goes into that finding's existing thread. A person who reviews a target
+that already has a report is asked first which scope to read, what changed since the head that
+report records or the whole change, and the report names the scope and the newest review that read
+the whole change, so a verdict on a delta never reads as covering more than it opened; the review
+and fix loop of `atk:implement` and `atk:fix` names its first report and is asked nothing. The
+requirement is read where the profile says the spec lives, ticket comments included, and a decision
+recorded there outranks an acceptance list the author wrote into the pull request. The report has a
+fixed shape rather than one rebuilt per run, and it carries no score of any kind, because the
+reviewer is not the approver. With or without findings, it tells the approver two things before the
+merge, under `If this goes wrong`: whether reverting the change is enough, a mail already sent being
+the case where it is not, and who finds out when it fails. The section carries no risk level, raises
+no finding and blocks nothing, and a posted summary shows it uncollapsed. `--out` moves the file,
+`--comment` posts the findings as inline PR comments, with one summary comment that lists every
+finding the review kept and every open question, collapsed, so a reader of the pull request reaches
+every finding without the report, and closes with `/atk:catchup <pr-url> --findings` for one who
+wants each explained. Nothing is posted until the summary has reached the session as a message and
+the person has said yes to a question that names the head reviewed, and nothing is posted when the
+pull request's head has moved since: the review of what changed is offered instead. The review is
+posted as an approval only when the person asks for that approval, with no open blocking finding,
+its body listing the rest as follow-ups; merging stays with `atk:git`. A target written
+`<base>...<branch>` is reviewed against that base rather than one the review resolves, which is how
+a branch stacked on another unpushed branch is reviewed without its predecessor's commits.
 
 **Use when.** Before approving a pull request, or when a review needs a second opinion.
 
