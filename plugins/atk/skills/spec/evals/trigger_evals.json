@@ -42,5 +42,6 @@
   { "query": "設計書からAPI仕様書を書いて、変更されるenumの仕様書も更新して", "should_trigger": true },
   { "query": "record the TL's answer in the design", "should_trigger": false },
   { "query": "ghi câu trả lời của TL vào bản thiết kế", "should_trigger": false },
-  { "query": "TLの回答を設計書に反映して", "should_trigger": false }
+  { "query": "TLの回答を設計書に反映して", "should_trigger": false },
+  { "query": "the client wants our app to work like their old system, turn its screenshots and manual into requirements", "should_trigger": false }
 ]

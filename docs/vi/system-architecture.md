@@ -412,7 +412,7 @@ Hai file cuối mô tả những file không đi kèm kit:
 
 - `plugins/atk/shared/project-overrides.md`: `.atk/overrides/<skill>.md` trong **dự án đích** gồm
   những gì, thư mục này nằm ở đâu khi dự án trải trên nhiều repository, hai mục mà file được phép
-  có, và mười điều override không bao giờ được gỡ bỏ. Chính mười điều đó giữ cho bộ kit của team
+  có, và mười một điều override không bao giờ được gỡ bỏ. Chính mười một điều đó giữ cho bộ kit của team
   không biến thành trợ lý cá nhân. Skill nào bỏ qua một phần của override thì phải nói ra trong
   artifact, không được im lặng. Override chỉ có hiệu lực khi người duyệt đã chuyển sang `APPROVED`;
   trước đó skill chạy như bản gốc và nói rõ điều này. Nếu một bản nháp mà đã thay đổi được mọi lần

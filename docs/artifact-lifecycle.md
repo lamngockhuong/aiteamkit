@@ -33,7 +33,7 @@ flowchart TB
 | Group | What is in it | Commit | Change it later | Delete it later |
 |-------|---------------|--------|-----------------|-----------------|
 | Reference | `docs/api/`, `docs/database/`, `docs/features/`, `docs/screens/`, `docs/qa/`, `docs/security/`, `docs/standards/` and `docs/conventions.md`, the onboarding documents, `docs/runbooks/`, `.atk/profile.md`, `.atk/overrides/` | Yes, except under the `workspace` shape, where the project root belongs to no repository and nothing tracks them | Always, in place | No. It is the only statement of what the system does today, or, under `Contract: first`, is agreed to do |
-| Record | everything under `docs/records/`, plus `docs/adr/` | Yes | No. Supersede it instead. A design and its ADR are edited in place until `APPROVED`, and an `APPROVED` plan until a phase starts. A test run record takes its `status`, its `Ticket` cells, and a recorded redaction, and nothing else | Only as a decision somebody owns, never as a blanket rule |
+| Record | everything under `docs/records/`, plus `docs/adr/` | Yes | No. Supersede it instead. A design and its ADR are edited in place until `APPROVED`, a requirement too when `atk:intake --decide` records an answer, and an `APPROVED` plan until a phase starts. A test run record takes its `status`, its `Ticket` cells, and a recorded redaction, and nothing else | Only as a decision somebody owns, never as a blanket rule |
 | Derived | everything under `docs/derived/` | Optional, apart from the progress log, the run trace, the document-mode page of `atk:catchup` in `docs/derived/catchup/documents/`, the comparables snapshot of `atk:estimate` in `docs/derived/estimate/`, the delivery report of `atk:security` in `docs/derived/security/delivery/`, and a run's media in `docs/derived/<skill>/<run-id>/media/`, which are never staged | Run the skill again | Yes, freely, apart from an unfinished progress log, which costs the ruled-out work, and the comparables snapshot, which costs the next estimate one full read of the tracker and, while the tracker is down, its fallback; the delivery report is deleted before a handover by copy or archive |
 
 ## The three files that are not in any group
@@ -177,7 +177,8 @@ claim to be current is withdrawn. Two files that both read as current is the fai
 and it costs two links.
 
 Use this whenever a second design covers ground the first one covered, or a requirement is rewritten
-after the scope was renegotiated. It is the answer to "this file is out of date", and it is a better
+after the scope was renegotiated, or when `atk:intake --decide` brings an answer about an observed scenario
+to a requirement already `APPROVED`. Superseding is the answer to "this file is out of date", and it is a better
 answer than deletion because it survives the question "was this ever considered".
 
 ## Three policies a team can adopt

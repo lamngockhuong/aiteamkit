@@ -126,7 +126,9 @@ to ask lists every match, one or several, and stops.
 ### 1. Read the requirement
 
 Restate the acceptance criteria the design must satisfy. A design that cannot be traced back to a
-criterion is either scope creep or a missing criterion; say which.
+criterion is either scope creep or a missing criterion; say which. A scenario the requirement observed
+on another system, `SC N.M`, is not a criterion: one still `Pending` that the design depends on becomes
+an open question, and how that system is built is never inferred from it.
 
 ### 2. Map the current state
 

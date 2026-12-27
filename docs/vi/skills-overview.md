@@ -182,9 +182,9 @@ viết và `atk:review` áp dụng. Còn "`atk:review` nên kiểm tra thêm hel
 skill, nên thuộc về đây. Nếu hiểu cách nào cũng được thì coi đó là quy tắc về code.
 
 **Nguyên tắc cốt lõi.** Skill này biết từ chối. `plugins/atk/shared/project-overrides.md` liệt kê
-mười thứ override không bao giờ được bỏ, trong đó có dòng người duyệt, quy tắc skill không quyết
+mười một thứ override không bao giờ được bỏ, trong đó có dòng người duyệt, quy tắc skill không quyết
 thay vai trò có thẩm quyền, và bước xin phép trước khi đưa bất cứ gì ra khỏi repo cục bộ. Khi từ
-chối một chỉ dẫn, skill không lẳng lặng bỏ qua: nó nói rõ chỉ dẫn đó phạm điều nào trong mười điều,
+chối một chỉ dẫn, skill không lẳng lặng bỏ qua: nó nói rõ chỉ dẫn đó phạm điều nào trong mười một điều,
 rồi gợi ý cách gần nhất mà không phạm. Thường đó là một chỉ dẫn đưa quyết định ra cho người có quyền
 sớm hơn, thay vì để skill tự quyết.
 
@@ -204,6 +204,16 @@ hiện thì skill đề xuất kèm nguồn, hoặc hỏi lại. Bảng thành p
 `atk:spec --kind screen`, không phải của skill này. Khi yêu cầu đến từ nhiều nguồn mà các nguồn nói
 khác nhau, chẳng hạn tin nhắn ghi 5 ảnh còn thiết kế ghi 10 ảnh, tài liệu trích cả hai và hỏi đích
 danh người quyết định; skill không tự chọn bên nào.
+
+Dùng cả khi khách muốn làm lại một ứng dụng đang có mà không có tài liệu nào nói nó hoạt động ra sao.
+`--observe <file|dir>` đọc ảnh chụp, video và hướng dẫn sử dụng của ứng dụng đó, rồi viết ba đến năm
+kịch bản cho mỗi hành vi. Kịch bản nào cũng có trạng thái ban đầu, thao tác, kết quả nhìn thấy được
+và một nhãn cho biết vì sao biết kết quả đó: `From material` (đọc trong tư liệu), `Inferred` (suy
+ra), `Not observed` (chưa biết), hoặc `Results differ` khi hai tư liệu nói khác nhau. Chỉ khi người
+duyệt, hoặc người được người duyệt chỉ định, quyết định giữ hoặc đổi thì kịch bản mới thành tiêu chí
+nghiệm thu. Câu trả lời đến sau thì ghi bằng `--decide` trên tài liệu yêu cầu đã viết. Tư liệu có dữ
+liệu của người thật chỉ được đọc khi một người có tên bên khách đã đồng ý. Skill không mở URL: nhận
+được URL thì nó nói rõ như vậy và xin tư liệu thay thế.
 
 **Không dùng khi.** Yêu cầu đã thống nhất và đã viết ra; hoặc bạn đang cần con số ước lượng
 (`atk:estimate`) hay hướng kỹ thuật (`atk:design-doc`).

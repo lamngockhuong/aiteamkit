@@ -69,7 +69,7 @@ read to learn this project's test, build and lint commands, its layer layout, an
 | `atk:orchestrate` | A proposal record at `docs/records/orchestration/`: for each piece of work, from a raw request to a ready plan, the `atk` jobs it still needs, with the agent, the way it runs, and who answers it. Once a person approves, the jobs run side by side, each piece in its own worktree, every question and approval relayed to the person it is for, and code ending at a local commit with an `atk:review` report. |
 | `atk:init` | The project profile at `.atk/profile.md`: commands, layer layout, docs roots, tracker, and who approves what, detected from the repository first and asked about only where no file answers. |
 | `atk:tailor` | What this team wants a skill to do differently, written to `.atk/overrides/<skill>.md` in the project rather than edited into the kit, with the role that owns the output named as approver. |
-| `atk:intake` | A raw request, or a Figma design, turned into user stories, testable acceptance criteria, non-goals, and open questions with an owner each. |
+| `atk:intake` | A raw request, or a Figma design, turned into user stories, testable acceptance criteria, non-goals, and open questions with an owner each. With `--observe`, screenshots, videos and manuals of an existing app become scenarios a named person keeps, changes or drops. |
 | `atk:catchup` | A brief for someone who was not in the conversation: scope in and out, what the work touches and where it is in the code, who decides, the unfamiliar terms, and the understanding check a developer answers before writing code. |
 | `atk:estimate` | Points and hours per task, feature, or screen, each with a stated basis and confidence, and the risk buffer as a visible line. |
 | `atk:design-doc` | A technical design reviewable without a meeting: cited current state, compared options, data and API changes, rollback, plus the ADR. With `--spike`, a time-boxed investigation of the one question a design cannot choose without, ending in a recommendation for the Tech Lead. With `--challenge`, one agent per signing role raises objections against the draft before the real reviewers see it. With `--answer`, records the answers to its open questions until it is approved; given the path of a draft, finishes or revises it. |
@@ -100,7 +100,7 @@ Every skill is its own slash command, namespaced `atk:`. There is no separate co
 /atk:orchestrate [requests|tickets|paths]  # --concurrency --sequential --unattended --resume
 /atk:init                                  # --audit --lang --out
 /atk:tailor [<skill>]                      # --audit --feedback --runs --since --out
-/atk:intake <request-file|ticket|text>     # --design --interview|--no-interview --lang --out
+/atk:intake <request-file|ticket|text>     # --design --observe --decide --interview|--no-interview --lang --out
 /atk:catchup <epic|pr|file|doc-url|text>   # --findings --no-check --lang --out
 /atk:estimate <backlog|epic>               # --points|--days --lang --out
 /atk:design-doc <requirement|topic|design> # --adr|--no-adr --options --spike --challenge --answer --lang --out

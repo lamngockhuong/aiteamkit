@@ -297,6 +297,8 @@ difference between its zones can sort out of order; nothing else depends on the 
   matches only a directory, and git cannot tell that a directory not created yet is one unless given a
   path inside it. It also sees `.git/info/exclude` and the user's global excludes, which a reading of
   `.gitignore` misses.
+- **Planning the same work again always supersedes**, since the new plan gets its own directory and the
+  old one would go on reading as current beside it.
 - **The team hears of an ignored path before the file is written.** A run that discovers it at the
   commit has already made that choice on the team's behalf, and the artifact it wrote is a record the
   rest of the kit believes exists and nobody will ever read.

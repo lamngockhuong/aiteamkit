@@ -133,9 +133,10 @@ already exists, compare each row with the screen's code for its label, required 
 transition, to set `implemented` in step 4. The paragraphs on `--sync` below apply to it as well.
 
 Describe what the code does, citing each declaration as `path#name`, never a line, per How a
-reference document cites the code in `shared/spec-docs.md`. Do not describe intended behaviour taken from a
-ticket, a design document, or a Figma file: those say what was going to happen, and the gap between
-them and the code is exactly what this document exists to expose. Where they disagree, that is a
+reference document cites the code in `shared/spec-docs.md`. A scenario a
+requirement observed on another system, `SC N.M`, is never a source, not even under `--from`. Do not
+describe intended behaviour taken from a ticket, a design document, or a Figma file: those say what
+was going to happen, and the gap between them and the code is exactly what this document exists to expose. Where they disagree, that is a
 finding for step 5, not something to smooth over while writing.
 
 `--from` is the one exception, and it has two sources, each cited. What the design decided is taken

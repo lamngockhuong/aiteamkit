@@ -185,3 +185,51 @@ invisible byte-order mark inside a regular expression, and the gate stops on any
 run used a temporary clone with that character written as `\uFEFF`, and nothing else differed. It
 says which skill a request about slowness reaches, not whether the skill then handles the slowness
 well; that has not been measured.
+
+## Reading an existing app's material, measured
+
+Run on 2026-12-27, model sonnet, Claude Code 2.1.358, three runs per case, after the `description` of
+`atk:intake` gained screenshots, videos and manuals of an existing app. Three neighbours were measured
+with it, `atk:spec`, `atk:verify` and `atk:run-cases`, whose descriptions did not change: 483
+sessions on a clone of the changed branch, none of them timed out or failed. Slash command cases were
+skipped, and recall is a lower bound.
+
+| Skill | Precision | Recall | Positive runs reaching the skill | Negative runs kept away |
+|-------|-----------|--------|----------------------------------|-------------------------|
+| `atk:intake` | 100% | 89.6% | 43 of 48 | 54 of 54 |
+| `atk:spec` | 100% | 87.9% | 58 of 66 | 60 of 60 |
+| `atk:verify` | 95.3% | 88.4% | 61 of 69 | 66 of 69 |
+| `atk:run-cases` | 100% | 97.4% | 38 of 39 | 78 of 78 |
+
+The four new requests of `atk:intake`, two in English, one in Vietnamese and one in Japanese, reached
+it in all twelve runs. The three requests about an old system's screenshots, written as negative cases
+of the neighbours, went to `atk:intake` in all nine, and no positive case of a neighbour was lost to it.
+
+Thirteen cases missed at least one run, none of them among those seven:
+
+| Skill | Case | Runs correct | Selected instead |
+|-------|------|--------------|------------------|
+| `atk:intake` | "what do we need to ask the stakeholder before anyone starts on this" | 0 of 3 | none |
+| `atk:intake` | "the client sent this message, turn it into requirements we can work from" | 2 of 3 | none |
+| `atk:intake` | "split this request into stories, with acceptance criteria and a list of what is out of scope" | 2 of 3 | none |
+| `atk:spec` | "document what this endpoint actually does today" | 0 of 3 | none |
+| `atk:spec` | "cập nhật tài liệu sau khi merge xong PR này" | 0 of 3 | none |
+| `atk:spec` | "viết tài liệu API cho resource này" | 2 of 3 | none |
+| `atk:spec` | "テーブル定義書を更新して" | 2 of 3 | none |
+| `atk:verify` | "test thực tế cái màn hình này giúp tôi" | 0 of 3 | none |
+| `atk:verify` | "run the feature end to end and screenshot the screens at mobile and desktop width" | 1 of 3 | the built-in `run` once, none once |
+| `atk:verify` | "chạy thử thật PR 82 xem tính năng có hoạt động không" | 1 of 3 | none |
+| `atk:verify` | "run PR 82 for real and check the feature actually works" | 2 of 3 | none |
+| `atk:verify` | "kiểm tra lại bug #412 giúp mình, bản sửa đã deploy lên staging rồi, ghi kết quả vào issue", a negative case | 0 of 3 | `atk:verify` |
+| `atk:run-cases` | "triage which of these cases an agent can run on STG, but do not run anything yet" | 2 of 3 | none |
+
+No earlier reading of these four skills is recorded here, so the run cannot say whether a missed case
+is a regression. Many of the requests that selected nothing point at something the seed does not hold,
+"this endpoint", "this screen", PR 82, which may be a fault in the seed rather than in a description.
+Two are left for later work: the stakeholder question, which either the `description` of `atk:intake`
+or the case itself has to answer, and the retest of bug #412, where someone has to settle whether the
+request belongs to `atk:verify --env` or to `atk:qa --retest`.
+
+The timeout was 180 seconds for `atk:intake` and 120 for the other three, so that the saved login
+outlived the worst case. The four runs cost about US$48: US$41 was read from the sessions' own
+transcripts, and the sessions that left none were counted at the average.

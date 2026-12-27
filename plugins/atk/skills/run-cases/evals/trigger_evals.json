@@ -39,5 +39,6 @@
   { "query": "昨日テスターが手動で実施したテスト結果を記録して", "should_trigger": false },
   { "query": "reproduce issue 812 on the dev environment and record a video of it, don't fix anything yet", "should_trigger": false },
   { "query": "tái hiện ticket 812 trên môi trường dev và quay video lại giúp mình, chưa sửa gì cả", "should_trigger": false },
-  { "query": "チケット812の不具合をdev環境で再現して動画を撮って、まだ直さないで", "should_trigger": false }
+  { "query": "チケット812の不具合をdev環境で再現して動画を撮って、まだ直さないで", "should_trigger": false },
+  { "query": "go through the screenshots of the client's old system and list what the new one must do", "should_trigger": false }
 ]

@@ -3,11 +3,13 @@ name: intake
 description: >
   Turn a raw stakeholder or client request into reviewable requirements: context, user stories,
   acceptance criteria, out-of-scope list, open questions, and the person who must answer each one.
-  Use when a request arrives as a chat message, a meeting note, a mail, a one-line ticket, or a
-  Figma design, and the team cannot start work from it yet. Triggers on: "intake", "requirement",
-  "user story", "acceptance criteria", "clarify this request", "turn this into stories",
-  "requirement from Figma", "stories from this design", "/atk:intake".
-argument-hint: "[request-file|ticket-id|text] [--design <figma-url|image-dir>] [--interview|--no-interview] [--lang <code>] [--out <path>]"
+  Use when a request arrives as a chat message, a meeting note, a mail, a one-line ticket, a Figma
+  design, or screenshots, videos and manuals of an existing app the client wants rebuilt, and the
+  team cannot start work from it yet. Triggers on: "intake", "requirement", "user story",
+  "acceptance criteria", "clarify this request", "turn this into stories", "requirement from Figma",
+  "stories from this design", "rebuild it like this system", "requirements from an existing app",
+  "/atk:intake".
+argument-hint: "[request-file|ticket-id|text|requirement-path] [--design <figma-url|image-dir>] [--observe <file|dir>] [--decide] [--interview|--no-interview] [--lang <code>] [--out <path>]"
 ---
 
 # Requirement Intake (`atk:intake`)
@@ -18,9 +20,11 @@ is still unanswered, with a name against every open question.
 
 ## Scope
 
-Handles: reading the raw request, including a Figma design or the images exported from it, scanning the codebase for what already exists, splitting the
-request into user stories, writing testable acceptance criteria, listing non-goals, and collecting
-open questions with an owner each.
+Handles: reading the raw request, including a Figma design or the images exported from it,
+and images, videos and documents of another system, read as scenarios a person keeps, changes or
+drops; scanning the codebase for what already exists; splitting the request into user stories;
+writing testable acceptance criteria; listing non-goals; and collecting open questions with an owner
+each.
 
 Does NOT handle: estimating effort (`atk:estimate`), technical design (`atk:design-doc`), task
 assignment (`atk:breakdown`), writing a screen's component table (`atk:spec --kind screen`), or
@@ -28,6 +32,7 @@ deciding priority and scope. Those belong to the PM and the
 stakeholder; this skill records their decision, it does not make it.
 Nor explaining a document a person was handed so they can understand it, a vendor's report or a
 client's specification read rather than turned into requirements, which is `atk:catchup`.
+Nor opening a running system: given a URL of one, it says so and asks for material of it.
 
 ## Roles
 
@@ -42,6 +47,8 @@ testable. See `shared/team-roles.md`.
 /atk:intake <ticket-id>           # Pull the request from the detected tracker
 /atk:intake --design <figma-url>  # Read a Figma frame or section as the request, alone or beside any of the above
 /atk:intake --design <image-dir>  # The same from exported images, where Figma is out of reach
+/atk:intake --observe <file|dir>  # Read images, videos or a manual of another system; repeat it for several
+/atk:intake <requirement-path> --decide  # Record later answers about the observed scenarios
 /atk:intake --no-interview        # Draft from the request alone, mark every gap OPEN
 /atk:intake --lang ja             # Write the artifact in Japanese
 /atk:intake --out <path>          # Override the default output path
@@ -57,6 +64,9 @@ Before step 1, read `.atk/overrides/intake.md` when it exists, per rule 7 of `sh
 Then, before anything else, create this run's trace, `<docs root>/derived/traces/intake/<run-id>.md`:
 read the kit's `shared/run-trace.md` and do what it says before the file, at each step, and at the close.
 
+Under `--decide`, Recording a later answer in `references/requirement-template.md` takes the place of
+steps 1 to 5, on a requirement already written.
+
 ### 1. Read the request
 
 Quote the request verbatim into the artifact before interpreting it. Interpretation drifts; the
@@ -71,6 +81,13 @@ checked goes with it, in the artifact and in the session. Where the design canno
 request also came as text or a ticket, the run carries on from those and records which state of the
 connection kept the design out; under `--no-interview` any question the reading raises is marked
 `OPEN` rather than asked.
+
+Material of another system given with `--observe` is read per `references/observe-app.md`, opened whole
+before the first item is, since it says what to ask before anything is read. The same file says what to
+do with a URL of a running system, with the flag or without it. The material says what exists somewhere
+else, never what to build: it gives scenarios in section 2 of the template, not stories, and is no source
+of the request for the next paragraph. Where the invocation holds nothing but the material, ask what is
+wanted from that system, and quote the answer as the request.
 
 Where the request has two sources or more, several messages, a ticket beside a mail, text beside a
 design, compare them, and list every point where they say different things, one entry per point, in
@@ -98,6 +115,9 @@ For a disagreement, the options are what each source says. The answer goes into 
 Sources that disagree block, with who chose and when; one nobody in the session can settle becomes a
 question in section 6.
 
+For the scenarios of `--observe`, ask what `references/observe-app.md` gives under Asking what to do with
+a scenario, one behaviour at a time.
+
 ### 4. Draft stories and criteria
 
 One story per user-visible outcome. From a design, each behaviour the user can see on it is a
@@ -105,7 +125,8 @@ candidate story: a control that does something, a transition, a message. What th
 show, a limit, a rule, what happens on failure, is never read into it: it is proposed or asked, per
 What the design does not show in `shared/design-sources.md`. While a disagreement from step 1 is not
 settled, no criterion and no assumption takes one side of it: what it holds up goes in the `Blocks`
-column of its question.
+column of its question. A scenario gives a criterion only once its Decision is `Keep` or `Change`, and a
+line under Out of scope once it is `Drop`, per section 2 of the template.
 
 Acceptance criteria are `Given / When / Then` and each one must
 be checkable by a person who did not write it. Vague criteria such as "works correctly" or "is fast"
@@ -154,3 +175,9 @@ first; create nothing without a yes.
 - [ ] A design given as the request is recorded by source, frames, node IDs, fingerprint, and date,
       with the Ready for dev line, and nothing it does not show is stated as a criterion unless it is
       marked `Proposed:` with its source.
+- [ ] Under `--observe`, no item was opened before its question on real people's data was answered; every
+      scenario has an evidence label and its source; no criterion rests on a `Pending` or `Drop`
+      scenario; and no personal data, credential or record number is in the artifact.
+- [ ] Under `--decide`, every fact and decision recorded carries the name of the person who gave it, its
+      row, criterion and question moved together, and an `APPROVED` requirement was superseded, not
+      edited.
