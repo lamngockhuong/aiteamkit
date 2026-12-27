@@ -157,15 +157,16 @@ per Agents that write in `shared/host-capabilities.md`. A job ends `done`, `need
   record the branch the commit is on. A commit that fails or is refused puts the chain under
   `needs-person` with the reason, and no review runs on it. An offer the job declined, a ticket
   comment or a push, goes to the close.
-- **`needs-person`.** A gate of its skill, relayed as Agents that write says, its recipient checked
-  first against the people the job's skill asks: the requester, the artifact's approver from the
+- **`needs-person`.** A gate of its skill, which a job writes to its result file before it asks, relayed
+  as Agents that write says, its recipient checked first against the people the job's skill asks: the requester, the artifact's approver from the
   profile or the front matter, and the person running the skill. A permission prompt of its CLI is
   the person's to answer where it shows, never the coordinator's, per `references/ways-to-run.md`.
   Independent questions from several jobs go to the person in one turn; one for a person not in the
   session parks its chain, per States in `references/proposal.md`. Under `--unattended` a gate first
   goes to A gate under `--unattended` in `references/unattended.md`, which passes or parks it.
-- **`failed`.** A timeout, an agent ended with no final state, a write outside its worktree, or a
-  refused flag, probed again and never guessed. Its chain stops, blocking only its own later jobs.
+- **`failed`.** A timeout, an agent gone, or still silent after one reminder, with neither a final state
+  nor an open question in its file, per A pane at rest in `references/ways-to-run.md`, a write outside
+  its worktree, or a refused flag, probed again and never guessed. Its chain stops, blocking only its own later jobs.
 
 A chain waits in `needs-approval` while an artifact a job wrote sits at the state its skill gave it,
 named with its absolute path in the worktree and the approver its front matter names, unless an
@@ -223,8 +224,8 @@ moved to `SUPERSEDED` on its approver's yes, asked once first, and otherwise lis
 The run state is a progress log at `<docs root>/derived/orchestrate/<run-id>/progress.md` in the
 coordinator's tree, per Path and What it holds in `shared/progress-log.md`. Its `subject:` is the slug of the
 run's first proposal record. One entry per job: piece, its base, worktree, branch, state, result
-file, the child skill's progress log, and the review round; the child paths are required, since a child's log
-is invisible from the main tree. While any chain waits, the close writes one `<time> waiting:` entry
+file, the child skill's progress log, the answers and reminders sent, and the review round; the child paths are
+required, since a child's log is invisible from the main tree. While any chain waits, the close writes one `<time> waiting:` entry
 per chain, naming the piece and the person, and leaves the log open so that `atk:help` sends people
 back, as it does while a decision-queue entry is unanswered, per `references/unattended.md`; once
 neither holds, the last line is the newest proposal record's path.
@@ -295,6 +296,9 @@ for `atk:git` or a person. Done is the approver's word.
       recipient checked, and no answer came from the coordinator; under `--unattended`, a gate was
       passed provisionally only per `references/unattended.md`, and stayed open in its queue.
 - [ ] No keystroke reached a CLI permission prompt, and no widening was passed on.
+- [ ] Nothing was sent to a pane at rest whose input was not read empty twice, a first line where the
+      probe found the input not readable excepted; the person was told of each pane that held text.
+- [ ] No job was recorded `failed` with an open question in its file, a timeout excepted.
 - [ ] No artifact's state was moved by the coordinator or a job past what its skill gives it.
 - [ ] No job staged or committed; every change was committed by the coordinator through `atk:git`,
       on the branch the run state records.

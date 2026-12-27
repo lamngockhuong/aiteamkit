@@ -93,10 +93,13 @@ in `references/ways-to-run.md`: the `stop:` lines written since its last continu
 `offer` set aside for the close. In a pane, the part of the prompt the screen shows must be found in
 the line's question, the line breaks and indent the pane adds when it wraps and a value the mask
 replaced excepted, and the line must not be queued already; a pane whose open prompt has no such
-line parks, reason `prompt not matched`.
+line parks, reason `prompt not matched`. A pane at rest has no prompt to match: its gate is the open
+`stop:` line itself, per A pane at rest in `references/ways-to-run.md`.
 
 1. **Look up.** Not in the table: park, and write a queue entry at `parked`, reason `not eligible`.
-   A ceiling reached, below: the same, reason `ceiling`.
+   A ceiling reached, below: the same, reason `ceiling`. A question at rest in a pane whose input the
+   probe found not readable: the same, reason `input not readable`, since the sentence of 5 could not
+   be sent.
 2. **The skill's recommendation.** The `stop:` line carries `recommends: <option>`, the option the
    skill's own text recommends, per The result file in `references/job-prompt.md`. `none`, or no
    field: park, reason `no recommendation`. The coordinator never supplies one, apart from the fixed
@@ -117,13 +120,20 @@ line parks, reason `prompt not matched`.
    `<option>` the label of the option the lens agents picked, as the option list gives it, never the
    job's own `recommends:` text. In a pane the sentence is sent as a prompt is sent, through a file
    or a quoted heredoc and never inside a shell argument, and only while the same prompt is still
-   open, per Send and Blocked in `references/ways-to-run.md`. The run state then records
+   open, or at rest after the check of The input before a send, made before the entry is written, per
+   Send and Blocked in `references/ways-to-run.md`. The run state then records
    `<time> continued: D<n>`. For (c), no job is continued: the next job of the chain, marked
    `provisional` in the record, starts, and the run state records `<time> continued: D<n>` as it
    does.
 
 A gate parked here is parked as States in `references/proposal.md` says: its job's agent stopped, its
 question in the run state for the person it names, the other chains going on.
+
+**A send held back.** Where The input before a send keeps finding text, nobody may come to clear it, so
+the chain parks once the job's timeout has passed, counted from the first such reading unless the
+job's time is already running, reason `input not empty`. A provisional sentence held back gives a
+queue entry at `parked`, with the lens agents' picks. A first line or a reminder is no gate and gives
+none: the run state names the pane, for the person running the skill.
 
 Both traces write the gate as Answers the run did not ask for in `shared/run-trace-details.md` says, the
 coordinator's and the job's own; a parked gate is `unanswered`, as in an attended run.

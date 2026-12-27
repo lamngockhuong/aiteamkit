@@ -86,6 +86,11 @@ person running each skill by hand. A breakdown whose owners are confirmed turns 
 `--concurrency <n>` caps how many pieces run at once, `--sequential` runs one job at a time, and
 `--resume` offers the runs that stopped before their end, for you to pick one.
 
+A job writes its question to its result file before it asks, so one asked in plain text in a pane
+reaches you rather than reading as a job that failed. You may type in a job's pane: while its input
+holds text, the coordinator sends nothing there, clears nothing, and tells you which pane. Where it
+cannot read an agent's input, the proposal says so, and you answer that agent's questions in its pane.
+
 `--unattended` keeps building while nobody is there to answer. A gate of a short, fixed list, an
 option choice inside a draft design or plan that changes no story or criterion, the medium plan
 confirmation of a fix job, or the wait for a draft's approval one artifact deep, is passed

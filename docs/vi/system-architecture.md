@@ -262,8 +262,9 @@ Hai mươi file tiếp theo không phải quy tắc cho cả kit, mà là giao �
   phản biện.
   Mục về agent có quyền ghi dành cho `atk:orchestrate`, skill duy nhất chạy skill khác thành từng
   job. Agent không bao giờ được làm việc ngoài worktree của job. Công cụ chia màn hình terminal được
-  gọi theo việc nó làm, giống tự động hóa trình duyệt. Gate phải chuyển tới đúng người và không bao
-  giờ được trả lời thay; ngoại lệ là các gate mà `atk:orchestrate --unattended` tạm cho qua, khi mọi
+  gọi theo việc nó làm, giống tự động hóa trình duyệt. Job dừng vì lý do gì thì đọc từ nội dung job đã
+  ghi trước khi hỏi, và chỉ gửi vào pane khi thấy ô nhập trống. Gate phải chuyển tới đúng người và
+  không bao giờ được trả lời thay; ngoại lệ là các gate mà `atk:orchestrate --unattended` tạm cho qua, khi mọi
   lens agent đều đồng ý với đề xuất của chính skill, hoặc với một đề xuất cố định nếu là bước
   chờ duyệt, và câu hỏi vẫn để mở cho người đó trong hàng đợi quyết định. Mọi commit đều do skill
   gọi job thực hiện. Nhờ vậy, agent đầu tiên của kit có quyền sửa file phải theo một quy tắc chỉ
