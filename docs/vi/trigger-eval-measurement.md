@@ -182,3 +182,52 @@ byte-order mark vô hình nằm trong regex, mà gate dừng lại khi gặp b�
 đo dùng một bản clone tạm, trong đó ký tự này được viết thành `\uFEFF`, ngoài ra không khác gì. Kết
 quả chỉ cho biết yêu cầu về lỗi chậm tới skill nào, không cho biết skill xử lý lỗi chậm có tốt không;
 điều đó chưa được đo.
+
+## Đo trigger sau khi `atk:intake` đọc tư liệu của app có sẵn
+
+Đo ngày 2026-12-27, model sonnet, Claude Code 2.1.358, mỗi case ba lần, sau khi `description` của
+`atk:intake` có thêm ảnh chụp, video và hướng dẫn sử dụng của một app có sẵn. Ba skill láng giềng được
+đo cùng là `atk:spec`, `atk:verify` và `atk:run-cases`; description của ba skill này không đổi. Tổng
+cộng 483 phiên trên một bản clone của nhánh có thay đổi, không phiên nào quá giờ hay lỗi. Case là slash
+command bị bỏ qua, và recall là mức tối thiểu.
+
+| Skill | Precision | Recall | Số lần tới đúng skill ở case phải gọi | Số lần không gọi nhầm ở case không được gọi |
+|-------|-----------|--------|---------------------------------------|---------------------------------------------|
+| `atk:intake` | 100% | 89,6% | 43 trên 48 | 54 trên 54 |
+| `atk:spec` | 100% | 87,9% | 58 trên 66 | 60 trên 60 |
+| `atk:verify` | 95,3% | 88,4% | 61 trên 69 | 66 trên 69 |
+| `atk:run-cases` | 100% | 97,4% | 38 trên 39 | 78 trên 78 |
+
+Bốn yêu cầu mới của `atk:intake`, gồm hai câu tiếng Anh, một câu tiếng Việt và một câu tiếng Nhật, tới
+đúng skill ở cả mười hai lần. Ba yêu cầu về ảnh chụp hệ thống cũ, được viết làm case không được gọi cho
+ba skill láng giềng, sang `atk:intake` ở cả chín lần. Không case nào của láng giềng bị `atk:intake`
+giành mất.
+
+Mười ba case trượt ít nhất một lần, không case nào thuộc bảy case vừa nêu:
+
+| Skill | Case | Số lần đúng | Skill được chọn khi trượt |
+|-------|------|-------------|---------------------------|
+| `atk:intake` | "what do we need to ask the stakeholder before anyone starts on this" | 0 trên 3 | không skill nào |
+| `atk:intake` | "the client sent this message, turn it into requirements we can work from" | 2 trên 3 | không skill nào |
+| `atk:intake` | "split this request into stories, with acceptance criteria and a list of what is out of scope" | 2 trên 3 | không skill nào |
+| `atk:spec` | "document what this endpoint actually does today" | 0 trên 3 | không skill nào |
+| `atk:spec` | "cập nhật tài liệu sau khi merge xong PR này" | 0 trên 3 | không skill nào |
+| `atk:spec` | "viết tài liệu API cho resource này" | 2 trên 3 | không skill nào |
+| `atk:spec` | "テーブル定義書を更新して" | 2 trên 3 | không skill nào |
+| `atk:verify` | "test thực tế cái màn hình này giúp tôi" | 0 trên 3 | không skill nào |
+| `atk:verify` | "run the feature end to end and screenshot the screens at mobile and desktop width" | 1 trên 3 | một lần `run` có sẵn của Claude Code, một lần không skill nào |
+| `atk:verify` | "chạy thử thật PR 82 xem tính năng có hoạt động không" | 1 trên 3 | không skill nào |
+| `atk:verify` | "run PR 82 for real and check the feature actually works" | 2 trên 3 | không skill nào |
+| `atk:verify` | "kiểm tra lại bug #412 giúp mình, bản sửa đã deploy lên staging rồi, ghi kết quả vào issue", là case không được gọi | 0 trên 3 | `atk:verify` |
+| `atk:run-cases` | "triage which of these cases an agent can run on STG, but do not run anything yet" | 2 trên 3 | không skill nào |
+
+Tài liệu này chưa có lần đo nào trước đó cho bốn skill trên, nên không biết được case trượt có phải do
+thay đổi gây ra hay không. Nhiều yêu cầu không gọi skill nào lại nhắc tới thứ mà repo mẫu không có, như
+"this endpoint", "màn hình này" hay PR 82. Lỗi khi đó có thể nằm ở repo mẫu chứ không phải ở
+description. Hai case để lại làm sau. Với câu hỏi dành cho stakeholder, phải sửa `description` của
+`atk:intake` hoặc sửa chính câu thử. Với yêu cầu kiểm tra lại bug #412, cần có người chốt nó thuộc
+`atk:verify --env` hay `atk:qa --retest`.
+
+Thời gian tối đa của một phiên là 180 giây với `atk:intake` và 120 giây với ba skill còn lại, để phiên
+đăng nhập còn hạn trong cả trường hợp lâu nhất. Bốn lượt đo tốn khoảng 48 USD: 41 USD đọc được từ
+transcript của các phiên, còn phiên nào không để lại transcript thì tính theo mức trung bình.
