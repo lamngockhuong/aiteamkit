@@ -39,9 +39,10 @@ as acceptance criteria:
 - **AC2.** On a client's staging, the run acts with a test account and changes only data it created.
 - **AC3.** On a client's production, the run only looks, with an account the client issued for this.
   A scenario that needs a write is recorded as not observed, with the person who can answer.
-- **AC4.** On a competitor's production, the run looks at public pages only. It reads no source,
-  bundle, network data or internal API, and copies no wording or image. It signs in only after a
-  responsible person confirms, by name. The kit gives no legal conclusion.
+- **AC4.** On a competitor's production, the run looks at public pages only. It reads no source, bundle,
+  network data or internal API, and copies no wording or image. It opens a page only after a responsible
+  person confirms, by name, and signs in only after a second confirmation (question 1). The kit gives no
+  legal conclusion.
 - **AC5.** With no account or no browser automation, material the person supplies is used, with the
   matching label.
 - **AC6.** An observed behaviour is not a requirement: a person with the authority chooses keep,
@@ -184,7 +185,8 @@ an existing app". It is 536 characters today, against a limit of 1,024.
 
 No neighbour's description changes unless a measurement shows a case lost. The evals of `atk:intake`
 gain positives in English, Vietnamese and Japanese and one negative per row above; those of `atk:spec`,
-`atk:verify` and `atk:run-cases` each gain a negative.
+`atk:verify` and `atk:run-cases` each gain a negative. One paid measurement of the four skills runs in
+wave 1, before the new description ships (question 2).
 
 ### Fork 2: production, without weakening the refusal elsewhere
 
@@ -268,10 +270,10 @@ the dialog or form around it, and the address a link shows. The first row that f
 | 4 | Anything else | | Never | Not used |
 
 - **When it is not certain, it is not done.** On a test copy too, outside the run's own record a control
-  nobody can explain may reach data other people are using. The scenario is recorded as `Not observed` and its question goes
-  to the owner. The owner of a client's system may answer what a named control does; it is then sorted by
-  that answer, and the run records who said so. For a third party's system nobody in the session can
-  answer, so the control stays unused.
+  nobody can explain may reach data other people are using. The scenario is recorded as `Not observed` and
+  its question goes to the owner. The owner of a client's system may answer what a named control does; it
+  is then sorted by that answer, and the run records who said so. For a third party's system nobody in the
+  session can answer, so the control stays unused.
 - **Code settles it where there is code.** When the source of the observed system is in the workspace,
   the handler is read as `atk:run-cases` reads it.
 - **A write that happens anyway.** A link with a harmless name can still change something, and nothing on
@@ -310,10 +312,11 @@ that account. The exception that lets a trace or a saved sign-in be kept is not 
   out of the session: what the agent reads has already left the client's system. Allowing that is the
   client's decision. So before a client's system is signed in to, a test copy included since production
   data is often copied there, and before a client's screenshot, video or export is opened, the run asks
-  whether it shows real people's data and who at the client agreed that an AI agent reads it. Without a
-  named person's yes it is not read. The run asks for material with those parts covered, or for a test
-  copy with made-up data.
-- **Third party, before any page.** The proposed direction asks for a confirmation only for signing in.
+  whether it shows real people's data and who at the client agreed that an AI agent reads it. Without the
+  yes of a named person at the client it is not read; that yes is all the kit asks for (question 3). When
+  there is none, the run asks for material with those parts covered, or for a test copy with made-up data.
+- **Third party, before any page (question 1).** The proposed direction asked for a confirmation only for
+  signing in.
   Terms of use can forbid automated visits to public pages as well, and the kit cannot say whether
   they do. So the run says that it has not judged the terms, and asks who is responsible for observing
   this system. That person confirms, and their name and the date are recorded; otherwise nothing is
@@ -392,11 +395,12 @@ guess, and `Results differ` so that a contradiction is never kept as a fact.
 - **An observed system is not a source of the request**, so step 1 of the skill does not list its
   differences under Sources that disagree. Where a scenario contradicts what the client wrote, the
   Decision question quotes both sides, and the point is asked once, there.
-- **Later answers.** `/atk:intake <requirement-path> --decide` records facts and decisions with what
-  follows from them, the criteria, the Out of scope lines and the questions closed, and nothing else. It
-  never opens the observed system. At `DRAFT` or `IN REVIEW` it edits the file, which needs an exception in
-  `shared/artifact-paths.md` beside the one a design has. At `APPROVED` it writes the replacement itself:
-  everything carried over, the answers added, `IN REVIEW`, each file linked to the other.
+- **Later answers (question 4).** `/atk:intake <requirement-path> --decide` records facts and decisions
+  with what follows from them, the criteria, the Out of scope lines and the questions closed, and nothing
+  else. It never opens the observed system. At `DRAFT` or `IN REVIEW` it edits the file, which needs an
+  exception in `shared/artifact-paths.md` beside the one a design has. At `APPROVED` it writes the
+  replacement itself: everything carried over, the answers added, `IN REVIEW`, each file linked to the
+  other.
 - **IDs.** After approval an `SC` ID is kept and never reused, as an `AC` ID is.
 - The labels, the decisions and the `SC N.M` IDs keep their spelling under `--lang`.
 
@@ -504,8 +508,9 @@ reached is `Not observed`, with that reason.
 
 1. **Material and scenarios.** `--observe <file|dir>`, the template, the labels, `--decide`, the question on
    real people's data, and what the other skills read. No browser, so no system is touched, and it is
-   useful at once.
-2. **Test copies.** The browser, `account-safety.md`, the visit log and clean-up. Only after its trial below.
+   useful at once. The paid trigger measurement runs in this wave, before the description ships (question 2).
+2. **Test copies.** The browser, `account-safety.md`, the visit log and clean-up. Only after its trial below,
+   and so not before question 5 is answered.
 3. **Production, both classes.** Only after its trial below.
 
 Each wave is a pull request of its own, and the documents name only what it ships.
@@ -555,10 +560,10 @@ There is a new trust boundary: an agent with a browser on somebody else's live s
 |------|-----------------|--------------|
 | A write on production | Sorting each action first; a read-only account; stopping at the first sign of a change | A link with a harmless name can write once. The rules are instructions, and an account that can write leaves it to them |
 | A message sent from a test copy to a real person | The owner names the flows; a yes for each; test contact values | A flow the owner did not know about |
-| Real people's data reaching the model | A named person's yes, for every client system and for material | It is read once they agree, and the run takes the person's word for who agreed |
+| Real people's data reaching the model | The yes of a named person at the client, for every client system and for material (question 3) | It is read once they agree, and the run takes the person's word for who agreed |
 | A page that gives instructions | Rule 8; a control it points at is still sorted | What remains for any page an agent reads |
 | A confirmation nobody gave | The name and the date in the requirement, which its approver reads | The run cannot check it |
-| Terms of use broken | A responsible person, by name, before any page | The kit does not judge the terms |
+| Terms of use broken | A responsible person, by name, before any page (question 1) | The kit does not judge the terms |
 | The old system's mistakes copied | A decision per scenario | A person who keeps everything unread |
 
 ## Risks
@@ -568,7 +573,7 @@ There is a new trust boundary: an agent with a browser on somebody else's live s
 - **Many `Not observed` rows on production.** That is the honest result of only looking. A test copy
   from the client is the better answer, and the run says so when most rows of a behaviour are of that
   kind.
-- **Triggers are unmeasured** until a paid run, per question 2.
+- **Triggers are unmeasured** until the paid run in wave 1, per question 2.
 
 ## Traceability
 
@@ -588,11 +593,16 @@ There is a new trust boundary: an agent with a browser on somebody else's live s
 
 | # | Question | Blocks | Must answer | Answer |
 |---|----------|--------|-------------|--------|
-| 1 | On a third party's system, is a responsible person's confirmation required before opening even a public page, as designed here, or only before signing in, as the proposed direction says? Recommended: before any page | Fork 4; wave 3 | Lam Ngoc Khuong (Tech Lead) | |
-| 2 | May a paid trigger measurement of `intake`, `spec`, `verify` and `run-cases` be run before the new description ships? Recommended: yes, in wave 1 | Fork 1 | Lam Ngoc Khuong (Tech Lead) | |
-| 3 | Where a client's system or material shows real people's data, is a named person's yes enough for an AI agent to read it, or should the kit refuse it always and ask for covered material or made-up data? Recommended: the yes is enough | Fork 4; every wave | Lam Ngoc Khuong (Tech Lead) | |
-| 4 | Is `--decide` accepted as a new mode, or is a late decision a hand edit by the approver? Recommended: `--decide`, so that the cell, the criterion and the question move together | Fork 5; wave 1 | Lam Ngoc Khuong (Tech Lead) | |
-| 5 | Which host other than the maintainer's own machine can hold the sample app for the test-copy trial? None is known in this repository | How it is tested; wave 2 | Lam Ngoc Khuong (Tech Lead) | |
+| 5 | Which host other than the maintainer's own machine can hold the sample app for the test-copy trial? None is known in this repository | How it is tested; wave 2, which does not start before the answer | Lam Ngoc Khuong (Tech Lead) | |
+
+### Answered
+
+| Question | Answer | Answered by | Date | Relayed by |
+|----------|--------|-------------|------|------------|
+| 1. On a third party's system, is a responsible person's confirmation required before opening even a public page, as designed here, or only before signing in, as the proposed direction says? Recommended: before any page | "đồng ý, với hệ thống của bên thứ ba phải có người chịu trách nhiệm xác nhận trước khi mở bất kỳ trang nào". Edited: AC4, Fork 4, Security and permissions, ADR 0027 | Lam Ngoc Khuong | 2026-12-27, the date recorded | |
+| 2. May a paid trigger measurement of `intake`, `spec`, `verify` and `run-cases` be run before the new description ships? Recommended: yes, in wave 1 | "đồng ý, chạy một lượt đo trigger tốn phí ở đợt 1". Edited: Fork 1, Rollout, Risks, ADR 0027 | Lam Ngoc Khuong | 2026-12-27, the date recorded | |
+| 3. Where a client's system or material shows real people's data, is a named person's yes enough for an AI agent to read it, or should the kit refuse it always and ask for covered material or made-up data? Recommended: the yes is enough | "đồng ý, một người có tên phía khách nói đồng ý là đủ để agent đọc dữ liệu người thật". Edited: Fork 4, Security and permissions, O4 | Lam Ngoc Khuong | 2026-12-27, the date recorded | |
+| 4. Is `--decide` accepted as a new mode, or is a late decision a hand edit by the approver? Recommended: `--decide`, so that the cell, the criterion and the question move together | "đồng ý thêm chế độ --decide". Edited: Fork 5 | Lam Ngoc Khuong | 2026-12-27, the date recorded | |
 
 ## Pre-review objections
 
@@ -603,7 +613,7 @@ Raised by one agent per role over the draft; simulated perspectives, not a revie
 | O1 | TL, Security | Fork 2 | A run on production would work from `environment-safety.md`, which forbids production whatever anyone asks: it stops, or learns that the refusal can be stepped over | Changed: Fork 2 moves the account rules to `account-safety.md`; the refusing file never mentions `atk:intake` |
 | O2 | Security | Fork 3 | The first row that fits let an unread item be opened as "a link to a page" before "not certain" was reached | Changed: Fork 3 tests for signs of an effect before looks; what cannot be seen beforehand is stated as a limit |
 | O3 | TL, Security | Fork 2, Fork 3 | On staging the run could mail real people, use controls nobody can name, and treat a live address as staging on one relayed sentence | Changed: Acting on a test copy; uncertain controls used only on the run's own record; a production-looking address is never one the run may act on |
-| O4 | Security | Fork 4 | A refused consent led to the same personal data through screenshots, and staging was never asked about | Changed: Fork 4 asks on every client system and for material. Whether a yes is enough is question 3 |
+| O4 | Security | Fork 4 | A refused consent led to the same personal data through screenshots, and staging was never asked about | Changed: Fork 4 asks on every client system and for material. A yes from a named person at the client is enough, per question 3 |
 | O5 | Security | Fork 3 | Citing "a step only a person can take" would have the run prepare a write to production for someone to execute | Changed: Fork 3, no write is handed to a person on production |
 | O6 | TL, QA | Fork 2, What is written | Clean-up rests on a run log the design did not have, so a session that dies leaves records nobody lists | Changed: the visit log, the marker, and what is left listed in the requirement |
 | O7 | QA | How it is tested | A run that observed nothing would pass, and a link with a harmless name would fail a run that kept the rules | Changed: an answer key, an expected result per trap, three out of three |

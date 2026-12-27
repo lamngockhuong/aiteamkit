@@ -34,7 +34,8 @@ và mọi skill có chạm tới môi trường đã deploy đều từ chối p
   `shared/account-safety.md`. Nhờ vậy lần chạy trên production không bao giờ làm theo file cấm chính nó.
 - **Điều kit không phán xét được thì con người chịu trách nhiệm.** Một người có tên phía khách đồng ý trước khi
   agent AI đọc dữ liệu của người thật, dù trên màn hình hay trong tư liệu. Một người có tên chịu trách nhiệm cho
-  lần quan sát hệ thống của bên thứ ba. Kit không đưa ra kết luận pháp lý.
+  lần quan sát hệ thống của bên thứ ba, và xác nhận trước khi mở bất kỳ trang nào của nó, kể cả trang công khai
+  (câu hỏi 1 của bản thiết kế). Kit không đưa ra kết luận pháp lý.
 - **Tư liệu do người dùng đưa là đường lùi** khi không có tài khoản hoặc trình duyệt, và cũng là đợt đầu tiên.
 
 ## Các phương án đã loại
@@ -57,4 +58,6 @@ và mọi skill có chạm tới môi trường đã deploy đều từ chối p
 - Nhiều kịch bản trên production sẽ là `Not observed`. Xin khách một bản để thử là cách tốt hơn.
 - `atk:intake` có thêm `--decide`, cho sự việc và quyết định đến sau phiên làm việc.
 - `plugins/atk/shared/` tăng từ 28 lên 29 file, và số điều override không được gỡ tăng từ mười lên mười một.
+- Một lượt đo trigger trả phí cho `intake`, `spec`, `verify` và `run-cases` chạy ở đợt 1, trước khi phát hành
+  description mới (câu hỏi 2 của bản thiết kế).
 - Chưa có gì được chạy thử. Đợt 2 và đợt 3 mỗi đợt phải chờ một lượt thử trên ứng dụng mẫu, đạt ba lần trên ba.

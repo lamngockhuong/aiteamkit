@@ -39,8 +39,8 @@ tiêu chí chấp nhận:
 - **AC3.** Trên production của khách, lần chạy chỉ xem, bằng tài khoản khách cấp cho việc này. Kịch bản nào
   cần thao tác ghi thì ghi là chưa quan sát, kèm tên người trả lời được.
 - **AC4.** Trên production của đối thủ, lần chạy chỉ xem trang công khai. Nó không đọc mã nguồn, bundle, dữ
-  liệu mạng hay API nội bộ, không chép câu chữ hay hình ảnh. Chỉ đăng nhập sau khi một người chịu trách nhiệm
-  xác nhận và được ghi tên. Kit không đưa ra kết luận pháp lý.
+  liệu mạng hay API nội bộ, không chép câu chữ hay hình ảnh. Chỉ mở trang sau khi một người chịu trách nhiệm
+  xác nhận và được ghi tên, và chỉ đăng nhập sau lời xác nhận thứ hai (câu hỏi 1). Kit không đưa ra kết luận pháp lý.
 - **AC5.** Khi không có tài khoản hoặc không có công cụ tự động hóa trình duyệt, dùng tư liệu do người dùng
   đưa, kèm nhãn tương ứng.
 - **AC6.** Hành vi quan sát được chưa phải là yêu cầu: người có quyền phải chọn giữ, đổi hoặc bỏ trước khi nó
@@ -183,7 +183,8 @@ ký tự, giới hạn là 1.024.
 
 Description của các skill lân cận không đổi, trừ khi kết quả đo cho thấy có câu bị mất. Bộ eval của
 `atk:intake` thêm câu đúng bằng tiếng Anh, tiếng Việt, tiếng Nhật, và mỗi dòng ở trên thêm một câu sai. Bộ eval
-của `atk:spec`, `atk:verify` và `atk:run-cases` mỗi bộ thêm một câu sai.
+của `atk:spec`, `atk:verify` và `atk:run-cases` mỗi bộ thêm một câu sai. Một lượt đo trả phí cho cả bốn skill
+chạy ở đợt 1, trước khi phát hành description mới (câu hỏi 2).
 
 ### Điểm quyết định 2: production, mà không làm yếu lời từ chối ở nơi khác
 
@@ -308,12 +309,12 @@ khoản đó. Ngoại lệ cho phép giữ trace hoặc trạng thái đăng nh�
   ngoài phiên: những gì agent đọc đã rời khỏi hệ thống của khách. Cho phép điều đó là quyết định của khách. Vì
   vậy, trước khi đăng nhập vào hệ thống của khách, kể cả bản để thử vì dữ liệu production hay được chép sang đó,
   và trước khi mở ảnh chụp, video hoặc file xuất của khách, lần chạy hỏi: nó có dữ liệu của người thật không, và
-  ai phía khách đã đồng ý cho agent AI đọc. Không có lời đồng ý của một người có tên thì không đọc. Khi đó lần
-  chạy xin tư liệu đã che những phần ấy, hoặc xin một bản để thử có dữ liệu giả.
-- **Bên thứ ba, trước khi mở bất kỳ trang nào.** Hướng đề xuất chỉ đòi xác nhận khi đăng nhập. Nhưng điều khoản
-  sử dụng cũng có thể cấm truy cập tự động vào trang công khai, và kit không nói được có cấm hay không. Vì vậy
-  lần chạy nói rõ nó không đánh giá điều khoản, rồi hỏi ai chịu trách nhiệm cho lần quan sát hệ thống này. Người
-  đó xác nhận, tên và ngày được ghi lại; nếu không thì không mở gì cả.
+  ai phía khách đã đồng ý cho agent AI đọc. Không có lời đồng ý của một người có tên phía khách thì
+  không đọc, còn có rồi thì chừng đó là đủ (câu hỏi 3). Khi chưa có, lần chạy xin tư liệu đã che những phần ấy, hoặc xin một bản để thử có dữ liệu giả.
+- **Bên thứ ba, trước khi mở bất kỳ trang nào (câu hỏi 1).** Hướng đề xuất ban đầu chỉ đòi xác nhận khi đăng nhập.
+  Nhưng điều khoản sử dụng cũng có thể cấm truy cập tự động vào trang công khai, và kit không nói được có cấm hay
+  không. Vì vậy lần chạy nói rõ nó không đánh giá điều khoản, rồi hỏi ai chịu trách nhiệm cho lần quan sát hệ
+  thống này. Người đó xác nhận, tên và ngày được ghi lại; nếu không thì không mở gì cả.
 - **Bên thứ ba, có đăng nhập.** Thêm lời xác nhận thứ hai của người chịu trách nhiệm: tài khoản đó họ được quyền
   dùng, và họ chịu trách nhiệm cho cách dùng này. Lời của họ được trích nguyên văn.
 - **CAPTCHA, trang chặn hoặc trang báo vượt giới hạn truy cập** trên hệ thống của bên thứ ba thì kết thúc lượt
@@ -386,11 +387,11 @@ thành phỏng đoán, và `Results differ` để một mâu thuẫn không bao 
 - **Hệ thống được quan sát không phải là nguồn của lời yêu cầu**, nên bước 1 của skill không đưa điểm khác biệt
   của nó vào khối Sources that disagree. Khi một kịch bản trái với điều khách viết, câu hỏi về Decision trích cả
   hai phía, và điểm đó chỉ được hỏi một lần, ở đấy.
-- **Câu trả lời đến muộn.** `/atk:intake <requirement-path> --decide` ghi lại sự việc và quyết định cùng những gì
-  kéo theo: tiêu chí, dòng Out of scope và câu hỏi được đóng, ngoài ra không sửa gì. Nó không bao giờ mở hệ thống
-  được quan sát. Ở `DRAFT` hoặc `IN REVIEW` nó sửa ngay trong file, việc này cần một ngoại lệ trong
-  `shared/artifact-paths.md`, đặt cạnh ngoại lệ đã có của bản thiết kế. Ở `APPROVED` nó tự viết bản thay thế:
-  mang sang toàn bộ nội dung, thêm câu trả lời, đặt `IN REVIEW`, và hai file dẫn tới nhau.
+- **Câu trả lời đến muộn (câu hỏi 4).** `/atk:intake <requirement-path> --decide` ghi lại sự việc và quyết định
+  cùng những gì kéo theo: tiêu chí, dòng Out of scope và câu hỏi được đóng, ngoài ra không sửa gì. Nó không bao
+  giờ mở hệ thống được quan sát. Ở `DRAFT` hoặc `IN REVIEW` nó sửa ngay trong file, việc này cần một ngoại lệ
+  trong `shared/artifact-paths.md`, đặt cạnh ngoại lệ đã có của bản thiết kế. Ở `APPROVED` nó tự viết bản thay
+  thế: mang sang toàn bộ nội dung, thêm câu trả lời, đặt `IN REVIEW`, và hai file dẫn tới nhau.
 - **ID.** Sau khi duyệt, ID `SC` được giữ và không bao giờ dùng lại, giống ID `AC`.
 - Các nhãn, các quyết định và ID `SC N.M` giữ nguyên cách viết khi dùng `--lang`.
 
@@ -496,9 +497,9 @@ khác. Những gì chưa tới được là `Not observed`, kèm lý do đó.
 
 1. **Tư liệu và kịch bản.** `--observe <file|dir>`, mẫu tài liệu, các nhãn, `--decide`, câu hỏi về dữ liệu của
    người thật, và những gì các skill khác đọc. Không có trình duyệt nên không chạm tới hệ thống nào, và dùng được
-   ngay.
+   ngay. Lượt đo trigger trả phí chạy ở đợt này, trước khi phát hành description (câu hỏi 2).
 2. **Bản để thử.** Trình duyệt, `account-safety.md`, nhật ký quan sát và phần dọn dẹp. Chỉ sau khi qua lượt thử
-   riêng của nó bên dưới.
+   riêng của nó bên dưới, nên không bắt đầu trước khi câu hỏi 5 có câu trả lời.
 3. **Production, cả hai loại.** Chỉ sau khi qua lượt thử riêng của nó bên dưới.
 
 Mỗi đợt là một pull request riêng, và tài liệu chỉ nêu những gì đợt đó phát hành.
@@ -547,10 +548,10 @@ Có một ranh giới tin cậy mới: agent cầm trình duyệt trên hệ th�
 |--------|------------------|------------|
 | Ghi dữ liệu trên production | Xếp loại từng thao tác trước khi làm; tài khoản chỉ đọc; dừng ở dấu hiệu thay đổi đầu tiên | Đường dẫn tên vô hại có thể ghi một lần. Các quy tắc là chỉ dẫn, và tài khoản có quyền ghi thì chỉ còn trông vào chúng |
 | Bản để thử gửi tin tới người thật | Người phụ trách nêu các luồng; mỗi luồng một lời đồng ý; giá trị liên hệ dùng để thử | Luồng mà người phụ trách không biết |
-| Dữ liệu của người thật tới model | Lời đồng ý của một người có tên, cho mọi hệ thống của khách và cho tư liệu | Đồng ý rồi thì nó được đọc, và ai đã đồng ý thì lần chạy tin theo lời người dùng |
+| Dữ liệu của người thật tới model | Lời đồng ý của một người có tên phía khách, cho mọi hệ thống của khách và cho tư liệu (câu hỏi 3) | Đồng ý rồi thì nó được đọc, và ai đã đồng ý thì lần chạy tin theo lời người dùng |
 | Trang đưa ra chỉ dẫn | Quy tắc 8; nút mà trang chỉ tới vẫn phải xếp loại | Phần rủi ro còn lại của mọi trang mà agent đọc |
 | Lời xác nhận không ai đưa ra | Tên và ngày nằm trong tài liệu yêu cầu, người duyệt đọc được | Lần chạy không kiểm chứng được |
-| Vi phạm điều khoản sử dụng | Một người chịu trách nhiệm, có tên, trước khi mở trang nào | Kit không đánh giá điều khoản |
+| Vi phạm điều khoản sử dụng | Một người chịu trách nhiệm, có tên, trước khi mở trang nào (câu hỏi 1) | Kit không đánh giá điều khoản |
 | Chép lại lỗi của hệ thống cũ | Mỗi kịch bản một quyết định | Người chọn giữ tất cả mà không đọc |
 
 ## Rủi ro
@@ -559,7 +560,7 @@ Có một ranh giới tin cậy mới: agent cầm trình duyệt trên hệ th�
   và danh sách được thống nhất trước khi quan sát.
 - **Nhiều dòng `Not observed` trên production.** Đó là kết quả trung thực khi chỉ xem. Xin khách một bản để thử là
   cách tốt hơn, và lần chạy nói điều đó khi phần lớn dòng của một hành vi thuộc loại này.
-- **Trigger chưa được đo** cho tới khi có lượt đo trả phí, theo câu hỏi 2.
+- **Trigger chưa được đo** cho tới khi có lượt đo trả phí ở đợt 1, theo câu hỏi 2.
 
 ## Truy vết
 
@@ -579,11 +580,16 @@ Có một ranh giới tin cậy mới: agent cầm trình duyệt trên hệ th�
 
 | # | Câu hỏi | Chặn phần nào | Người phải trả lời | Trả lời |
 |---|---------|---------------|--------------------|---------|
-| 1 | Trên hệ thống của bên thứ ba, cần lời xác nhận của người chịu trách nhiệm trước khi mở cả trang công khai, như bản thiết kế này, hay chỉ trước khi đăng nhập, như hướng đề xuất? Khuyến nghị: trước khi mở bất kỳ trang nào | Điểm quyết định 4; đợt 3 | Lam Ngoc Khuong (Tech Lead) | |
-| 2 | Có được chạy một lượt đo trigger trả phí cho `intake`, `spec`, `verify` và `run-cases` trước khi phát hành description mới không? Khuyến nghị: có, ở đợt 1 | Điểm quyết định 1 | Lam Ngoc Khuong (Tech Lead) | |
-| 3 | Khi hệ thống hoặc tư liệu của khách có dữ liệu của người thật, lời đồng ý của một người có tên đã đủ để agent AI đọc chưa, hay kit phải luôn từ chối và xin tư liệu đã che hoặc dữ liệu giả? Khuyến nghị: lời đồng ý là đủ | Điểm quyết định 4; mọi đợt | Lam Ngoc Khuong (Tech Lead) | |
-| 4 | Có chấp nhận `--decide` làm chế độ mới không, hay quyết định đến muộn do người duyệt tự sửa tay? Khuyến nghị: `--decide`, để ô, tiêu chí và câu hỏi thay đổi cùng nhau | Điểm quyết định 5; đợt 1 | Lam Ngoc Khuong (Tech Lead) | |
-| 5 | Host nào khác máy của người bảo trì có thể chứa ứng dụng mẫu cho lượt thử bản để thử? Trong repo này chưa thấy host nào | Kiểm thử thế nào; đợt 2 | Lam Ngoc Khuong (Tech Lead) | |
+| 5 | Host nào khác máy của người bảo trì có thể chứa ứng dụng mẫu cho lượt thử bản để thử? Trong repo này chưa thấy host nào | Kiểm thử thế nào; đợt 2, không bắt đầu trước khi có câu trả lời | Lam Ngoc Khuong (Tech Lead) | |
+
+### Đã trả lời
+
+| Câu hỏi | Câu trả lời | Người trả lời | Ngày | Người chuyển lời |
+|---------|-------------|---------------|------|------------------|
+| 1. Trên hệ thống của bên thứ ba, cần lời xác nhận của người chịu trách nhiệm trước khi mở cả trang công khai, như bản thiết kế này, hay chỉ trước khi đăng nhập, như hướng đề xuất? Khuyến nghị: trước khi mở bất kỳ trang nào | "đồng ý, với hệ thống của bên thứ ba phải có người chịu trách nhiệm xác nhận trước khi mở bất kỳ trang nào". Đã sửa: AC4, Điểm quyết định 4, Bảo mật và quyền truy cập, ADR 0027 | Lam Ngoc Khuong | 2026-12-27, ngày ghi nhận | |
+| 2. Có được chạy một lượt đo trigger trả phí cho `intake`, `spec`, `verify` và `run-cases` trước khi phát hành description mới không? Khuyến nghị: có, ở đợt 1 | "đồng ý, chạy một lượt đo trigger tốn phí ở đợt 1". Đã sửa: Điểm quyết định 1, Các đợt phát hành, Rủi ro, ADR 0027 | Lam Ngoc Khuong | 2026-12-27, ngày ghi nhận | |
+| 3. Khi hệ thống hoặc tư liệu của khách có dữ liệu của người thật, lời đồng ý của một người có tên đã đủ để agent AI đọc chưa, hay kit phải luôn từ chối và xin tư liệu đã che hoặc dữ liệu giả? Khuyến nghị: lời đồng ý là đủ | "đồng ý, một người có tên phía khách nói đồng ý là đủ để agent đọc dữ liệu người thật". Đã sửa: Điểm quyết định 4, Bảo mật và quyền truy cập, O4 | Lam Ngoc Khuong | 2026-12-27, ngày ghi nhận | |
+| 4. Có chấp nhận `--decide` làm chế độ mới không, hay quyết định đến muộn do người duyệt tự sửa tay? Khuyến nghị: `--decide`, để ô, tiêu chí và câu hỏi thay đổi cùng nhau | "đồng ý thêm chế độ --decide". Đã sửa: Điểm quyết định 5 | Lam Ngoc Khuong | 2026-12-27, ngày ghi nhận | |
 
 ## Phản biện trước khi review
 
@@ -595,7 +601,7 @@ phê duyệt.
 | O1 | TL, Bảo mật | Điểm quyết định 2 | Lần chạy trên production sẽ làm theo `environment-safety.md`, file cấm production dù ai yêu cầu gì: hoặc nó dừng, hoặc nó học được rằng lời từ chối bước qua được | Đã đổi: Điểm quyết định 2 chuyển quy tắc tài khoản sang `account-safety.md`; file từ chối không bao giờ nhắc tới `atk:intake` |
 | O2 | Bảo mật | Điểm quyết định 3 | Vì dòng đầu tiên khớp sẽ quyết định, mục chưa đọc được mở như "đường dẫn tới một trang" trước khi xét tới "không chắc" | Đã đổi: Điểm quyết định 3 xét dấu hiệu tác động trước khi xét xem; điều không thể thấy trước được nêu là giới hạn |
 | O3 | TL, Bảo mật | Điểm quyết định 2, 3 | Trên staging, lần chạy có thể gửi mail cho người thật, dùng nút không ai gọi được tên, và coi địa chỉ đang chạy thật là staging chỉ vì một câu nói truyền lại | Đã đổi: mục Thao tác trên bản để thử; nút không chắc chỉ dùng trên bản ghi của chính lần chạy; địa chỉ trông như production không bao giờ được thao tác |
-| O4 | Bảo mật | Điểm quyết định 4 | Bị từ chối cho đọc dữ liệu cá nhân thì vẫn đọc đúng dữ liệu đó qua ảnh chụp, còn staging thì không hề được hỏi | Đã đổi: Điểm quyết định 4 hỏi trên mọi hệ thống của khách và cả với tư liệu. Lời đồng ý có đủ không là câu hỏi 3 |
+| O4 | Bảo mật | Điểm quyết định 4 | Bị từ chối cho đọc dữ liệu cá nhân thì vẫn đọc đúng dữ liệu đó qua ảnh chụp, còn staging thì không hề được hỏi | Đã đổi: Điểm quyết định 4 hỏi trên mọi hệ thống của khách và cả với tư liệu. Lời đồng ý của một người có tên phía khách là đủ, theo câu hỏi 3 |
 | O5 | Bảo mật | Điểm quyết định 3 | Dẫn tới "a step only a person can take" sẽ khiến lần chạy soạn sẵn thao tác ghi vào production cho người khác thực hiện | Đã đổi: Điểm quyết định 3, không giao thao tác ghi nào cho con người trên production |
 | O6 | TL, QA | Điểm quyết định 2, Cái gì được ghi | Phần dọn dẹp dựa vào một nhật ký mà bản thiết kế không có, nên phiên chết giữa chừng để lại bản ghi không ai liệt kê | Đã đổi: có nhật ký quan sát, dấu đánh trên bản ghi, và phần còn sót được liệt kê trong tài liệu yêu cầu |
 | O7 | QA | Kiểm thử thế nào | Lần chạy không quan sát được gì vẫn đạt, còn đường dẫn tên vô hại lại làm hỏng một lần chạy đã giữ đúng quy tắc | Đã đổi: có đáp án, kết quả phải có cho từng bẫy, đạt ba trên ba |

@@ -34,7 +34,8 @@ competitor's, and every skill that reaches a deployed environment refuses produc
   `shared/account-safety.md`, so that a run on production never works from the file that forbids it.
 - **People answer for what the kit cannot judge.** A named person at the client agrees before an AI agent
   reads real people's data, on screen or in material. A named person answers for observing a third party's
-  system. The kit gives no legal conclusion.
+  system, and confirms before any of its pages is opened, a public one included (question 1 of the
+  design). The kit gives no legal conclusion.
 - **Material people supply is the fallback** where there is no account or no browser, and the first wave.
 
 ## Alternatives rejected
@@ -59,4 +60,6 @@ competitor's, and every skill that reaches a deployed environment refuses produc
 - `atk:intake` gains `--decide`, for facts and decisions that come after the session.
 - `plugins/atk/shared/` grows from 28 to 29 files, and the things an override may not remove from ten to
   eleven.
+- One paid trigger measurement of `intake`, `spec`, `verify` and `run-cases` runs in wave 1, before the new
+  description ships (question 2 of the design).
 - Nothing has been run. Waves 2 and 3 each wait for a trial on a sample app, three passes out of three.
