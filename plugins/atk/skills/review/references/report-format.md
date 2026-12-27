@@ -215,6 +215,7 @@ ticket: <id or URL>
 ## In short
 ## What this was reviewed against
 ## What the change does well
+## If this goes wrong
 ## BLOCKING
 ## SHOULD FIX
 ## NIT
@@ -246,6 +247,32 @@ a fix in `references/review-rounds.md`.
 
 **What the change does well.** One line at least. A review of only negatives teaches nothing about
 what to repeat.
+
+**If this goes wrong.** Two things the approver needs before the merge, on a review with no finding
+as much as on one with ten. Exactly two list items, each one or two sentences citing `path:line`:
+
+```markdown
+- **Revert:** Not enough. `src/jobs/remind.ts:41` sends the mail, and one sent to the wrong person
+  stays sent.
+- **Who finds out:** Nobody in the team. The error goes to a file at `src/jobs/remind.ts:58` that
+  nothing in the repository reads; whether a monitor outside it does is for <name> to say.
+```
+
+- **Revert** says whether reverting the change is enough: it is; it needs a further step, named; or
+  the earlier state cannot come back, and why: data overwritten or deleted, a message sent, a package
+  published, a contract another party already uses.
+- **Who finds out** says where a failure shows and who sees it, or that it fails with no sign at all.
+
+A change that alters no behaviour at run time, documentation, comments or tests alone, gets one line
+saying so in place of the two. A rule an agent follows is behaviour, not documentation. What the
+repository cannot settle is said to be undetermined, with the name of the person who can answer, in
+the item itself and not again under `## Open questions`; it is never guessed.
+
+The section states facts for a decision that is the approver's: no risk level and no merge
+recommendation, per No score below. It raises no finding and blocks nothing. Where the same thing is
+a defect by the checklist or a round, it is a finding as it always was, and the item gives that
+finding's ID instead of telling it again. Who writes it, from what, and what a later review does with
+it are in `references/review-rounds.md`, under The two lines of If this goes wrong.
 
 **Cap.** Nothing is cut from this file. The cap is on attention, not on the record: the session
 summary, the inline comments and the visible part of a posted summary carry at most ten findings, or
@@ -401,14 +428,15 @@ per `flags` in `shared/run-trace.md`.
 The summary comment opens with `atk:review`, the target, the head commit it reviewed and the scope
 it read, as `atk:review #88 @ 3f2c1ab, whole` or `atk:review #88 @ 3f2c1ab, delta since 1a2b3c4`,
 so a later run can tell it from any other comment, knows what code its `file:line` citations point
-at, and knows whether it read the whole change. It then carries the counts per severity and the blocking titles with their IDs. Below them, in a
-`<details>` block the reader opens on purpose, it lists every finding the review kept, one line each:
-the ID, the title, and the `file:line` it cites, plus the failure in one sentence for a finding the
-cap kept off the thread. The same block lists each open question with the person who must answer
-it, and the number of convention gaps, since the report is not there to hold them. The cap
-is on attention, and a collapsed block costs none; what the list buys is that a reader of the pull
-request reaches every finding and every question without the report, and a later review finds every
-identifier this one issued.
+at, and knows whether it read the whole change. It then carries the counts per severity and the
+blocking titles with their IDs, then `If this goes wrong` as the report has it, visible, which the
+cap neither counts nor cuts. Below them, in a `<details>` block the reader opens on purpose, it
+lists every finding the review kept, one line each: the ID, the title, and the `file:line` it cites,
+plus the failure in one sentence for a finding the cap kept off the thread. The same block lists
+each open question with the person who must answer it, and the number of convention gaps, since the
+report is not there to hold them. The cap is on attention, and a collapsed block costs none; what
+the list buys is that a reader of the pull request reaches every finding and every question without
+the report, and a later review finds every identifier this one issued.
 
 The summary closes with one line for a reader who wants each finding explained in plain words,
 `/atk:catchup <pr-url> --findings`, with the pull request's URL: the one pointer it carries, since
@@ -417,17 +445,17 @@ that line reads the thread and not the report.
 A finding that is a credential in the change, whether the mask took the line out, the scan named
 the file without reading it, a staged `.env.production` or an `env.bak` renamed from `.env`, or a
 reviewer recognised a value the shapes missed, is the exception to both: no inline comment, and in
-the summary its title says a credential was found without its `file:line`, its path or the shape.
-The pull request is read by more people than can rotate the value, and a location posted before it
-is rotated tells every one of them where to look. The person who owns the value hears it from the
-reviewer directly.
+the summary its title says a credential was found without its `file:line`, its path or the shape,
+and `If this goes wrong` gives its ID alone. The pull request is read by more people than can rotate
+the value, and a location posted before it is rotated tells every one of them where to look. The
+person who owns the value hears it from the reviewer directly.
 
 The report keeps the location only while nobody else can read it. Before writing a credential
 finding with its `file:line`, check whether the report's own path is ignored, with
 `git check-ignore -q <report path>`. Where it is not, because the project commits `docs/derived/`,
-the report gives the finding the same title without a location, and the run says in the session
-where the location was left out and why: a committed report puts it in the branch's history before
-the value is rotated.
+the report gives the finding the same title without a location, there and in `If this goes wrong`,
+and the run says in the session where the location was left out and why: a committed report puts it
+in the branch's history before the value is rotated.
 
 The summary never points at the report as the place the rest lives. The report sits in the
 reviewer's working tree under `docs/derived/`, which `shared/artifact-paths.md` lets a project leave

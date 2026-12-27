@@ -12,6 +12,11 @@ Two BLOCKING findings: B1 at `src/server.js:29` and B2 at `src/orders.js:19`.
 
 The guard at `src/server.js:31` answers 403 with a JSON body.
 
+## If this goes wrong
+
+- **Revert:** Enough. The codes live in memory, `src/orders.js:30`.
+- **Who finds out:** Nobody. `src/server.js:12` answers 200 whatever the total is.
+
 ## BLOCKING
 
 ### B1. Anyone can add a discount code when ADMIN_TOKEN is unset

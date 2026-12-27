@@ -224,6 +224,8 @@ visible part of a posted summary carry at most ten, or twenty under `--strict`, 
 
 Each comment: the file and line, what goes wrong, and a concrete suggestion, addressed to the code
 and never the author. State what the change does well in one line: only negatives teach nothing.
+Then, findings or none, tell the approver under `## If this goes wrong` whether a revert is enough
+and who finds out when it fails, per `references/report-format.md`.
 
 Every finding carries an identifier prefixed by its severity, `B1`, `S1`, `N1`, numbered within that
 severity rather than across the three. It is the only part of a review that survives being spoken in
@@ -331,6 +333,8 @@ finding in the way. Without that request the event is `COMMENT` or `REQUEST_CHAN
       stated the skip, and neither was silently fixed by the reviewer.
 - [ ] The report was written, to the default path or to `--out`, and the session carried the
       summary and that path rather than the whole list.
+- [ ] `## If this goes wrong` holds its two items with `path:line`, or the one line for a change that
+      alters no behaviour, with no risk level, no merge recommendation and nothing guessed.
 - [ ] No comment addresses the author rather than the code.
 - [ ] Under `--comment` and on a re-review, the summary reached the session as a message of its own,
       with the counts, each `BLOCKING` in one line, the status table of earlier findings on a

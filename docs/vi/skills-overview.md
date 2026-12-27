@@ -639,8 +639,8 @@ là báo cáo kiểm chứng, không bao giờ là record chạy test. Sau khi b
 
 ## `atk:review`
 
-**Kết quả.** Lần chạy nào cũng có một báo cáo review ở `docs/derived/reviews/<pr>-<YYMMDD-HHMM>.md`; nếu
-đối tượng không phải pull request thì `<pr>` được thay bằng tên của đối tượng đó. Trong phiên có
+**Kết quả.** Lần chạy nào cũng có một báo cáo review ở `docs/derived/reviews/<pr>-<YYMMDD-HHMM>.md`;
+nếu đối tượng không phải pull request thì `<pr>` được thay bằng tên của đối tượng đó. Trong phiên có
 thêm bản tóm tắt: bao nhiêu finding ở mỗi mức, finding nào chặn merge, file nằm ở đâu, và dòng
 `/atk:catchup <report path>` để xem giải thích từng finding bằng lời dễ hiểu. Finding được xếp mức
 `BLOCKING`, `SHOULD FIX` và `NIT`, cái nào cũng trỏ tới một dòng, nói rõ sẽ gây lỗi gì và đề xuất
@@ -658,14 +658,17 @@ ai tưởng kết luận trên một phần là kết luận cho tất cả. Ri�
 `atk:implement` và `atk:fix` đã chỉ sẵn báo cáo đầu nên không bị hỏi. Yêu cầu được đọc ở nơi profile
 ghi là chứa spec, kể cả comment trong ticket; quyết định ghi ở đó được ưu tiên hơn danh sách nghiệm
 thu mà tác giả tự viết trong pull request. Báo cáo theo khuôn cố định, không phải mỗi lần một kiểu,
-và không chấm điểm dưới bất kỳ hình thức nào, vì người review không phải là người duyệt. `--out` đổi
-nơi lưu file. `--comment` đăng finding thành comment trên từng dòng của pull request, kèm một
-comment tổng hợp ở dạng thu gọn, liệt kê mọi finding được giữ lại và mọi câu hỏi mở. Nhờ đó người
-đọc pull request xem được đủ finding mà không cần báo cáo; cuối comment là dòng
-`/atk:catchup <pr-url> --findings` cho ai muốn nghe giải thích. Chưa có gì được đăng cho đến khi bản
-tóm tắt đã hiện trong phiên thành một tin nhắn và người dùng đồng ý với câu hỏi có ghi rõ commit
-head đã review. Nếu head của pull request đã thay đổi từ lúc đó thì cũng không đăng, mà skill đề
-nghị review phần mới thay đổi. Review chỉ được đăng dưới dạng approve khi người dùng yêu cầu đúng
+và không chấm điểm dưới bất kỳ hình thức nào, vì người review không phải là người duyệt. Dù có
+finding hay không, mục `If this goes wrong` cho người duyệt biết hai điều trước khi merge: revert có
+đủ để quay về như cũ không, chẳng hạn mail đã gửi thì không thu lại được, và ai sẽ biết khi thay đổi
+này hỏng. Mục này không xếp mức rủi ro, không tạo finding, không chặn merge, và luôn hiện sẵn trong
+bản tóm tắt được đăng. `--out` đổi nơi lưu file. `--comment` đăng finding thành comment trên từng
+dòng của pull request, kèm một comment tổng hợp ở dạng thu gọn, liệt kê mọi finding được giữ lại và
+mọi câu hỏi mở. Nhờ đó người đọc pull request xem được đủ finding mà không cần báo cáo; cuối comment
+là dòng `/atk:catchup <pr-url> --findings` cho ai muốn nghe giải thích. Chưa có gì được đăng cho đến
+khi bản tóm tắt đã hiện trong phiên thành một tin nhắn và người dùng đồng ý với câu hỏi có ghi rõ
+commit head đã review. Nếu head của pull request đã thay đổi từ lúc đó thì cũng không đăng, mà skill
+đề nghị review phần mới thay đổi. Review chỉ được đăng dưới dạng approve khi người dùng yêu cầu đúng
 như vậy và không còn finding `BLOCKING` nào mở; phần nội dung liệt kê các finding còn lại là việc
 làm sau. Merge vẫn là việc của `atk:git`. Đối tượng viết dạng `<base>...<branch>` được so với đúng
 nhánh gốc đó, không phải nhánh gốc do skill tự xác định, nhờ vậy review được một nhánh xếp trên một

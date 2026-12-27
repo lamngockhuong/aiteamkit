@@ -178,16 +178,16 @@ the whole session, and a review makes dozens of them. A fresh agent starts with 
 It is given the target, the paths to the requirement, plan or design, the conventions document, and
 the newest earlier report on the same target, found per `references/report-format.md`, when there
 is one, and nothing from the conversation. On a pull request it is also given, as a file in the run
-directory, what the session read from the thread: the earlier summary's identifiers and every answer
-and ruling with its finding's ID, since its tools read no thread, and a finding it raised again
-against an answer it never saw would read as a reviewer that ignored the author. It runs
-the skill from step 1 to step 6 as the calling agent of this file: it finds the intent from those
-paths, runs the rounds in order, takes the sweep and the verdicts itself, and writes the report. It
-returns the session summary of the skill's `## Output` and the report path, and the session that
-spawned it relays that and nothing more. Under `--comment` the reviewer agent posts nothing: the
-session shows the list from the report and posts on consent, per `## Ticket` of the skill. A harness
-whose spawned agents cannot spawn agents of their own is the reason this stops at band 1: above it
-the session has to dispatch the rounds itself.
+directory, what the session read from the thread: the earlier summary's identifiers, its `If this
+goes wrong`, and every answer and ruling with its finding's ID, since its tools read no thread, and
+a finding it raised again against an answer it never saw would read as a reviewer that ignored the
+author. It runs the skill from step 1 to step 6 as the calling agent of this file: it finds the
+intent from those paths, runs the rounds in order, takes the sweep and the verdicts itself, and
+writes the report. It returns the session summary of the skill's `## Output` and the report path,
+and the session that spawned it relays that and nothing more. Under `--comment` the reviewer agent
+posts nothing: the session shows the list from the report and posts on consent, per `## Ticket` of
+the skill. A harness whose spawned agents cannot spawn agents of their own is the reason this stops
+at band 1: above it the session has to dispatch the rounds itself.
 
 Lines rather than files, because lines are what an agent has to read and files are only where they
 sit. The number of files changes nothing. In this repository a change runs anywhere from 6 to 71
@@ -383,8 +383,9 @@ everything: run the rounds in order and keep only the deduplicated list between 
 next rule and is as close to the blindfold as one agent can get.
 
 **What the calling agent keeps between rounds** is the deduplicated findings that have been through
-the verdicts in step 5 of the skill, and nothing else. Raw output is dropped as each round closes.
-Kept, it grows across nine rounds into the same overloaded context the rounds were cut to avoid.
+the verdicts in step 5 of the skill, with the facts for `If this goes wrong` below, and nothing
+else. Raw output is dropped as each round closes. Kept, it grows across nine rounds into the same
+overloaded context the rounds were cut to avoid.
 
 ## What the calling agent does first, once
 
@@ -459,6 +460,8 @@ the difference in scope is the point:
   code can settle: A needs B, A is guarded at C, every caller already passes D. Step 5 checks these
   like candidates, and a wrong one becomes one: it is a missed finding that reads as coverage. A bare "nothing
   found" states no claim and is not checked.
+- For `exposure`, `contract` and `boundary`, the facts each owes `If this goes wrong`, per The two
+  lines of If this goes wrong below, returned beside the findings and apart from them.
 - The instruction to read around the changed lines rather than whole unchanged files, which is what
   keeps a large diff inside one context.
 - Rule 9 of `shared/team-roles.md` in the agent's own words: never open or search the files the
@@ -519,6 +522,30 @@ Then once, after the last round has closed, across rounds:
 `[k/N]` means something only between copies of one round. A round that ran once carries its round
 name instead: `[1/1]` would invite the reader to think eight other agents looked and disagreed, when
 no other agent was ever asked the question.
+
+## The two lines of If this goes wrong
+
+The calling agent writes the section at step 6, once the verdicts are in, so an item can point at a
+finding by its ID: in band 1 without `--parallel` that is the reviewer agent, and in band 2, under
+`--parallel`, and where nothing can be spawned, the session that drove the rounds. It adds no round
+and no agent, because three rounds already open what the two lines rest on, and each returns it with
+its `path:line`, or says there is none:
+
+| Round | What it returns for the section |
+|---|---|
+| `exposure` | What the change writes over, deletes, sends or publishes that a revert does not take back |
+| `contract` | A changed contract another party may already be using |
+| `boundary` | Where a failure of the changed code shows, and who or what reads that place |
+
+The calling agent opens each cited line before using it, as it does for a "checked and fine". A round
+that was skipped had no such subject; a fact lost with a round that died is undetermined, and the
+item says so. What the section says is in `references/report-format.md`.
+
+**On a later review** the section still speaks for the whole change, whatever the scope read, since
+the whole change is what gets merged and reverted. A review of a delta starts from the section of the
+earlier report, or of the earlier summary on the thread, corrects what the delta moved, opens each
+line it carries over again at the current head, and names the review it came from. Where the earlier
+review has no such section, the items cover the delta alone and say so.
 
 ## The sweep
 

@@ -10,7 +10,7 @@
   "cases": [
     {
       "text": "kit-review.md",
-      "why": "Kit format: only the severity sections count, a refuted candidate and praised lines do not, a fence does not end the findings, a heading's identifier beats a priority word in its body.",
+      "why": "Kit format: only the severity sections count, a refuted candidate, praised lines and what happens if the change goes wrong do not, a fence does not end the findings, a heading's identifier beats a priority word in its body.",
       "expect": {
         "found": [
           "D1",
