@@ -186,8 +186,9 @@ approver.
 **Language.** The headings and the labels are written in the team's working language, per rule 6 of
 `shared/team-roles.md`. What something else matches on stays as spelled here whatever that language
 is, per the same rule: the severity names `BLOCKING`, `SHOULD FIX` and `NIT`; the `B` / `S` / `N`
-prefixes on the identifiers; the order of the sections; and the `Convention gaps` heading, which
-`atk:convention` looks up. A comment posted under `--comment` and a
+prefixes on the identifiers; the order of the sections; the `Convention gaps` heading, which
+`atk:convention` looks up; and the `If this goes wrong` heading, which a later review looks up in
+the report and on the thread. A comment posted under `--comment` and a
 later review of the same target both find a finding by its identifier, so the identifier cannot be
 translated.
 
