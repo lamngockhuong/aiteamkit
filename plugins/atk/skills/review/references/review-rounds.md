@@ -435,6 +435,8 @@ the difference in scope is the point:
 - The full changed-file list and where to read the diff. The full list, for every agent: rounds
   divide the question, never the files.
 - The convention rules with their IDs and text, and the instruction to cite the ID and quote the rule.
+- The paths to leave alone and the language to write in, per the reviewer bullet of
+  `shared/host-capabilities.md`, since the agent starts without the project's instruction files.
 - The compile or type check result, with the note that it is not to be re-run.
 - The instruction to change nothing and start nothing, per the rule that a reviewer changes nothing
   in `shared/host-capabilities.md`: no edited file, no install, no service, container or database, no

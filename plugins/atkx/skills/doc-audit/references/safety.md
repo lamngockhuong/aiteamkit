@@ -131,19 +131,22 @@ The reviewer bullet first, since the section after it points back to it:
   On Cursor and Codex, where the type was not tested, that prompt is the route.
 
   The type sets `omitClaudeMd`, so on Claude Code 2.1.271 or later it starts without the user's, the
-  project's and the local `CLAUDE.md` files, and a rule written only there reaches it through its
-  prompt or not at all. The prompt of every agent spawned as this type, or as the general agent that
+  project's and the local instruction files: `CLAUDE.md`, the rules files loaded with it, and an
+  `AGENTS.md` loaded as one. A rule written only there reaches it through its prompt or not at all. The prompt of every agent spawned as this type, or as the general agent that
   stands in for it, therefore carries three things on every harness:
   - The project's rules that bear on its question, quoted with their ID where they have one and
-    their source, from the conventions https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/review-checklist.md resolves and the project's
-    instruction file. A round of a review gets the rules
-    https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/skills/review/references/review-rounds.md lists. The whole instruction file is never pasted:
+    their source, from the conventions https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/review-checklist.md resolves and the
+    instruction files the calling session holds. A round of a review gets the rules
+    https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/skills/review/references/review-rounds.md lists. No instruction file is pasted whole:
     that puts back the cost the field removes.
-  - The paths the project says not to read, search or count, such as a generated or vendored tree.
+  - The paths any of those files, the person's own included, says not to read, search or count, such
+    as a vendored tree. In a review, a path the diff touches is still opened, a generated one as
+    https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/skills/review/references/review-rounds.md says, the files rule 9 names excepted. An agent
+    whose question reaches a path it left alone names that path in its return.
   - The language its prose is written in, per rule 6 of https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/team-roles.md, with the values that
     rule keeps in their original spelling.
 
-  Where the project records no such rule or path, the prompt says so in a line.
+  Where none of them records such a rule or path, the prompt says so in a line.
 
   Having no shell, it cannot run `git log` or `git blame`. A diff any spawned agent needs, of this
   type or the general agent that stands in for it, on every harness, is written for it by the
@@ -209,8 +212,10 @@ What this skill does with them:
   sentences about one do not apply. What a prompt names instead is the document, its line range, and
   the code root.
 - **Project rules, paths and language.** The language and the paths are filled into the words below.
-  Of the project's rules, only one that decides where a claim's source lies is quoted, with its
-  `path:line`, after those words: a claim is judged against its source, not against a convention.
+  An agent that judges claims gets, of the project's rules, only one that decides where a claim's
+  source lies, quoted with its `path:line` after those words: a claim is judged against its source,
+  not against a convention. A red-team agent judges reasoning, and gets the rules that bear on its
+  lens, in the slot its prompt has for them in `references/red-team.md`.
 - **No model.** `atkx` reads no profile for an agent model, so no model is asked for; the report
   names the agents that ran and nothing else about them.
 

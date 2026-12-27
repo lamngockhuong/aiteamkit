@@ -129,14 +129,15 @@ plugins bundle no agents, and both statements come from their documentation as r
 On both, the prompts in `references/` remain the route.
 
 The file sets `omitClaudeMd: true`, so on Claude Code 2.1.271 or later, per its documentation, the
-agent starts without the user, project and local `CLAUDE.md` files. Measured on 2026-12-27 in this
+agent starts without the user, project and local `CLAUDE.md` files, the project rules and any
+`AGENTS.md` loaded with them. Measured on 2026-12-27 in this
 repository, on Claude Code 2.1.358 with `claude-haiku-5-5`, one agent given one fixed task, reading
 one field of `package.json`, two runs a side, the first turn's input tokens with cache included:
 
 | | Run 1 | Run 2 |
 |---|---|---|
 | Without the field | 45,078 | 45,081 |
-| With the field | 6,085 | 6,085 |
+| With the field | 6,165 | 6,170 |
 
 The saving, about 39,000 tokens per agent, comes from the instruction files of this repository
 and of the user who measured it; a project with a short `CLAUDE.md` saves less. Managed policy files

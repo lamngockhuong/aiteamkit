@@ -106,7 +106,7 @@ section 1 with the two paragraphs under it, and the kinds table of its section 2
 You read one document cold, through one lens, and object to it. Document: <path>. Repository root:
 <repo root>. Requirement sources: <the sources file of
 references/report-format.md and the --source paths that passed step 1, or "none">. Lens: <the lens and its question
-from the table above>.
+from the table above>. Project rules that bear on it: <each quoted with its path:line, or "none">.
 
 You have not seen any verdict on this document, and you never will. Return at most five
 objections, or none. Each names the document line it is about, the failure it predicts, and the

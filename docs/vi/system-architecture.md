@@ -130,7 +130,8 @@ Cursor và Codex thì chưa thử. Theo tài liệu của hai bên, đọc ngày
 agent. Trên cả hai, skill vẫn dùng các prompt trong `references/`.
 
 File này đặt `omitClaudeMd: true`. Theo tài liệu, từ Claude Code 2.1.271 trở lên, agent khởi động mà
-không nạp các file `CLAUDE.md` của người dùng, của dự án và file local. Số đo dưới đây lấy ngày
+không nạp các file `CLAUDE.md` của người dùng, của dự án và file local, cũng không nạp các file quy
+tắc của dự án và `AGENTS.md` vốn được nạp cùng. Số đo dưới đây lấy ngày
 2026-12-27 trong chính repository này, trên Claude Code 2.1.358 với `claude-haiku-5-5`. Mỗi lần chạy
 tạo một agent với cùng một việc là đọc một trường của `package.json`, mỗi bên chạy hai lần. Con số là
 token đầu vào của lượt đầu, tính cả cache:
@@ -138,7 +139,7 @@ token đầu vào của lượt đầu, tính cả cache:
 | | Lần 1 | Lần 2 |
 |---|---|---|
 | Không có trường này | 45.078 | 45.081 |
-| Có trường này | 6.085 | 6.085 |
+| Có trường này | 6.165 | 6.170 |
 
 Mỗi agent bớt khoảng 39.000 token, đến từ các file hướng dẫn của repository này và của người đo; dự án có `CLAUDE.md` ngắn thì bớt ít hơn. Cũng theo tài liệu đó, file chính sách do tổ chức
 quản lý vẫn được nạp, và `CLAUDE.md` của một thư mục con vẫn được nạp khi agent đọc file trong đó; hai
