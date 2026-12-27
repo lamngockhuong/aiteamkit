@@ -129,8 +129,8 @@ line parks, reason `prompt not matched`. A pane at rest has no prompt to match: 
 A gate parked here is parked as States in `references/proposal.md` says: its job's agent stopped, its
 question in the run state for the person it names, the other chains going on.
 
-**A send held back.** Where The input before a send keeps finding text, nobody may come to clear it, so
-the chain parks once the job's timeout has passed, counted from the first such reading unless the
+**A send held back.** Where The input before a send keeps holding one back, nobody may come to clear the
+pane, so the chain parks once the job's timeout has passed, counted from the first such reading unless the
 job's time is already running, reason `input not empty`. A provisional sentence held back gives a
 queue entry at `parked`, with the lens agents' picks. A first line or a reminder is no gate and gives
 none: the run state names the pane, for the person running the skill.

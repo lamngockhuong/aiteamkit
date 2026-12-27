@@ -296,9 +296,9 @@ for `atk:git` or a person. Done is the approver's word.
       recipient checked, and no answer came from the coordinator; under `--unattended`, a gate was
       passed provisionally only per `references/unattended.md`, and stayed open in its queue.
 - [ ] No keystroke reached a CLI permission prompt, and no widening was passed on.
-- [ ] Nothing was sent to a pane at rest whose input was not read empty twice, or, for a first line
-      where the probe found the input not readable, whose screen asked for something; the person was
-      told of each pane that held something back.
+- [ ] Every line sent to a pane at rest followed two readings of an empty input, or, for a first line
+      where the probe found the input not readable, a screen that was read and asked for nothing; the
+      person was told in the conversation of each pane that held something back.
 - [ ] No job was recorded `failed` with an open question in its file, a timeout excepted.
 - [ ] No artifact's state was moved by the coordinator or a job past what its skill gives it.
 - [ ] No job staged or committed; every change was committed by the coordinator through `atk:git`,

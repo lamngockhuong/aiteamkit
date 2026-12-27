@@ -131,7 +131,7 @@ Tried with Claude Code as the coordinator only, which the proposal says. For eac
    relays nothing while it passes a gate provisionally or parks one. Then wait again from step 3, in the same turn.
 5. **Done.** Read the result file for what the job did: a pane folds and draws its output, and what
    it shows is not what the job wrote. The screen is read for a blocked pane's prompt, and for
-   nothing else, the input of The input before a send excepted.
+   nothing else, the check of The input before a send excepted.
 
 ### A pane at rest
 
@@ -178,24 +178,26 @@ prompt, so just before each:
 1. **Read the whole input**, every row of it, with its styling. It is empty only when the pane is at
    rest; the input is on the screen with the prompt mark the probe recorded; nothing on the screen
    asks for a choice or a confirmation; and nothing follows the mark, or, where the probe told hints
-   apart, every visible character has the recorded hint style.
+   apart, every visible character has the recorded hint style. A script that reads it checks every
+   one of these, a screen that asks for something included.
 2. **Read it again at least 2 seconds later.** An empty input was seen for under a second with a
    permission prompt still open. Only when both readings say empty, send at once, as a paste where
    the multiplexer can, then Enter, and check that the pane left rest.
 3. **Anything else is not empty**, a doubt, a failed reading and a line that did not leave the input
    included. Send nothing, clear nothing, submit nothing, and never type to find out. Tell the person
-   the pane, the job and what waits to be sent, without quoting the text found: they send it or clear
-   it, or, where it is a hint nobody can clear, send the waiting line themselves. Read again at each
-   pass of the wait and when they say it is clear, the result file with it, since a line they sent is
-   not sent twice. A job without its first line is `waiting` and its timeout has not started; an
-   answer held back is kept in the run state, its job at `needs-person`. Under `--unattended`, A
-   send held back in `references/unattended.md` ends the wait.
+   at once, in a message of the conversation before the next command, and once per send held back: the
+   pane, the job and what waits to be sent, without quoting the text found. A line in the run state is
+   not that message. They send it or clear it, or, where it is a hint nobody can clear, send the
+   waiting line themselves. Read again at each pass of the wait and when they say it is clear, the
+   result file with it, since a line they sent is not sent twice. A job without its first line is
+   `waiting` and its timeout has not started; an answer held back is kept in the run state, its job at
+   `needs-person`. Under `--unattended`, A send held back in `references/unattended.md` ends the wait.
 
 **Where the probe found the input not readable**, the first line is sent only while the agent is idle
 and ready and its screen, read just before, asks for no choice and no confirmation: a dialog can be
-reported as idle. A screen that does, or cannot be read, sends nothing, and the pane is named to the
-person as a held one is. No answer and no reminder is sent: the person is asked to answer in the
-pane, or, where a reminder was due, to look at it while the job's timeout runs on.
+reported as idle. A screen that does, or cannot be read, holds the first line back as 3 above says,
+the screen read again in place of the input. No answer and no reminder is sent: the person is asked
+to answer in the pane, or, where a reminder was due, to look at it while the job's timeout runs on.
 
 **An answer** is sent as a line naming who gave it and which `stop:` lines it answers, by their order
 in the file, then the answer verbatim, written as step 2 writes a prompt. The result file is read once
