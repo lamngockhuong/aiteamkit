@@ -191,8 +191,10 @@ prompt, so just before each:
    answer held back is kept in the run state, its job at `needs-person`. Under `--unattended`, A
    send held back in `references/unattended.md` ends the wait.
 
-**Where the probe found the input not readable**, the first line is sent on the agent's state alone,
-while it is idle and ready. No answer and no reminder is sent: the person is asked to answer in the
+**Where the probe found the input not readable**, the first line is sent only while the agent is idle
+and ready and its screen, read just before, asks for no choice and no confirmation: a dialog can be
+reported as idle. A screen that does, or cannot be read, sends nothing, and the pane is named to the
+person as a held one is. No answer and no reminder is sent: the person is asked to answer in the
 pane, or, where a reminder was due, to look at it while the job's timeout runs on.
 
 **An answer** is sent as a line naming who gave it and which `stop:` lines it answers, by their order
