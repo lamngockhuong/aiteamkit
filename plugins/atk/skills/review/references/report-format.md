@@ -255,8 +255,8 @@ as much as on one with ten. Exactly two list items, each one or two sentences ci
 ```markdown
 - **Revert:** Not enough. `src/jobs/remind.ts:41` sends the mail, and one sent to the wrong person
   stays sent.
-- **Who finds out:** Nobody in the team. The error goes to a file at `src/jobs/remind.ts:58` that
-  nothing in the repository reads; whether a monitor outside it does is for <name> to say.
+- **Who finds out:** The error goes only to a file, at `src/jobs/remind.ts:58`, that nothing in the
+  repository reads. Whether anyone or anything outside it does is undetermined; <name> can answer.
 ```
 
 - **Revert** says whether reverting the change is enough: it is; it needs a further step, named; or

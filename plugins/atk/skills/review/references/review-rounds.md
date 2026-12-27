@@ -590,22 +590,22 @@ the list cannot look for what the list is missing.
 
 ## What the report adds
 
-Six things, and no more: the band the change fell in and the counts that put it there, gross,
-net of what the repository regenerates, and naming the files that came out between them; the cost
-stated before anything was spawned, and any deviation the cap forced on it; whether the calling
-agent, which takes the verdicts and the ranking, was a fresh reviewer agent or the session that
-wrote the change, as it is above band 1, under `--parallel`, and on a harness that cannot spawn;
-which rounds ran, which were skipped and why, which came back empty, and which died; a `[k/N]` tag
-on each finding a replicated round raised, every tag kept where more than one round raised it, with
-a round name on the rest and the sweep's own findings labelled as coming from the sweep; and, where
-a finding or a dropped candidate is on a rule written for an agent, the count by reach and the count
-dropped to the default of rule 5, per Rounds in `references/report-format.md`. A
-reader who knows three of three copies raised something reads the list differently from one who
-does not, and a reader who thinks the review was thin can see the number that decided how wide it
-went.
+On how the run went, six things, and no more: the band the change fell in and the counts that put it
+there, gross, net of what the repository regenerates, and naming the files that came out between
+them; the cost stated before anything was spawned, and any deviation the cap forced on it; whether
+the calling agent, which takes the verdicts and the ranking, was a fresh reviewer agent or the
+session that wrote the change, as it is above band 1, under `--parallel`, and on a harness that
+cannot spawn; which rounds ran, which were skipped and why, which came back empty, and which died; a
+`[k/N]` tag on each finding a replicated round raised, every tag kept where more than one round
+raised it, with a round name on the rest and the sweep's own findings labelled as coming from the
+sweep; and, where a finding or a dropped candidate is on a rule written for an agent, the count by
+reach and the count dropped to the default of rule 5, per Rounds in `references/report-format.md`. A
+reader who knows three of three copies raised something reads the list differently from one who does
+not, and a reader who thinks the review was thin can see the number that decided how wide it went.
 
-Six things is what the rounds owe the report. The report holds more than three sections, and
-`references/report-format.md` is where the rest of them and their order live.
+Beside the findings and those six, the rounds owe the report only the facts for
+`If this goes wrong`, per The two lines of If this goes wrong above. `references/report-format.md`
+holds the report's sections and their order.
 
 The review is still one model's work, and the report never presents a count as agreement between
 people. `shared/team-roles.md` rule 2 holds at any number of rounds: the reviewer is a person, and
