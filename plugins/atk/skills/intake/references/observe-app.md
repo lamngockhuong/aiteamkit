@@ -44,8 +44,12 @@ client's system, whatever the document leaves out later:
   date. That yes is all the kit asks for.
 - **Real people's data and no such yes, or nobody knows**: do not open it. Ask for a copy with those
   parts covered, or one with made-up data.
-- **Under `--no-interview`**, or with nobody to ask: read it only when the request already says who
-  agreed. What is not read is named in the artifact with that reason, and its behaviours are
+- **Under `--no-interview`**, or with nobody to ask: read it only when the request already names the
+  person who answers the third question, either the one at the client who agreed or the one who says the
+  material shows no real person's data, and record that name. The name has to stand in the request beside
+  the statement. "The data is made up" with no name beside it has not answered the question: do not open
+  the material, and do not fill the name in from the owner, the approver, the git user or whoever typed
+  the request. What is not read is named in the artifact with that reason, and its behaviours are
   `Not observed`.
 
 An item that turns out to show a real person's data after the answer was that it holds none is closed,

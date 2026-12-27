@@ -82,8 +82,8 @@ which step 1 of `SKILL.md` defines:
 Both sides stay after the point is settled, so a reader sees what was set aside and by whom. Where
 the sources agree, the block says `None found.`
 
-Material given with `--observe`, or a running system given by its URL, gets a block here too, one entry each, since every scenario
-in section 2 cites it by its `S` number:
+Material given with `--observe`, or a running system given by its URL, gets a block here too, one entry
+each, since every scenario in section 2 cites it by its `S` number:
 
 ```markdown
 **Systems observed**
