@@ -1,12 +1,14 @@
 ---
 title: "Verification: atk:orchestrate reads a pane job's stop from its file and sends only into an empty input"
-status: IN REVIEW
+status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-12-27
 updated: 2026-12-27
 ticket: "#274"
 ---
+
+Approved by Lam Ngoc Khuong on 2026-12-27, by instruction to the agent.
 
 # Verification: atk:orchestrate reads a pane job's stop from its file and sends only into an empty input
 
