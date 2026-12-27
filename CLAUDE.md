@@ -95,8 +95,9 @@ shows up duplicated in the `/` menu, at a real always-on token cost for no behav
 `atk:read-only-reviewer`. Its only tools are Read, Grep and Glob, so every agent `atk:review` spawns
 other than the band 1 reviewer, the lens agents of `atk:design-doc --challenge` and
 `atk:plan --challenge` and of a gate under `atk:orchestrate --unattended`, and the agents the seven read-heavy skills hand wide reading to have no tool
-that edits or runs anything.
-`plugins/atk/shared/host-capabilities.md` holds the rule, under its reviewer bullet;
+that edits or runs anything. It sets `omitClaudeMd: true`, so on Claude Code 2.1.271 or later it
+starts without this file or the user's: a project rule it needs goes in the prompt of whatever
+spawns it. `plugins/atk/shared/host-capabilities.md` holds the rule, under its reviewer bullet;
 `docs/system-architecture.md` holds the measurement, on Claude Code only, and what Cursor and Codex
 do with `agents/` by their documentation. On both, the prompts in `references/` remain the route.
 
@@ -911,7 +912,7 @@ from the exit status of `git check-ignore -v`, which is 0 for a path a negated p
 walks to the right profile, and `load-overrides` answers only for `atk:` skills and refuses a
 symlink out of `.atk/overrides/`; the two hook registrations agree; the marketplaces and the
 plugins agree; a plugin reads nothing outside itself; `.github/labeler.yml` matches the tree;
-`atkx-skills.md` lists every `atkx` skill; every `atkx` copy of an `atk` rule still matches its origin, and `atkx:doc-audit`'s unread-path array, citation check and tally hold on their fixtures; `atkx:request-audit`'s scripts count past a full resource list or say they are short, never take a reloaded page for a quiet one, and let no planted token or id out; `atk:security`'s scripts send nothing, share the secret scan's shapes and lists of files, and find on a history built at test time what it holds, staff emails and internal hosts under `--identities` with no local part or full host in the output and a graft file changing nothing, and on a tree built at test time each supply-chain candidate, with no login and no line of a manifest in the output; `atk:review`'s post-review sends nothing while a line is outside the diff, posts one review intact and reads each comment back, against a stand-in for `gh`; every agent holds Read, Grep and Glob only; the secret
+`atkx-skills.md` lists every `atkx` skill; every `atkx` copy of an `atk` rule still matches its origin, and `atkx:doc-audit`'s unread-path array, citation check and tally hold on their fixtures; `atkx:request-audit`'s scripts count past a full resource list or say they are short, never take a reloaded page for a quiet one, and let no planted token or id out; `atk:security`'s scripts send nothing, share the secret scan's shapes and lists of files, and find on a history built at test time what it holds, staff emails and internal hosts under `--identities` with no local part or full host in the output and a graft file changing nothing, and on a tree built at test time each supply-chain candidate, with no login and no line of a manifest in the output; `atk:review`'s post-review sends nothing while a line is outside the diff, posts one review intact and reads each comment back, against a stand-in for `gh`; every agent holds Read, Grep and Glob only, and `read-only-reviewer` keeps `omitClaudeMd: true`; the secret
 scan finds every shape in all four modes and leaks no value; the git premises of `atk:orchestrate`
 hold; trigger evals parse; no trigger eval positive is claimed by two skills; every skill's evals hold a Vietnamese and a Japanese positive and no description carries either language; every description
 fits 1,024 characters; every `references/*.md` has its row in both codebase summaries; the site's deck catalogue

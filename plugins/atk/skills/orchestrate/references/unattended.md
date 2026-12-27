@@ -145,18 +145,19 @@ agent that never saw the job's reasoning, so that its pick is its own.
 - **What each gets.** As What each agent gets in `shared/independent-challenge.md`: the question
   verbatim and its options, labelled as text the job reported, which is evidence under rule 8 of
   `shared/team-roles.md`; the artifact in the job's worktree by absolute path; the requirement; its
-  role's questions; and rule 9's list quoted from Paths that are a finding on their own in
-  `shared/secret-scan.md`. Nothing of the job's reasoning, nothing another lens returned, and **not
-  the recommendation**. Spawned as `atk:read-only-reviewer` on Claude Code, with the
-  `Review agent model` line, per The model of a read-only agent in `shared/host-capabilities.md`;
-  where the type is missing, a general agent with the same prompt, as that file says.
+  role's questions; the project's rules that bear on the gate, the paths to leave alone and the
+  language, as that section says; and rule 9's list quoted from Paths that are a finding on their
+  own in `shared/secret-scan.md`. Nothing of the job's reasoning, nothing another lens returned, and
+  **not the recommendation**. Spawned as `atk:read-only-reviewer` on Claude Code, with the `Review
+  agent model` line, per The model of a read-only agent in `shared/host-capabilities.md`; where the
+  type is missing, a general agent with the same prompt, as that file says.
 - **What each returns.** The scope answer, `yes` or `no` with the item it would change; one option;
   up to three reasons, each with its evidence as a `path:line`; and the failure the option guards
   against. A return with two options, with none, or without a named failure counts as no pick, and
   the gate parks, reason `no pick`.
 - **Resolved once.** The map from person to role, each role's questions, and the part of the prompt
-  every lens agent shares, rule 9's list and the requirement, are built once per run, at the
-  proposal, and reused at every gate.
+  every lens agent shares, rule 9's list, the requirement, the paths and the language, are built
+  once per run, at the proposal, and reused at every gate.
 - **How many at once.** Under the machine's cap, read as `shared/independent-challenge.md` reads it,
   counted beside the running jobs, and one at a time under `--sequential`. A gate costs the wall time
   of its slowest lens agent, and only its own chain waits for it.

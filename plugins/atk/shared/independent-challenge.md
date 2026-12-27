@@ -33,9 +33,11 @@ reviewer changes nothing in `shared/host-capabilities.md`, and on Claude Code is
 `shared/team-roles.md`: the files it never opens or searches, quoted from Paths that are a finding
 on their own in `shared/secret-scan.md` with the paragraph under that table on the two rows a search
 pattern cannot express, and a secret it comes across cited by its path and key, its value
-`<redacted: kind>`. An agent that has read the author's reasoning agrees with it, which
-is the one result this pass exists to avoid. Every lens agent takes the `Review agent model` line,
-per The model of a read-only agent in `shared/host-capabilities.md`.
+`<redacted: kind>`. It carries the project's rules that bear on the lens, the paths to leave alone
+and the language too, per the same reviewer rule, since the agent starts without the project's
+`CLAUDE.md`; a project rule is not the author's reasoning. An agent that has read the author's
+reasoning agrees with it, which is the one result this pass exists to avoid. Every lens agent takes
+the `Review agent model` line, per The model of a read-only agent in `shared/host-capabilities.md`.
 
 The number of agents, the concurrency cap and any model asked for are stated before the first one
 is spawned, and the cap is the machine's, under the policy for independent reviewers in

@@ -443,7 +443,8 @@ out=$(node tests/request-audit-fixtures/check.mjs 2>&1) && echo "$out" || { echo
 
 # Every agent a plugin ships is named for its file and holds the three reading tools and no other,
 # which is the whole of what keeps it from editing or running anything on Claude Code, and
-# says readonly, which is the line Cursor reads
+# says readonly, which is the line Cursor reads. The read-only reviewer also keeps omitClaudeMd, without
+# which each one loads the whole of the user's and the project's CLAUDE.md files at startup
 python3 -c "
 import glob, os
 for f in sorted(glob.glob('plugins/*/agents/*.md')):
@@ -452,6 +453,8 @@ for f in sorted(glob.glob('plugins/*/agents/*.md')):
     assert fm['tools'].strip() == 'Read, Grep, Glob', '%s: tools %s' % (f, fm['tools'])
     assert 'disallowedTools' not in fm, f + ': a path deny removes the whole tool'
     assert fm.get('readonly', '').strip() == 'true', f + ': readonly is what Cursor reads'
+    if fm['name'].strip() == 'read-only-reviewer':
+        assert fm.get('omitClaudeMd', '').strip() == 'true', f + ': omitClaudeMd: true is missing, so it loads every CLAUDE.md file'
     print('OK agent ' + f)"
 
 # The secret scan, run as its reference says, the script by its path: every shape is found, a masked value, ordinary

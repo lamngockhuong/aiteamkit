@@ -277,6 +277,25 @@ What stays here is the policy the procedure may not overrule:
   general agent with the same prompt and says in its artifact that the limit rested on the prompt.
   On Cursor and Codex, where the type was not tested, that prompt is the route.
 
+  The type sets `omitClaudeMd`, so on Claude Code 2.1.271 or later it starts without the user's, the
+  project's and the local instruction files: `CLAUDE.md`, the rules files loaded with it, and an
+  `AGENTS.md` loaded as one. A rule written only there reaches it through its prompt or not at all.
+  The prompt of every agent spawned as this type, or as the general agent that stands in for it,
+  therefore carries three things on every harness:
+  - The project's rules that bear on its question, quoted with their ID where they have one and
+    their source, from the conventions `shared/review-checklist.md` resolves and the instruction
+    files the calling session holds. A round of a review gets the rules
+    `skills/review/references/review-rounds.md` lists. No instruction file is pasted whole: that
+    puts back the cost the field removes.
+  - The paths any of those files, the person's own included, says not to read, search or count, such
+    as a vendored tree. In a review, a path the diff touches is still opened, a generated one as
+    `skills/review/references/review-rounds.md` says, the files rule 9 names excepted. An agent
+    whose question reaches a path it left alone names that path in its return.
+  - The language its prose is written in, per rule 6 of `shared/team-roles.md`, with the values that
+    rule keeps in their original spelling.
+
+  Where none of them records such a rule or path, the prompt says so in a line.
+
   Having no shell, it cannot run `git log` or `git blame`. A diff any spawned agent needs, of this
   type or the general agent that stands in for it, on every harness, is written for it by the
   calling agent, through the `mask` scan in `shared/secret-scan.md`, which masks it
@@ -320,6 +339,8 @@ reads a handful of files reads them itself, since an agent costs a round trip an
   paraphrased.
 - **What it does.** It reads and changes nothing, under the same limits as a reviewer in the section
   above, held on Claude Code by that agent's tool list.
+- **What it is told.** The project's rules that bear on its question, the paths to leave alone, and
+  the language, per the reviewer bullet above, since it starts without the project's `CLAUDE.md`.
 - **What it never reads.** It follows rule 9 of `shared/team-roles.md`: the files that rule names are
   excluded from every search pattern it runs, and a secret value in what it returns is already
   masked. The prompt carries that rule's list of files, quoted from Paths that are a finding on their
