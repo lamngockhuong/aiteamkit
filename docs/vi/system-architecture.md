@@ -131,20 +131,21 @@ agent. Trên cả hai, skill vẫn dùng các prompt trong `references/`.
 
 File này đặt `omitClaudeMd: true`. Theo tài liệu, từ Claude Code 2.1.271 trở lên, agent khởi động mà
 không nạp các file `CLAUDE.md` của người dùng, của dự án và file local, cũng không nạp các file quy
-tắc của dự án và `AGENTS.md` vốn được nạp cùng. Số đo dưới đây lấy ngày
-2026-12-27 trong chính repository này, trên Claude Code 2.1.358 với `claude-haiku-5-5`. Mỗi lần chạy
-tạo một agent với cùng một việc là đọc một trường của `package.json`, mỗi bên chạy hai lần. Con số là
-token đầu vào của lượt đầu, tính cả cache:
+tắc của dự án và `AGENTS.md` vốn được nạp cùng. Số đo dưới đây lấy ngày 2026-12-27 trong chính
+repository này, trên Claude Code 2.1.358 với `claude-haiku-5-5`. Mỗi lần chạy tạo một agent với cùng
+một việc là đọc một trường của `package.json`, mỗi bên chạy hai lần. Con số là token đầu vào của
+lượt đầu, tính cả cache:
 
 | | Lần 1 | Lần 2 |
 |---|---|---|
 | Không có trường này | 45.078 | 45.081 |
 | Có trường này | 6.165 | 6.170 |
 
-Mỗi agent bớt khoảng 39.000 token, đến từ các file hướng dẫn của repository này và của người đo; dự án có `CLAUDE.md` ngắn thì bớt ít hơn. Cũng theo tài liệu đó, file chính sách do tổ chức
-quản lý vẫn được nạp, và `CLAUDE.md` của một thư mục con vẫn được nạp khi agent đọc file trong đó; hai
-điểm này chưa đo ở đây. Những gì agent cần từ các file ấy, gồm quy tắc của dự án liên quan tới câu hỏi
-của nó, các đường dẫn không được đụng tới và ngôn ngữ phải viết, đều nằm trong prompt, theo gạch đầu
+Mỗi agent bớt khoảng 39.000 token, đến từ các file hướng dẫn của repository này và của người đo; dự
+án có `CLAUDE.md` ngắn thì bớt ít hơn. Cũng theo tài liệu đó, file chính sách do tổ chức quản lý vẫn
+được nạp, và `CLAUDE.md` của một thư mục con vẫn được nạp khi agent đọc file trong đó; hai điểm này
+chưa đo ở đây. Những gì agent cần từ các file ấy, gồm quy tắc của dự án liên quan tới câu hỏi của
+nó, các đường dẫn không được đụng tới và ngôn ngữ phải viết, đều nằm trong prompt, theo gạch đầu
 dòng về reviewer trong `plugins/atk/shared/host-capabilities.md`. Trường này chưa được thử trên bản
 Claude Code cũ hơn, trên Cursor và trên Codex. Plugin của Codex không đóng gói agent nên ở đó không
 có gì đọc tới nó; còn Cursor xử lý trường này ra sao thì chưa kiểm chứng.

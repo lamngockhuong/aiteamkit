@@ -279,13 +279,14 @@ What stays here is the policy the procedure may not overrule:
 
   The type sets `omitClaudeMd`, so on Claude Code 2.1.271 or later it starts without the user's, the
   project's and the local instruction files: `CLAUDE.md`, the rules files loaded with it, and an
-  `AGENTS.md` loaded as one. A rule written only there reaches it through its prompt or not at all. The prompt of every agent spawned as this type, or as the general agent that
-  stands in for it, therefore carries three things on every harness:
+  `AGENTS.md` loaded as one. A rule written only there reaches it through its prompt or not at all.
+  The prompt of every agent spawned as this type, or as the general agent that stands in for it,
+  therefore carries three things on every harness:
   - The project's rules that bear on its question, quoted with their ID where they have one and
-    their source, from the conventions `shared/review-checklist.md` resolves and the
-    instruction files the calling session holds. A round of a review gets the rules
-    `skills/review/references/review-rounds.md` lists. No instruction file is pasted whole:
-    that puts back the cost the field removes.
+    their source, from the conventions `shared/review-checklist.md` resolves and the instruction
+    files the calling session holds. A round of a review gets the rules
+    `skills/review/references/review-rounds.md` lists. No instruction file is pasted whole: that
+    puts back the cost the field removes.
   - The paths any of those files, the person's own included, says not to read, search or count, such
     as a vendored tree. In a review, a path the diff touches is still opened, a generated one as
     `skills/review/references/review-rounds.md` says, the files rule 9 names excepted. An agent
