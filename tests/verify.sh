@@ -1537,7 +1537,7 @@ assert [f for f, l in named].count(ROW) == 1, 'override row 11 no longer names o
 words = lambda f: ' '.join(open(f, encoding='utf-8').read().split())
 SKILL = 'plugins/atk/skills/intake/'
 assert 'is read per \x60references/observe-app.md\x60, opened whole before the first item is' in words(SKILL + 'SKILL.md'), 'atk:intake no longer opens observe-app.md before the material'
-gone = [w for w in ('permits nothing to any other skill', 'No URL is opened', 'who at the client agreed that an AI agent reads it', 'do not open it') if w not in words(SKILL + 'references/observe-app.md')]
+gone = [w for w in ('permits nothing to any other skill', 'No URL is opened', 'who at the client agreed that an AI agent reads it', 'do not open it', 'The name has to stand in the request beside the statement', 'do not fill the name in from', '## Recording an answer') if w not in words(SKILL + 'references/observe-app.md')]
 row = [l for f, l in named if f == ROW][0]
 gone += ['row 11: ' + w for w in ('no URL opened', 'real people\'s data', 'named person at the client') if w not in row]
 assert not gone, 'the limits of --observe no longer say: %s' % gone

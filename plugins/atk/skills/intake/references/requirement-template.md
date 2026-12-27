@@ -258,11 +258,13 @@ Record each fact and each decision per Recording an answer in `references/observ
 of that file this mode opens.
 
 **Edit together** the scenario's row, the criterion or the Out of scope line it gives, and its question.
-A fact that arrives after its decision leaves the decision as it is, and the session names the approver to
-look at it again where the two no longer fit. A question all of whose scenarios are settled leaves
-section 6, and the pointer to it leaves their cells, and one partly settled keeps the rest in
-`Blocks`; the other questions keep their numbers. A changed decision writes the new one in the cell with
-`was <old decision>` after it, and takes out what the old one gave.
+A fact that changes the visible result of a scenario already decided puts its `Decision` back to
+`Pending`, with `was <old decision>` after it, takes out the criterion or the Out of scope line that
+decision gave, and asks the approver again in section 6; a fact that leaves the result as it was changes
+the evidence alone. A question all of whose scenarios are settled leaves section 6, and the pointer to
+it leaves their cells, and one partly settled keeps the rest in `Blocks`; the other questions keep their
+numbers. A changed decision writes the new one in the cell with `was <old decision>` after it, and takes
+out what the old one gave.
 
 - **At `DRAFT` or `IN REVIEW`**, edit the file in place, move `updated`, leave `status`, and name in the
   session the approver who is reading an older version.
