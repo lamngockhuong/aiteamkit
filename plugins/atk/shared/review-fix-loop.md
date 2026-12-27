@@ -62,7 +62,7 @@ exists yet, or the one that exists keeps its author's body, per step 4 of `share
 So it goes to the review with the intent, and a deliberate skip is not reported as a missing document. A
 document in another repository, usually the parent of a member repository, is not in the change's
 diff, so the call names its path and a second `diff.patch` of that repository, written with
-`mask --worktree` of `shared/secret-scan.md` run there, and the record says which document moved
+`mask --worktree --to <skill>/<run-id>` of `shared/secret-scan.md` run there, and the record says which document moved
 and where. That scan takes the whole working tree, so the caller looks at it first and, where
 anything besides the document changed, names the document as the only part of the change. Otherwise the review never reads the sentences it
 exists to check.

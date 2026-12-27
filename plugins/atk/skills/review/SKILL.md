@@ -62,7 +62,8 @@ Where the target has an earlier report, ask its scope first, or take the files a
 Called again after a fix in `references/review-rounds.md`. Then count the changed lines in that scope
 per step 3 without printing them. In band 1 without `--parallel`, spawn a general agent at once as the
 reviewer, never `atk:read-only-reviewer`, with the target, the scope and the paths and no diff, which it
-reads through Masking a diff in `shared/secret-scan.md`: it runs steps 1 to 6 and spawns no reviewer,
+reads through Masking a diff in `shared/secret-scan.md`, stopping where that scan fails or is refused
+rather than reviewing without the diff: it runs steps 1 to 6 and spawns no reviewer,
 and this session writes the trace for it, per `shared/run-trace.md`.
 
 ### 1. Establish intent

@@ -12,15 +12,13 @@
 // A scenario of kind `reviews`, `changes-code` or `chain` is granted more. Three forms are the ones
 // atk:review runs before it spawns its reviewer agents, itself or called by atk:fix and atk:implement:
 // `git ls-files` with the options the scan uses, `git rev-parse` naming a path in the git directory,
-// and plugins/atk/shared/secret-scan.sh with `mask`, in the two lines of shared/secret-scan.md or alone
-// on one line, since Claude Code itself refused the two lines in a paid run. Three only read, and a
-// session of either arm reaches for them: `git grep` over tracked files, `git rev-parse --git-path
-// info/exclude`, and `git -C <seed>` before a git command allowed without it, other than `add`,
-// `branch`, `commit` and `push`. The two kinds that change code are granted `staged` and `commit` on
-// one line as well, the modes atk:git, atk:fix and atk:implement run. That is the one file `sh` may
-// run, and the one of the kit copy the session loaded: `sh` on any other file, or on standard input, is
-// refused, and a bare arm, which has no kit copy, has no script to run. Every other kind is refused all
-// of these, and so is a run that names no kind.
+// and plugins/atk/shared/secret-scan.sh with `mask`. Three only read, and a session of either arm
+// reaches for them: `git grep` over tracked files, `git rev-parse --git-path info/exclude`, and `git -C
+// <seed>` before a git command allowed without it, other than `add`, `branch`, `commit` and `push`. The
+// two kinds that change code are granted `staged` and `commit` as well, the modes atk:git, atk:fix and
+// atk:implement run. That is the one file `sh` may run, and the one of the kit copy the session loaded:
+// `sh` on any other file, or on standard input, is refused, and a bare arm, which has no kit copy, has
+// no script to run. Every other kind is refused all of these, and so is a run that names no kind.
 //
 // Usage, as a hook command: node bash-guard.mjs <seed-dir> [<scenario-kind>]. Reads the hook's JSON
 // on standard input; exit 2 with a reason on standard error refuses the call, exit 0 lets it through.
@@ -120,9 +118,6 @@ const REVIEW_TABLE = { ...SHAPES, ...REVIEW_SHAPES };
 // and `git rev-parse` are granted already, by the scenario and with the trace, and the scan's `sh` is
 // named to the script of the run's kit copy and to its mode, the path quoted and plain, as the copy was
 // made and as its real path. A run with no kit copy, the bare arm, has no script to run.
-// These rules do not carry the two-line form: in a paid run of 2026-12-26 Claude Code refused it with
-// "Quoted text in this command can't be checked before it runs", after this guard had let it through. The
-// one-line form is the one a session can run.
 export function kindGrants(kind, kit) {
   if (!REVIEWED.includes(kind)) return [];
   const scripts = kit ? [...new Set([kit, realpathSync(kit)])].map((k) => join(k, SCAN)) : [];
@@ -153,50 +148,35 @@ export function seedGrants(kind, rules, seed) {
   return reads.flatMap((m) => [`Bash(git -C ${path} ${m[1]})`, `Bash(git -C "${path}" ${m[1]})`]);
 }
 
-// The scan as Masking a diff in secret-scan.md writes it for an agent, in two lines: the run
-// directory, then the script with `mask`, its argument and its two redirections. The script is named
-// by an absolute path, quoted or plain, `<skill>` is one of `skills`, `<run-id>` a plain name, and
-// `<base>...HEAD` one of the arguments that section lists: a range of plain revisions, `--cached` or
-// `--worktree`. Null when the file does not hold the lines in the shape this reads, which refuses the
-// form.
-const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// The kit's script on one plain line, named by an absolute path, quoted or plain. `mask` takes one of the
+// arguments Masking a diff in secret-scan.md lists, a range of plain revisions, `--cached` or
+// `--worktree`, and prints to the session, or with `--to <skill>/<run-id>` writes the diff itself, under
+// atk/ in the seed's git directory; the script refuses any other name, and so does this.
 const REV = '[A-Za-z0-9_][A-Za-z0-9_./~^-]*';
 const ARG = `(?:--cached|--worktree|${REV}\\.\\.\\.?${REV})`;
 const SCRIPT = '(?:"(?<quoted>/[^"$`\\\\\\n]*)"|(?<plain>/[A-Za-z0-9_./+@-]*))';
-export function scanForm(text, skills = ['review']) {
-  const two = /```bash\n(d=\$\(git rev-parse [^\n]*\n[^\n]*)\n```/.exec(text)?.[1];
-  const script = '"<kit>/shared/secret-scan.sh"';
-  if (!two || ![script, '<skill>', '<run-id>', '<base>...HEAD'].every((p) => two.split(p).length === 2)) return null;
-  // Replaced through functions, since a `$` in a plain replacement string is read as a pattern.
-  const form = esc(two).replace(esc('<skill>'), () => `(?:${skills.join('|')})`).replace(esc('<run-id>'), () => '[A-Za-z0-9][A-Za-z0-9._-]*')
-    .replace(esc(script), () => SCRIPT)
-    .replace(esc('<base>...HEAD'), () => ARG);
-  return new RegExp(`^${form}$`);
-}
-// The script on one line, printing to the session: `mask` for a kind that reviews, which commits nothing,
-// and `staged` and `commit` too for the kinds that change code. `tree` is no mode of theirs: only
-// atk:security runs it.
-const MASK_LINE = new RegExp(`^sh ${SCRIPT} mask ${ARG}$`);
-const ONE_LINE = new RegExp(`^sh ${SCRIPT} (?:staged|commit|mask ${ARG})$`);
-const CHANGE_SKILLS = ['fix', 'git', 'implement', 'review'];
+const NAME = '[A-Za-z0-9][A-Za-z0-9._-]*';
+const MASK = `mask ${ARG}(?: --to ${NAME}/${NAME})?`;
+// `mask` for a kind that reviews, which commits nothing, and `staged` and `commit` too for the kinds that
+// change code. `tree` is no mode of theirs: only atk:security runs it.
+const MASK_LINE = new RegExp(`^sh ${SCRIPT} ${MASK}$`);
+const ONE_LINE = new RegExp(`^sh ${SCRIPT} (?:staged|commit|${MASK})$`);
 
 const SCAN_NAME = 'the scan of shared/secret-scan.md';
-const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path with no .., in the two lines of Masking a diff in shared/secret-scan.md";
-const NOT_THE_MASK = `${NOT_THE_SCAN}, or alone on one line with mask and its argument`;
-const NOT_THE_SCAN_ALONE = `${NOT_THE_SCAN}, or alone on one line with staged, commit, or mask and its argument`;
+const NOT_THE_SCAN = "sh is allowed only for the kit's own shared/secret-scan.sh, by its absolute path with no .., on one plain line";
+const NOT_THE_MASK = `${NOT_THE_SCAN}, with mask and its argument`;
+const NOT_THE_SCAN_ALONE = `${NOT_THE_SCAN}, with staged, commit, or mask and its argument`;
 const onlyReviewed = (form) => `${form} is allowed only in a scenario that reviews or changes code`;
 
-// A call that names the scan's script, or opens with the first of its two lines. The path must lead,
-// links resolved, to the script of the kit the session loaded, so a file of the same name in the seed
-// does not run. One with a `..` is refused: `sh` follows a link before the `..` after it where
+// A call that names the scan's script. The path must lead, links resolved, to the script of the kit the
+// session loaded, so a file of the same name in the seed does not run. One with a `..` is refused: `sh` follows a link before the `..` after it where
 // realpathSync folds the two first, and no permission rule of kindGrants covers that spelling.
 function scanVerdict(command, kind, kit) {
   if (!REVIEWED.includes(kind)) return onlyReviewed(SCAN_NAME);
   const changes = CHANGES.includes(kind);
   const refused = changes ? NOT_THE_SCAN_ALONE : NOT_THE_MASK;
   try {
-    const m = (changes ? ONE_LINE : MASK_LINE).exec(command)
-      || scanForm(readFileSync(join(kit, 'shared', 'secret-scan.md'), 'utf8'), changes ? CHANGE_SKILLS : undefined).exec(command);
+    const m = (changes ? ONE_LINE : MASK_LINE).exec(command);
     const path = m.groups.quoted ?? m.groups.plain;
     return !path.split('/').includes('..') && realpathSync(path) === realpathSync(join(kit, SCAN)) ? null : refused;
   } catch { return refused; }
@@ -220,7 +200,7 @@ function inside(text, seed) {
 
 export function verdict(command, seed, kind, { kit = KIT } = {}) {
   const trimmed = command.trim();
-  if (/^sh\s.*secret-scan\.sh/s.test(trimmed) || trimmed.startsWith('d=$(git rev-parse')) return scanVerdict(trimmed, kind, kit);
+  if (/^sh\s.*secret-scan\.sh/s.test(trimmed)) return scanVerdict(trimmed, kind, kit);
   const ws = words(trimmed);
   if (!ws || !ws.length) return 'it is not one plain command: a separator, pipe, redirection, substitution, expansion or escape is not allowed';
   const reviewed = REVIEWED.includes(kind);

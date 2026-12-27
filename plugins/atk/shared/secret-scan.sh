@@ -4,7 +4,8 @@
 # The secret scan of shared/secret-scan.md, which says how a run calls it, what each result means and
 # what to do about one. A run executes this file and does not read it: sh <this file> <mode>, the mode
 # `staged` for what is about to be committed, `commit` for the commit a hook wrote into, `tree` for
-# every tracked file, or `mask` with a range, --cached or --worktree, for a diff to be read.
+# every tracked file, or `mask` with a range, --cached or --worktree, for a diff to be read, and
+# `--to <skill>/<run-id>` after it for one an agent reads from a file.
 # The notes below are for whoever changes it; the rules a run needs are in shared/secret-scan.md.
 #
 # Output. Per line that matched: the path, the line number and the shapes, never the line, since the
@@ -57,6 +58,13 @@
 # untracked files through a copy of the index that it deletes afterwards, so a rename done with a
 # plain mv is seen as one and the index is left as it was.
 #
+# Writing for an agent. --to makes the directory and writes the two files here rather than leaving that
+# to the calling shell, so that the whole call is one plain command a permission rule can name: a host
+# that checks a command before it runs may refuse a substitution or a redirection into the git
+# directory, and a session nobody watches cannot approve one. The host does not see that write, so the
+# name is held to two plain parts, and nothing outside atk/ in the git directory is ever written. A
+# failed scan leaves neither file, since a partial diff reads as a whole one.
+#
 # Reasons behind rules of shared/secret-scan.md. Deleting an unread file is no hit, since untracking a
 # leaked file is the commit the team needs. A range is always three-dot, since two dots show what
 # landed on the base since the fork, reversed. An empty diff.patch stops a review, since an agent
@@ -71,6 +79,17 @@ case $mode in
         { echo "scan: mask takes a range <base>...<head>, --cached or --worktree" >&2; exit 2; } ;;
   *) echo "scan: unknown mode $mode" >&2; exit 2 ;;
 esac
+if [ "$mode" = mask ] && [ $# -gt 2 ]; then
+  [ "$3" = --to ] && [ $# -eq 4 ] && case $4 in
+    *[!A-Za-z0-9._/-]*|[!A-Za-z0-9]*|*/[!A-Za-z0-9]*|*/*/*|*/) false ;; */*) ;; *) false ;; esac ||
+    { echo "scan: after its argument mask takes --to <skill>/<run-id> and nothing else" >&2; exit 2; }
+  d=$(git rev-parse --path-format=absolute --git-path "atk/$4") && mkdir -p "$d" &&
+    true > "$d/diff.patch" && true > "$d/masked.txt" || { echo "scan failed: could not write under the git directory" >&2; exit 2; }
+  sh "$0" mask "$2" > "$d/diff.patch" 2> "$d/masked.txt"; s=$?
+  [ $s -le 1 ] || { cat "$d/masked.txt" >&2; rm -f "$d/diff.patch" "$d/masked.txt"; exit 2; }
+  for f in diff.patch masked.txt; do echo "$d/$f: $(($(wc -l < "$d/$f"))) lines"; done
+  exit $s
+fi
 top=$(git rev-parse --show-toplevel) && cd "$top" || { echo "scan failed: not inside a git repository" >&2; exit 2; }
 set -f
 F='**/.env **/.env.* **/*.pem **/*.key **/*.p12 **/*.pfx **/*.jks **/id_rsa **/id_dsa **/id_ecdsa **/id_ed25519

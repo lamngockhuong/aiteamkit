@@ -600,6 +600,17 @@ assert 'ZZDUMPROW' not in m.stdout and 'ZZKEYFILE' not in m.stdout and 'd.csv: '
 assert 'conf.yml: binary to git, not scanned' in m.stderr, 'a file git treats as binary was not named'
 assert 'ZZDUMPROW' not in scan('tree', t).stdout, 'tree mode read a dump'
 assert scan('mask', t, 'HEAD...').returncode == 2, 'a range with no head passed'
+# --to writes what mask prints, under atk/ in the git directory alone, and leaves nothing after a failure.
+m = scan('mask', t, 'HEAD~1..HEAD'); w = scan('mask', t, 'HEAD~1..HEAD', '--to', 'review/r1')
+d = os.path.realpath(os.path.join(t, '.git', 'atk', 'review', 'r1'))
+got = [open(os.path.join(d, f)).read() for f in ('diff.patch', 'masked.txt')]
+assert w.returncode == m.returncode and got == [m.stdout, m.stderr] and m.stderr, 'mask --to wrote something other than what mask prints'
+assert [os.path.realpath(l.rsplit(': ', 1)[0]) for l in w.stdout.splitlines()] == [os.path.join(d, f) for f in ('diff.patch', 'masked.txt')], 'mask --to did not print the two paths alone: ' + w.stdout
+assert scan('mask', t, 'nosuchrev...HEAD', '--to', 'review/r1').returncode == 2 and os.listdir(d) == [], 'a failed mask --to left a file'
+for bad in ('r1', '../x', 'a/..', 'a/../b', '/tmp/b', 'a/b/c', 'a/', 'a b/c', '.a/b', ''):
+    assert scan('mask', t, 'HEAD~1..HEAD', '--to', bad).returncode == 2, 'mask --to took the name ' + repr(bad)
+assert scan('mask', t, 'HEAD~1..HEAD', '--to').returncode == 2 and scan('mask', t, 'HEAD~1..HEAD', 'x').returncode == 2, 'mask took a stray argument'
+assert os.listdir(os.path.join(t, '.git', 'atk')) == ['review'] and os.listdir(os.path.join(t, '.git', 'atk', 'review')) == ['r1'], 'a refused name left a directory'
 t, g = repo()
 put(t, 'a.txt', 'x' + chr(10))
 m = scan('mask', t, '--worktree')
@@ -2270,7 +2281,7 @@ out=$(node tests/bench/check-matcher.mjs 2>&1) && echo "OK bench findings matche
 # The benchmark's Bash guard on fixed commands and through a run directory's hook, free as well. The
 # scan grant of a scenario that reviews or changes code is read from
 # plugins/atk/shared/secret-scan.md, so an edit there
-# that changes the shape of its mask lines fails here rather than in a paid run.
+# that changes the shape of its mask line fails here rather than in a paid run.
 out=$(node tests/bench/check-guard.mjs 2>&1) && echo "OK bench bash guard" || { echo "FAIL bench bash guard"; printf '%s\n' "$out" | grep -v '^OK ' | sed 's/^/  /'; }
 # The benchmark's chain machinery on a seed it builds and on hand-built records, free as well: the seed
 # builder's refusals, the approval between steps, and each step's findings and judge material; and the

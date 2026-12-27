@@ -22,7 +22,7 @@ which may hold a file of the same name. The script is run, not read: what a run 
 | `staged` | the added lines about to be committed | the hits |
 | `commit` | the added lines of `HEAD`, after a hook wrote into it | the hits |
 | `tree` | every tracked file | the hits |
-| `mask <range>`, `mask --cached`, `mask --worktree` | a diff, per Masking a diff below | the masked diff, and the hits on standard error |
+| `mask <range>`, `mask --cached`, `mask --worktree` | a diff, per Masking a diff below | the masked diff, and the hits on standard error; with `--to`, two files |
 
 It exits 0 when clean and 1 on a hit; any other exit is a failed scan, never a pass. The first three
 modes end with a count of the lines read, on standard error; with no count, exit 0 is a failed scan
@@ -55,12 +55,15 @@ prompt that forbids them quotes this list. An artifact's front matter alone may 
 branch, by `git show` piped through a filter that stops at the closing `---` and prints no body,
 never on a file rule 9 names.
 
-For an agent, the diff goes to a file and the list of what was masked beside it:
+For an agent, the script writes `diff.patch`, and the hits to `masked.txt` beside it:
 
 ```bash
-d=$(git rev-parse --path-format=absolute --git-path atk/<skill>/<run-id>) && mkdir -p "$d"
-sh "<kit>/shared/secret-scan.sh" mask <base>...HEAD > "$d/diff.patch" 2> "$d/masked.txt"
+sh "<kit>/shared/secret-scan.sh" mask <base>...HEAD --to <skill>/<run-id>
 ```
+
+It makes `atk/<skill>/<run-id>` in the git directory, writes nowhere else, and prints both paths with
+their line counts. Run it as is: a host may refuse a redirection. Allowing the script allows that
+write, which the host does not see.
 
 The argument is what is under review:
 
