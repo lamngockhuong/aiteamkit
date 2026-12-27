@@ -95,7 +95,8 @@ shows up duplicated in the `/` menu, at a real always-on token cost for no behav
 `atk:read-only-reviewer`. Its only tools are Read, Grep and Glob, so every agent `atk:review` spawns
 other than the band 1 reviewer, the lens agents of `atk:design-doc --challenge` and
 `atk:plan --challenge` and of a gate under `atk:orchestrate --unattended`, and the agents the seven read-heavy skills hand wide reading to have no tool
-that edits or runs anything.
+that edits or runs anything. It sets `omitClaudeMd: true`, so on Claude Code 2.1.271 or later it
+starts without this file or the user's: a project rule it needs goes in the prompt of whatever spawns it.
 `plugins/atk/shared/host-capabilities.md` holds the rule, under its reviewer bullet;
 `docs/system-architecture.md` holds the measurement, on Claude Code only, and what Cursor and Codex
 do with `agents/` by their documentation. On both, the prompts in `references/` remain the route.

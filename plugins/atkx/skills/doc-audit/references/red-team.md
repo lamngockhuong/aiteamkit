@@ -43,7 +43,9 @@ reviewer changes nothing in https://github.com/lamngockhuong/aiteamkit/blob/main
 https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/team-roles.md: the files it never opens or searches, quoted from Paths that are a finding
 on their own in https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/secret-scan.md with the paragraph under that table on the two rows a search
 pattern cannot express, and a secret it comes across cited by its path and key, its value
-`<redacted: kind>`. An agent that has read the author's reasoning agrees with it, which
+`<redacted: kind>`. It carries the project's rules that bear on the lens, the paths to leave alone
+and the language too, per the same reviewer rule, since the agent starts without the project's
+`CLAUDE.md`; a project rule is not the author's reasoning. An agent that has read the author's reasoning agrees with it, which
 is the one result this pass exists to avoid. Every lens agent takes the `Review agent model` line,
 per The model of a read-only agent in https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/host-capabilities.md.
 

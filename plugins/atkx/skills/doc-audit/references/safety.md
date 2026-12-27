@@ -130,6 +130,21 @@ The reviewer bullet first, since the section after it points back to it:
   general agent with the same prompt and says in its artifact that the limit rested on the prompt.
   On Cursor and Codex, where the type was not tested, that prompt is the route.
 
+  The type sets `omitClaudeMd`, so on Claude Code 2.1.271 or later it starts without the user's, the
+  project's and the local `CLAUDE.md` files, and a rule written only there reaches it through its
+  prompt or not at all. The prompt of every agent spawned as this type, or as the general agent that
+  stands in for it, therefore carries three things on every harness:
+  - The project's rules that bear on its question, quoted with their ID where they have one and
+    their source, from the conventions https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/review-checklist.md resolves and the project's
+    instruction file. A round of a review gets the rules
+    https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/skills/review/references/review-rounds.md lists. The whole instruction file is never pasted:
+    that puts back the cost the field removes.
+  - The paths the project says not to read, search or count, such as a generated or vendored tree.
+  - The language its prose is written in, per rule 6 of https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/team-roles.md, with the values that
+    rule keeps in their original spelling.
+
+  Where the project records no such rule or path, the prompt says so in a line.
+
   Having no shell, it cannot run `git log` or `git blame`. A diff any spawned agent needs, of this
   type or the general agent that stands in for it, on every harness, is written for it by the
   calling agent, through the `mask` scan in https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/secret-scan.md, which masks it
@@ -168,6 +183,8 @@ reads a handful of files reads them itself, since an agent costs a round trip an
   paraphrased.
 - **What it does.** It reads and changes nothing, under the same limits as a reviewer in the section
   above, held on Claude Code by that agent's tool list.
+- **What it is told.** The project's rules that bear on its question, the paths to leave alone, and
+  the language, per the reviewer bullet above, since it starts without the project's `CLAUDE.md`.
 - **What it never reads.** It follows rule 9 of https://github.com/lamngockhuong/aiteamkit/blob/main/plugins/atk/shared/team-roles.md: the files that rule names are
   excluded from every search pattern it runs, and a secret value in what it returns is already
   masked. The prompt carries that rule's list of files, quoted from Paths that are a finding on their
@@ -191,6 +208,9 @@ What this skill does with them:
 - **No diff.** This skill audits documents, not a change, so no `diff.patch` is written and the
   sentences about one do not apply. What a prompt names instead is the document, its line range, and
   the code root.
+- **Project rules, paths and language.** The language and the paths are filled into the words below.
+  Of the project's rules, only one that decides where a claim's source lies is quoted, with its
+  `path:line`, after those words: a claim is judged against its source, not against a convention.
 - **No model.** `atkx` reads no profile for an agent model, so no model is asked for; the report
   names the agents that ran and nothing else about them.
 
@@ -209,7 +229,10 @@ red team, carries these rules, in these words, before its task:
 > kept, in every field you return, `Evidence` included: the `Evidence` exception in the kinds table
 > below is a QA run record's and does not apply here. Nobody answers the question the paragraphs
 > under the table of files describe, so a large `.sql` or `.csv`, and a file beside a `.pub`, stay
-> unread. You return conclusions with their `path:line`, never a file's body.
+> unread. You return conclusions with their `path:line`, never a file's body. You write your prose in
+> <the language the report is written in>, and every column name, type and verdict as this prompt
+> spells it. Paths of this project you also leave alone: <the paths its instruction file says not to
+> read, or "none recorded">.
 
 Then the table of section 1, with the two paragraphs under it, quoted whole, and the kinds table of
 section 2.

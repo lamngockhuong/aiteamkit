@@ -128,6 +128,25 @@ were not tested: Cursor auto-discovers `agents/` and the file sets `readonly: tr
 plugins bundle no agents, and both statements come from their documentation as read on 2026-10-10.
 On both, the prompts in `references/` remain the route.
 
+The file sets `omitClaudeMd: true`, so on Claude Code 2.1.271 or later, per its documentation, the
+agent starts without the user, project and local `CLAUDE.md` files. Measured on 2026-12-27 in this
+repository, on Claude Code 2.1.358 with `claude-haiku-5-5`, one agent given one fixed task, reading
+one field of `package.json`, two runs a side, the first turn's input tokens with cache included:
+
+| | Run 1 | Run 2 |
+|---|---|---|
+| Without the field | 45,078 | 45,081 |
+| With the field | 6,085 | 6,085 |
+
+The saving, about 39,000 tokens per agent, comes from the instruction files of this repository
+and of the user who measured it; a project with a short `CLAUDE.md` saves less. Managed policy files
+still load, and so does the `CLAUDE.md` of a subdirectory the agent reads in, both per the same
+documentation and not measured here. What the agent needs from those files, the project rules that
+bear on its question, the paths to leave alone and the language to write in, travels in its prompt,
+per the reviewer bullet of `plugins/atk/shared/host-capabilities.md`. An older Claude Code, and
+Cursor and Codex, were not tested with the field: Codex plugins bundle no agents, so nothing there
+reads it, and what Cursor does with it is unverified.
+
 No agent file and no `SKILL.md` names a model. A team that wants these agents on another model than
 the harness's own choice writes `Reading agent model` or `Review agent model` in the Team section of
 its profile, a model per harness, and a skill passes it when it spawns that kind of agent, per The
