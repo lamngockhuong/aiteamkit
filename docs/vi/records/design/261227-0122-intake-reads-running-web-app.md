@@ -1,12 +1,14 @@
 ---
 title: atk:intake reads a running web app as a source of requirements
-status: IN REVIEW
+status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-12-27
 updated: 2026-12-27
 ticket: none
 ---
+
+Lam Ngoc Khuong duyệt ngày 2026-12-27, qua chỉ thị cho agent.
 
 # atk:intake đọc một ứng dụng web đang chạy để viết yêu cầu
 

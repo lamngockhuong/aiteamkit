@@ -1,12 +1,14 @@
 ---
 title: "ADR 0027: atk:intake quan sát ứng dụng web đang chạy, và chỉ xem trên production"
-status: IN REVIEW
+status: APPROVED
 owner: Lam Ngoc Khuong
 approver: Lam Ngoc Khuong
 created: 2026-12-27
 updated: 2026-12-27
 ticket: none
 ---
+
+Lam Ngoc Khuong duyệt ngày 2026-12-27, qua chỉ thị cho agent.
 
 # ADR 0027: atk:intake quan sát ứng dụng web đang chạy, và chỉ xem trên production
 
