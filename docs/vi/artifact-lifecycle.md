@@ -77,7 +77,7 @@ trước bàn giao và media của một lần chạy, nói ở dưới. Record 
 bản sao của nội dung trên pull request; record phản hồi là bản sao của nội dung đã gửi lên repo của
 kit. Bản tóm tắt của `atk:catchup` thì chạy lại là có. Báo cáo review cũng vậy: chạy lại
 `atk:review`, hoặc `atk:plan --review` nếu thứ được review là một kế hoạch, hoặc `atk:qa --review`
-nếu là một file test case. Báo cáo lỗi thiết lập thì chạy lại `atk:onboard` trên repository ở trạng
+nếu là một file test case, hoặc `atk:intake --review` nếu là một tài liệu yêu cầu. Báo cáo lỗi thiết lập thì chạy lại `atk:onboard` trên repository ở trạng
 thái lúc đó. Triage report và run log của `atk:run-cases` thì đã được run record dựa trên chúng dẫn
 nguồn và tóm tắt. Nhưng điều cuối này chỉ đúng khi đã có record. Có ba trường hợp không có: chạy
 thử, chạy trên harness không tự động hóa được client cần dùng (trình duyệt hay thiết bị), hoặc lần
@@ -114,19 +114,19 @@ file phải xác nhận bằng `git check-ignore -q`, và không lần chạy n�
 bản quay và các script QA dùng để chạy lại, còn những dòng cần cho báo cáo đã được chép vào báo cáo
 khi lần chạy kết thúc. Giống báo cáo kiểm tra trước bàn giao, thư mục này phải xóa trước khi bàn
 giao repo bằng cách copy hay nén, vì output thô và bản quay trong đó chưa từng được che. Trong mười
-bốn loại này, mười một skill có đọc lại năm loại: progress log, run log của `atk:run-cases`, báo cáo
+bốn loại này, mười hai skill có đọc lại năm loại: progress log, run log của `atk:run-cases`, báo cáo
 review, run trace và snapshot việc tương tự. Bốn skill có ghi progress log thì trước khi bắt đầu,
 mỗi skill đọc log chưa xong mới nhất của mình và đề nghị chạy tiếp; nếu nhánh hoặc commit khởi đầu
 của log không còn khớp thì hỏi người dùng trước. `atk:run-cases` đọc run log của lần chạy trước trên
 cùng file test case, để đề nghị chạy những case lần đó đã hoãn và nêu dữ liệu đã tạo mà chưa có
 record nào ghi lại. Nếu lần đó có viết record thì record đã liệt kê đủ, và người chạy tự nêu các
-case qua `--only`. Bốn skill khác đọc báo cáo review. `atk:review` chạy lần thứ hai trên cùng một
+case qua `--only`. Năm skill khác đọc báo cáo review. `atk:review` chạy lần thứ hai trên cùng một
 đối tượng thì đọc báo cáo mới nhất của đối tượng đó để giữ nguyên mã của các finding, cùng với bản
 tóm tắt mới nhất mà một lần chạy `--comment` trước đã đăng trên cùng pull request; không có cả hai
 thì đánh số lại từ 1 và nói rõ điều đó. `atk:plan --review` đọc báo cáo mới nhất của cùng kế hoạch,
 cũng để giữ mã, và để phân biệt kết quả mà tác giả đã xem và từ chối sửa với kết quả mới phát sinh
 do các commit trong tuần qua. `atk:qa --review` đọc báo cáo mới nhất của cùng file test case, cũng
-để giữ mã. `atk:convention` đọc mục `Convention gaps` trong báo cáo, nhờ đó quy tắc mà lần review
+để giữ mã; `atk:intake --review` cũng làm vậy với cùng tài liệu yêu cầu. `atk:convention` đọc mục `Convention gaps` trong báo cáo, nhờ đó quy tắc mà lần review
 thấy cần có mới tới được file ghi quy tắc. `atk:fix`, một trong bốn skill đầu, còn đọc báo cáo
 review được đưa vào qua `--findings`, để cùng tác giả đi qua từng finding. Còn
 `atk:tailor --feedback --runs` đọc các run trace của một skill để đếm những gì lặp lại giữa các lần

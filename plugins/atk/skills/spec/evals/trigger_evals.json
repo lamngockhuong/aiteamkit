@@ -43,5 +43,6 @@
   { "query": "record the TL's answer in the design", "should_trigger": false },
   { "query": "ghi câu trả lời của TL vào bản thiết kế", "should_trigger": false },
   { "query": "TLの回答を設計書に反映して", "should_trigger": false },
-  { "query": "the client wants our app to work like their old system, turn its screenshots and manual into requirements", "should_trigger": false }
+  { "query": "the client wants our app to work like their old system, turn its screenshots and manual into requirements", "should_trigger": false },
+  { "query": "review the requirement my colleague wrote before the client approves it", "should_trigger": false }
 ]

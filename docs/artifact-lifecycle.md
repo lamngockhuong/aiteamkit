@@ -76,7 +76,7 @@ orchestration proposal that ran it says which.
 record are copies of what lives on the pull request, a feedback record is a copy of what was filed
 on the kit repository, a catchup brief is rebuilt by running `atk:catchup` again, a review report by
 running `atk:review` again, or `atk:plan --review` where what was reviewed was a plan, or
-`atk:qa --review` where it was a cases file, a setup-defect report by running `atk:onboard` again
+`atk:qa --review` where it was a cases file, or `atk:intake --review` where it was a requirement, a setup-defect report by running `atk:onboard` again
 against the repository as it stands then, and the triage report and the run log of `atk:run-cases`
 are what the run record they stand behind already cites and summarises. That holds only where a
 record followed them: after a dry run, on a harness with no automation for the run's client, browser
@@ -113,19 +113,19 @@ them, is the fourteenth: held out of git by an ignore file in its own directory,
 `git check-ignore -q` before each file is written, and read by no later run, so deleting one costs
 the recordings and the scripts QA would run again, while the lines the report needed were copied
 into it when the run ended; like the delivery report, it is deleted before a repository is handed
-over by copy or archive, since its raw output and recordings were never masked. Eleven skills read one of
+over by copy or archive, since its raw output and recordings were never masked. Twelve skills read one of
 the fourteen kinds: the progress log, the run log of `atk:run-cases`, the review report, the run trace,
 and the comparables snapshot. The four that write a progress log each read their own newest unfinished log before starting, and
 offer to resume it, asking first when its branch or start commit no longer matches. `atk:run-cases`
 reads the run log of an earlier run of the same cases file, to offer the cases that run deferred and
 to name data it created with no record after it; where that run wrote a record, the record lists the
-same, so the person names them with `--only` instead. The other four read the review report: a
+same, so the person names them with `--only` instead. The other five read the review report: a
 second `atk:review` over the same target reads the newest one for that target, to carry its finding
 identifiers forward, together with the newest summary an earlier `--comment` run posted on the same
 pull request, and numbers from 1 and says so when there is neither; `atk:plan --review` reads the
 newest one for the same plan, for the same identifiers and to tell a result the author has already
 declined from one a week of commits has just created; `atk:qa --review` reads the newest one for the
-same cases file, for the same identifiers; and `atk:convention` reads its `Convention gaps` section,
+same cases file, for the same identifiers, as `atk:intake --review` does for the same requirement; and `atk:convention` reads its `Convention gaps` section,
 which is how a rule the review wanted reaches the file that records it. `atk:fix`, one of the
 first four, also reads a review report it is given under `--findings`, to walk its findings with
 their author. And
