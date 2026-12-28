@@ -5,11 +5,13 @@ description: >
   acceptance criteria, out-of-scope list, open questions, and the person who must answer each one.
   Use when a request arrives as a chat message, a meeting note, a mail, a one-line ticket, a Figma
   design, or screenshots, videos and manuals of an existing app the client wants rebuilt, and the
-  team cannot start work from it yet. Triggers on: "intake", "requirement", "user story",
+  team cannot start work from it yet. Also reviews a written requirement, in a file or a ticket,
+  against the client's request and the project before it is approved: what is missing, what differs.
+  Triggers on: "intake", "requirement", "user story",
   "acceptance criteria", "clarify this request", "turn this into stories", "requirement from Figma",
   "stories from this design", "rebuild it like this system", "requirements from an existing app",
-  "/atk:intake".
-argument-hint: "[request-file|ticket-id|text|requirement-path] [--design <figma-url|image-dir>] [--observe <file|dir>] [--decide] [--interview|--no-interview] [--lang <code>] [--out <path>]"
+  "review this requirement", "is this requirement complete", "/atk:intake".
+argument-hint: "[request-file|ticket-id|text|requirement-path|pr] [--design <figma-url|image-dir>] [--observe <file|dir>] [--decide] [--review] [--against <file|ticket>] [--comment] [--interview|--no-interview] [--lang <code>] [--out <path>]"
 ---
 
 # Requirement Intake (`atk:intake`)
@@ -23,8 +25,9 @@ is still unanswered, with a name against every open question.
 Handles: reading the raw request, including a Figma design or the images exported from it,
 and images, videos and documents of another system, read as scenarios a person keeps, changes or
 drops; scanning the codebase for what already exists; splitting the request into user stories;
-writing testable acceptance criteria; listing non-goals; and collecting open questions with an owner
-each.
+writing testable acceptance criteria; listing non-goals; collecting open questions with an owner
+each; and, under `--review`, reading a requirement already written, by this skill or by hand, against
+the request and the project.
 
 Does NOT handle: estimating effort (`atk:estimate`), technical design (`atk:design-doc`), task
 assignment (`atk:breakdown`), writing a screen's component table (`atk:spec --kind screen`), or
@@ -32,12 +35,15 @@ deciding priority and scope. Those belong to the PM and the
 stakeholder; this skill records their decision, it does not make it.
 Nor explaining a document a person was handed so they can understand it, a vendor's report or a
 client's specification read rather than turned into requirements, which is `atk:catchup`.
+Nor reviewing a `feature` or `screen` document, which `atk:spec --check` compares with the code or the
+design.
 Nor opening a running system: given a URL of one, it says so and asks for material of it.
 
 ## Roles
 
 PM and BrSE/BA lead. Tech Lead reviews feasibility. QA reviews whether each acceptance criterion is
-testable. See `shared/team-roles.md`.
+testable. Under `--review` the reviewer is another BrSE/BA, the Tech Lead or QA; an owner reviewing
+their own requirement is a self-review, and the report says so. See `shared/team-roles.md`.
 
 ## Invocation
 
@@ -49,10 +55,16 @@ testable. See `shared/team-roles.md`.
 /atk:intake --design <image-dir>  # The same from exported images, where Figma is out of reach
 /atk:intake --observe <file|dir>  # Read images, videos or a manual of another system; repeat it for several
 /atk:intake <requirement-path> --decide  # Record later answers about the observed scenarios
+/atk:intake --review <requirement-path>  # Review a written requirement against the request it quotes
+/atk:intake --review <ticket>     # The same for a requirement written in a ticket, or carried by a PR
+/atk:intake --review <requirement-path> --against <source>  # Against the request in a file or a ticket
+/atk:intake --review <pr|ticket> --comment  # Then offer the findings as a comment
 /atk:intake --no-interview        # Draft from the request alone, mark every gap OPEN
 /atk:intake --lang ja             # Write the artifact in Japanese
 /atk:intake --out <path>          # Override the default output path
 ```
+
+`--against` and `--comment` mean something only under `--review`; without it, say so and ignore them.
 
 ## Workflow
 
@@ -66,6 +78,10 @@ read the kit's `shared/run-trace.md` and do what it says before the file, at eac
 
 Under `--decide`, Recording a later answer in `references/requirement-template.md` takes the place of
 steps 1 to 5, on a requirement already written.
+
+Under `--review`, `references/review-mode.md` replaces steps 1 to 5: it reads the requirement against
+the request, the reference documents and the code, and writes findings in a report. It edits no
+requirement and moves no `status`.
 
 ### 1. Read the request
 
@@ -157,10 +173,14 @@ it falls into, per `shared/artifact-paths.md`. Every commit of this run goes thr
 later turn too; where that skill is missing, the `staged` scan of `shared/secret-scan.md` runs
 before the commit.
 
+Under `--review` no requirement is written: the one file is a derived report, at
+`docs/derived/reviews/requirement-<slug>-<YYMMDD-HHMM>.md`.
+
 ## Ticket
 
 Follow `shared/ticket-adapters.md`. Offer to open one epic plus one issue per story. Show the list
-first; create nothing without a yes.
+first; create nothing without a yes. Under `--review` none of that is offered: `--comment` alone offers
+the findings as a comment, shown first and posted on a yes, per `references/review-mode.md`.
 
 ## Definition of done
 
@@ -181,3 +201,5 @@ first; create nothing without a yes.
 - [ ] Under `--decide`, every fact and decision recorded carries the name of the person who gave it, its
       row, criterion and question moved together, and an `APPROVED` requirement was superseded, not
       edited.
+- [ ] Under `--review`, the definition of done in `references/review-mode.md` holds, in place of the
+      lines above.

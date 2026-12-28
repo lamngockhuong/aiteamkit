@@ -232,8 +232,18 @@ nghiệm thu. Câu trả lời đến sau thì ghi bằng `--decide` trên tài 
 liệu của người thật chỉ được đọc khi một người có tên bên khách đã đồng ý. Skill không mở URL: nhận
 được URL thì nó nói rõ như vậy và xin tư liệu thay thế.
 
-**Không dùng khi.** Yêu cầu đã thống nhất và đã viết ra; hoặc bạn đang cần con số ước lượng
-(`atk:estimate`) hay hướng kỹ thuật (`atk:design-doc`).
+Trước khi duyệt một tài liệu yêu cầu, dùng `--review` để đọc lại bản đã viết, dù nằm trong file,
+ticket hay pull request, do kit viết hay viết tay. Skill tách yêu cầu của khách thành từng ý rồi xem
+ý nào đã có tiêu chí nghiệm thu, đã ghi ngoài phạm vi hoặc đã thành câu hỏi mở. Chẳng hạn khách nhờ
+"xuất CSV rồi gửi qua mail" mà tài liệu chỉ nói đến phần xuất: đó là một finding `BLOCKING`, có trích
+đúng câu bị bỏ sót. Sau đó skill đối chiếu các tiêu chí với yêu cầu gốc, tài liệu tham chiếu và code,
+rồi xem từng tiêu chí có kiểm tra được không. Điểm nào còn chờ một người cụ thể xác nhận thì được
+liệt kê là đang mở, không tính là lỗi. Finding nằm trong một báo cáo dẫn xuất, tài liệu yêu cầu giữ
+nguyên; với `--comment`, skill cho xem trước nội dung và chỉ đăng khi được đồng ý. Nếu tài liệu không
+trích yêu cầu gốc, chỉ ra nguồn bằng `--against <source>`.
+
+**Không dùng khi.** Yêu cầu đã thống nhất, đã viết ra và không ai cần review lại; hoặc bạn đang cần
+con số ước lượng (`atk:estimate`) hay hướng kỹ thuật (`atk:design-doc`).
 
 **Nguyên tắc cốt lõi.** Những tiêu chí như "chạy đúng" hay "chạy nhanh" bị trả lại chứ không được
 lẳng lặng cho qua. Chúng phải trở thành một con số, một trạng thái, một kết quả nhìn thấy được, hoặc
@@ -704,7 +714,7 @@ nhánh khác chưa push mà không lẫn commit của nhánh dưới.
 **Dùng khi.** Sắp approve một pull request, hoặc cần thêm một ý kiến cho bản review.
 
 **Không dùng khi.** Bạn muốn sửa code chứ không phải review; muốn xem lại chính yêu cầu
-(`atk:intake`); hoặc cần đọc một bản plan chứ không phải một thay đổi, khi đó dùng
+(`atk:intake --review`); hoặc cần đọc một bản plan chứ không phải một thay đổi, khi đó dùng
 `atk:plan --review`, vì plan phải đối chiếu với repo chứ không phải với diff. File test case thì
 dùng `atk:qa --review`, lệnh đối chiếu các case với nguồn của chúng.
 

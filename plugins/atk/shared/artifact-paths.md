@@ -35,19 +35,19 @@ is in `shared/project-profile.md`: in a project of one repository, the repositor
 | `orchestrate` | `docs/records/orchestration/<YYMMDD-HHMM>-<ticket>-<slug>.md`, one per approval, never edited once committed: a later approval is a new record linking the one before; its run state at `docs/derived/orchestrate/<run-id>/` |
 | `init` | `.atk/profile.md` |
 | `tailor` | `.atk/overrides/<skill>.md`; a `--feedback` record at `docs/derived/feedback/<skill>-<YYMMDD-HHMM>.md`, everything in the skill name that is not a letter, a digit or a hyphen flattened to a hyphen |
-| `intake` | `docs/records/requirements/<YYMMDD-HHMM>-<ticket>-<slug>.md` |
+| `intake` | `docs/records/requirements/<YYMMDD-HHMM>-<ticket>-<slug>.md`; under `--review`, a report at `docs/derived/reviews/requirement-<slug>-<YYMMDD-HHMM>.md` |
 | `catchup` | `docs/derived/catchup/<YYMMDD-HHMM>-<ticket>-<slug>.md`; in document mode, a temporary page at `docs/derived/catchup/documents/<YYMMDD-HHMM>-<slug>.md`, never offered to be committed |
 | `estimate` | `docs/records/planning/estimate-<YYMMDD-HHMM>-<ticket>.md`, `-<ticket>` the epic when the run was given one, the ticket when it was given exactly one, left out otherwise; the comparables snapshot at `docs/derived/estimate/comparables-<tracker>-<project>.tsv`, which `--out` does not move |
 | `design-doc` | `docs/records/design/<YYMMDD-HHMM>-<ticket>-<slug>.md`, ADR at `docs/adr/NNNN-<slug>.md`; under `--spike`, `docs/records/design/<YYMMDD-HHMM>-<ticket>-spike-<slug>.md` and no ADR |
 | `spec` | One file per subject, per the kinds table below; `docs/api/conventions.md` (read beside any `api` document) and `docs/database/index.md` where the kit's template is the shape or the project already keeps one |
 | `breakdown` | `docs/records/planning/breakdown-<epic>.md` |
 | `convention` | `docs/standards/`, an `index.md` plus one `<tech>.md` per technology and a `<layer>/<tech>.md` where its rules differ by layer, for a project with nothing written; `docs/conventions.md` where the kit wrote one before; on request `CONTRIBUTING.md`, the pull request template and `CODEOWNERS`, where the host reads them, per `shared/host-file-locations.md`, which `--out` does not move |
-| `plan` | `plans/<YYMMDD-HHMM>-<slug>/` at the project root, or where the project's `CLAUDE.md` or `AGENTS.md` keeps plans, holding `plan.md` and one file per phase; under `--review` no plan file, and a report at `docs/derived/reviews/plan-<slug>-<YYMMDD-HHMM>.md` |
+| `plan` | `plans/<YYMMDD-HHMM>-<slug>/` at the project root, or where the project's `CLAUDE.md` or `AGENTS.md` keeps plans, holding `plan.md` and one file per phase; under `--review`, a report at `docs/derived/reviews/plan-<slug>-<YYMMDD-HHMM>.md` |
 | `implement` | The code; its record is the pull request body, with an optional copy at `docs/derived/implementation/<YYMMDD-HHMM>-<ticket>-<slug>.md` |
 | `fix` | `docs/records/fixes/<YYMMDD-HHMM>-<ticket>-<slug>.md` |
 | `verify` | `docs/records/verification/<YYMMDD-HHMM>-<ticket>-<slug>.md`, screenshots in the directory of the same name without `.md` beside it |
-| `review` | `docs/derived/reviews/<pr>-<YYMMDD-HHMM>.md`, on every run, `<pr>` replaced as `## Output` of `atk:review` says where the target is not a pull request; under `--comment` the findings also go to the pull request |
-| `qa` | `docs/qa/master-test-plan.md`, one per project, under `--master`; `docs/qa/test-plan-<slug>.md`; `docs/qa/test-cases-<slug>.md`, and a `.csv` of the same name when exported, committed and regenerated with its source, never edited; under `--record` and `--retest`, `docs/records/test-runs/<YYMMDD-HHMM>-<ticket-or-slug>-<scope>.md`, never written over, changed once committed only in its `status`, the `Ticket` cells `--bug` sets, and a recorded redaction; under `--review`, no cases file, and a report at `docs/derived/reviews/qa-cases-<slug>-<YYMMDD-HHMM>.md` |
+| `review` | `docs/derived/reviews/<pr>-<YYMMDD-HHMM>.md`, `<pr>` replaced as `## Output` of `atk:review` says where the target is not a pull request; under `--comment` the findings also go to the pull request |
+| `qa` | `docs/qa/master-test-plan.md`, one per project, under `--master`; `docs/qa/test-plan-<slug>.md`; `docs/qa/test-cases-<slug>.md`, and a `.csv` of the same name when exported, committed and regenerated with its source, never edited; under `--record` and `--retest`, `docs/records/test-runs/<YYMMDD-HHMM>-<ticket-or-slug>-<scope>.md`, never written over, changed once committed only in its `status`, the `Ticket` cells `--bug` sets, and a recorded redaction; under `--review`, a report at `docs/derived/reviews/qa-cases-<slug>-<YYMMDD-HHMM>.md` |
 | `run-cases` | `docs/records/test-runs/<YYMMDD-HHMM>-<ticket-or-slug>-ids.md`, under the rules of a `qa` run record, its evidence in the directory of the same name beside it; the triage report and run log at `docs/derived/run-cases/<run-id>/` |
 | `security` | `docs/records/security/<YYMMDD-HHMM>-<ticket>-<slug>.md`, or `docs/records/security/<version>.md` for a release scope; `docs/security/threat-model-<slug>.md` under `--threat-model`; under `--delivery`, `<run-id>-report.md` and `<run-id>-detail.tsv` in `docs/derived/security/delivery/`, only behind the checks of `skills/security/references/delivery-readiness.md`, and no record unless the person asks for one |
 | `git` | The commits and the pull request; an optional shipping record at `docs/derived/shipping/<YYMMDD-HHMM>-<slug>.md` |
@@ -114,7 +114,7 @@ nothing tracks it either: say so before writing, the same way.
   `-3`, before `.md` or at the end of a directory name.
 - ADR numbers have four digits and are never reused: read the directory for the next one.
 - A lookup by shape accepts `YYMMDD` as well as `YYMMDD-HHMM`. Names sort by date and time, then by
-  suffix, the unsuffixed name first, whatever order a directory listing shows.
+  suffix, the unsuffixed name first.
 - A date inside a document is `YYYY-MM-DD`; a time of day there carries its offset, `10:51 +07:00`.
 
 ## Front matter

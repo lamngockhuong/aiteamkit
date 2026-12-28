@@ -51,5 +51,7 @@
   { "query": "STGでテストケースを実行して", "should_trigger": false },
   { "query": "check that my fix for ticket 812 works on the deployed staging environment before I hand it to QA", "should_trigger": false },
   { "query": "kiểm tra giúp mình bản sửa cho ticket 812 đã chạy đúng trên môi trường staging đã deploy chưa, trước khi chuyển cho QA", "should_trigger": false },
-  { "query": "チケット812の修正がデプロイ済みのstaging環境で動くか、QAに渡す前に確認して", "should_trigger": false }
+  { "query": "チケット812の修正がデプロイ済みのstaging環境で動くか、QAに渡す前に確認して", "should_trigger": false },
+  { "query": "review the requirement my colleague wrote before the client approves it", "should_trigger": false },
+  { "query": "この要件定義書をレビューして、顧客の依頼と合っているか確認して", "should_trigger": false }
 ]

@@ -25,8 +25,8 @@ that a person can act on.
 
 Does NOT handle: merging, or approving on its own judgement: a review is posted as an approval only
 when the person running it asks for that approval, per `## Ticket`; rewriting the code, which the author does with
-`atk:implement` or `atk:fix`; judging the requirement itself (`atk:intake`); or reviewing a plan or a
-cases file, which `atk:plan --review` and `atk:qa --review` do against what each one rests on.
+`atk:implement` or `atk:fix`; judging the requirement itself (`atk:intake --review`); or reviewing a plan or
+a cases file, which `atk:plan --review` and `atk:qa --review` do against what each one rests on.
 
 ## Roles
 
@@ -253,8 +253,8 @@ and sections; this section decides only where it goes and what reaches the sessi
 
 Read the newest earlier report on the same target first, and on a pull request its newest `atk:review`
 summary: a second review reuses its identifiers, so `B1` stays `B1`. `references/report-format.md` holds
-what a severity change and a missing earlier report do. `atk:plan --review` and `atk:qa --review` read
-their own the same way, and step 1 of `atk:convention` takes its `Convention gaps`;
+what a severity change and a missing earlier report do. `atk:plan --review`, `atk:qa --review` and
+`atk:intake --review` read their own the same way, and step 1 of `atk:convention` takes its `Convention gaps`;
 What losing a derived file costs in `shared/artifact-paths-details.md` lists every derived kind the kit reads.
 
 `--out <path>` moves the file. It no longer decides whether one is written.

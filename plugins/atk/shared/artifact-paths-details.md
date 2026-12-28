@@ -227,7 +227,7 @@ that has to keep up with it, or it with the code.
 breaks if it does: the implementation record and the shipping record are copies of what lives on the
 pull request, a catchup brief is rebuilt by running `atk:catchup` again, a review report by running
 `atk:review` again, or `atk:plan --review` where what was reviewed was a plan, or `atk:qa --review`
-where it was a cases file, a feedback record is a copy of what was filed with whoever owns the skill
+where it was a cases file, or `atk:intake --review` where it was a requirement, a feedback record is a copy of what was filed with whoever owns the skill
 it is about, and a setup-defect report is rebuilt by running `atk:onboard` again against the
 repository as it stands then. The triage report and the run log of `atk:run-cases` hold the detail
 behind a run record whose `In short` already lists what they would be needed for, except where no
@@ -242,17 +242,17 @@ are a reason to keep the directory rather than a break in the chain. A run trace
 improve a skill, so losing one costs that evidence and nothing downstream. The document-mode page of
 `atk:catchup` is an explanation rebuilt by running the skill again, and no later run reads it:
 `atk:fix --findings` walks only the page its own `atk:catchup` call returns in the same session.
-Eleven skills read one of the other kinds: the progress log, the run log of `atk:run-cases`, the
+Twelve skills read one of the other kinds: the progress log, the run log of `atk:run-cases`, the
 review report, the run trace, and the comparables snapshot. `atk:fix`, `atk:verify`, `atk:implement`
 and `atk:orchestrate` each read their own unfinished progress log, per `shared/progress-log.md`, and
 `atk:orchestrate` its job result files with it. `atk:run-cases` reads the run log of an earlier run
 of the same cases file, to offer the cases it deferred and to name data created with no record after
-it; where that run wrote a record, the record lists the same. Four more read the review report: a
+it; where that run wrote a record, the record lists the same. Five more read the review report: a
 second `atk:review` over the same target reads the newest one for that target, and on a pull request
 the newest `atk:review` summary posted there beside it, to carry its finding identifiers forward,
-and starts numbering at 1 and says so only when there is neither; `atk:plan --review` and `atk:qa
---review` each read the newest report for the same plan or the same cases file, whatever its date,
-for the same reason; and `atk:convention` reads the `Convention gaps` section of the reports written
+and starts numbering at 1 and says so only when there is neither; `atk:plan --review`, `atk:qa
+--review` and `atk:intake --review` each read the newest report for the same plan, the same cases file
+or the same requirement, whatever its date, for the same reason; and `atk:convention` reads the `Convention gaps` section of the reports written
 for the project, per Keeping them in step in `shared/review-checklist.md`. `atk:fix`, already
 counted, also reads a review report it is given under `--findings`, to walk its findings with their
 author. And `atk:tailor --feedback --runs` reads the run traces of one skill, to count what repeats

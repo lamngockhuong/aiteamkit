@@ -20,6 +20,11 @@
   { "query": "write requirements from this screen recording of the app the client uses today, so we can agree what to keep and what to drop", "should_trigger": true },
   { "query": "/atk:intake --observe docs/old-system/ --observe manual.pdf", "should_trigger": true },
   { "query": "/atk:intake docs/records/requirements/261227-0900-order-cancel.md --decide", "should_trigger": true },
+  { "query": "review the requirement my colleague wrote before the client approves it", "should_trigger": true },
+  { "query": "does this requirement cover everything the client asked for in the mail", "should_trigger": true },
+  { "query": "review giúp tài liệu yêu cầu này xem đã đủ ý khách hàng cần chưa", "should_trigger": true },
+  { "query": "この要件定義書をレビューして、顧客の依頼と合っているか確認して", "should_trigger": true },
+  { "query": "/atk:intake --review docs/records/requirements/261227-0900-order-cancel.md --against mail.txt", "should_trigger": true },
 
   { "query": "write the technical design for the export feature", "should_trigger": false },
   { "query": "thiết kế kỹ thuật cho tính năng export", "should_trigger": false },
@@ -38,5 +43,9 @@
   { "query": "explain this user manual of the vendor's system to me, I just need to understand it", "should_trigger": false },
   { "query": "check how the fix for ticket 812 behaves on staging", "should_trigger": false },
   { "query": "go through the approved test cases for these screens on staging", "should_trigger": false },
-  { "query": "we know what the rebuilt system must do, compare the ways to build it", "should_trigger": false }
+  { "query": "we know what the rebuilt system must do, compare the ways to build it", "should_trigger": false },
+  { "query": "review this pull request before I approve it", "should_trigger": false },
+  { "query": "review the test cases my colleague wrote for the export screen", "should_trigger": false },
+  { "query": "review this plan before I start building from it", "should_trigger": false },
+  { "query": "check whether the feature document still matches the code", "should_trigger": false }
 ]

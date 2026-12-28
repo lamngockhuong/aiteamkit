@@ -223,8 +223,18 @@ approver named, keeps or changes it. `--decide` on the written requirement recor
 come later. Material showing real people's data is read only once a named person at the client has
 agreed. The skill opens no URL: given one, it says so and asks for material instead.
 
-**Do not use when.** The requirement is already agreed and written; you want effort numbers
-(`atk:estimate`) or a technical approach (`atk:design-doc`).
+Before a requirement is approved, `--review` reads one somebody already wrote, in a file, a ticket or a
+pull request, whether the kit wrote it or not. It splits the client's request into points and checks
+that each reaches a criterion, a line out of scope or an open question: a client who asked for "export
+to CSV and send it by mail" and got a requirement for the export alone is a `BLOCKING` finding, with
+the missing words quoted. It then checks the criteria against the request, the reference documents and
+the code, and whether each can be tested. A point still waiting for a named person is listed as open,
+not as a defect. The findings go to a derived report; the requirement is not touched, and `--comment`
+posts them only after the comment was shown and accepted. `--against <source>` names the request where
+the requirement does not quote it.
+
+**Do not use when.** The requirement is already agreed and written, and nobody asked for it to be
+reviewed; you want effort numbers (`atk:estimate`) or a technical approach (`atk:design-doc`).
 
 **The habit that matters.** Criteria such as "works correctly" or "is fast" are rejected rather than
 accepted quietly. They become a number, a state, a visible result, or an open question.
@@ -690,7 +700,7 @@ a branch stacked on another unpushed branch is reviewed without its predecessor'
 **Use when.** Before approving a pull request, or when a review needs a second opinion.
 
 **Do not use when.** You want the code fixed rather than reviewed, you want the requirement itself
-questioned (`atk:intake`), or what you want read is a plan rather than a change, which is
+questioned (`atk:intake --review`), or what you want read is a plan rather than a change, which is
 `atk:plan --review`: a plan is checked against the repository it assumes, not against a diff. A cases
 file is `atk:qa --review`, which checks the cases against their sources.
 
