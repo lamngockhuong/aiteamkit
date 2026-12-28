@@ -8,7 +8,7 @@
   { "query": "この要望をユーザーストーリーに落として", "should_trigger": true },
   { "query": "this ticket says add export and nothing else, we cannot start from that", "should_trigger": true },
   { "query": "split this request into stories, with acceptance criteria and a list of what is out of scope", "should_trigger": true },
-  { "query": "what do we need to ask the stakeholder before anyone starts on this", "should_trigger": true },
+  { "query": "the ticket only says \"add export\", what do we need to ask the stakeholder before anyone starts on this", "should_trigger": true },
   { "query": "/atk:intake --interview", "should_trigger": true },
   { "query": "phân tích yêu cầu từ bản Figma này", "should_trigger": true },
   { "query": "turn this Figma flow into user stories and acceptance criteria", "should_trigger": true },

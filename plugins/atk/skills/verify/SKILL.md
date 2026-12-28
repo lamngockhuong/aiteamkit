@@ -4,12 +4,14 @@ description: >
   Confirm a change works by running the real thing: start the app the way the project starts it,
   exercise it with real requests or an app on an Android device, assert the side effect in the data
   rather than the status code, compare the screen against the design when asked, and stop after
-  three rounds with a named person rather than patching indefinitely. With `--env`, checks or
-  reproduces one ticket on a deployed development or staging environment, starting nothing and
-  changing nothing. Use when the suite is green and nobody has yet seen the feature work, before
-  handing a ticket to QA, before a release goes out, or to reproduce a reported defect on a shared
-  environment. Triggers on: "verify", "verify this works", "verify the mobile app change",
-  "reproduce this ticket on the dev environment", "check this fix on staging", "/atk:verify".
+  three rounds with a named person rather than patching indefinitely. With `--env`, reproduces one
+  ticket, or checks a developer's own fix before QA gets it, on a deployed development or staging
+  environment, starting nothing and changing nothing. Checking a fixed bug again and recording the
+  result on its issue is `atk:qa`. Use when the suite is green and nobody has yet seen the feature
+  work, before handing a ticket to QA, before a release goes out, or to reproduce a reported defect
+  on a shared environment. Triggers on: "verify", "verify this works", "verify the mobile app
+  change", "reproduce this ticket on the dev environment", "check this fix on staging",
+  "/atk:verify".
 argument-hint: "[module|paths|ticket|pr] [--env <name|url>] [--ui] [--baseline [ref|report]] [--report-only] [--out <path>]"
 ---
 

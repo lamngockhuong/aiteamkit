@@ -231,3 +231,50 @@ description. Hai case để lại làm sau. Với câu hỏi dành cho stakehold
 Thời gian tối đa của một phiên là 180 giây với `atk:intake` và 120 giây với ba skill còn lại, để phiên
 đăng nhập còn hạn trong cả trường hợp lâu nhất. Bốn lượt đo tốn khoảng 48 USD: 41 USD đọc được từ
 transcript của các phiên, còn phiên nào không để lại transcript thì tính theo mức trung bình.
+
+## Đo yêu cầu kiểm tra lại bug trên staging và câu hỏi cho stakeholder
+
+Đo ngày 2026-12-28, model sonnet, Claude Code 2.1.358, để giải quyết hai case mà mục trên để lại. Tech
+Lead đã chốt case đầu: kiểm tra lại một bug đã sửa rồi ghi kết quả vào issue là việc của
+`atk:qa --retest`, đúng như phần phạm vi của `atk:verify` vốn đã ghi.
+
+| Yêu cầu, khi chưa sửa description | Số lần chạy | Skill được chọn |
+|-----------------------------------|-------------|-----------------|
+| "kiểm tra lại bug #412 giúp mình, bản sửa đã deploy lên staging rồi, ghi kết quả vào issue" | 10 | `atk:verify` cả 10 lần |
+| "what do we need to ask the stakeholder before anyone starts on this" | 5 | không skill nào, cả 5 lần |
+| "the ticket only says "add export", what do we need to ask the stakeholder before anyone starts on this" | 5 | `atk:intake` cả 5 lần |
+
+Ở câu hỏi cho stakeholder, lỗi nằm trong chính câu thử: "this" không trỏ tới đâu. Cũng câu hỏi đó, khi
+nói rõ ticket nào, thì tới được `atk:intake` mà không phải sửa description. Case giờ đã nêu rõ ticket. Các
+case còn lại của `atk:intake` không đo lại, vì description của skill này không đổi.
+
+Với yêu cầu kiểm tra lại bug, description của `atk:verify` giờ nói rõ: trên môi trường đã deploy, skill này
+kiểm tra bản sửa của chính developer, trước khi chuyển cho QA. Bug đã sửa cần kiểm tra lại thì thuộc
+`atk:qa`, và description của `atk:qa` cũng nói skill này ghi kết quả đó vào issue. Câu tiếng Việt trên trở
+thành case phải gọi được `atk:qa`. Sau đó toàn bộ case của hai skill được đo lại, mỗi case ba lần, tổng
+cộng 300 phiên, không phiên nào quá giờ hay lỗi:
+
+| Skill | Precision | Recall | Lần chạy đúng ở case phải gọi | Lần chạy đúng ở case không được gọi |
+|-------|-----------|--------|-------------------------------|-------------------------------------|
+| `atk:qa` | 100% | 97.8% | 88 trên 90 | 72 trên 72 |
+| `atk:verify` | 100% | 88.4% | 61 trên 69 | 69 trên 69 |
+
+Yêu cầu kiểm tra lại bug #412 tới `atk:qa` trong cả chín lần, bằng tiếng Anh, tiếng Việt và tiếng Nhật.
+Recall của `atk:verify` bằng mục trên, 61 trên 69, dù các case trượt không hoàn toàn giống nhau. Năm case
+trượt ít nhất một lần, và lần trượt nào cũng là không gọi skill nào:
+
+| Skill | Case | Số lần đúng |
+|-------|------|-------------|
+| `atk:qa` | "what does a developer owe QA before moving a ticket to testing" | 1 trên 3 |
+| `atk:verify` | "test thực tế cái màn hình này giúp tôi" | 0 trên 3 |
+| `atk:verify` | "run the feature end to end and screenshot the screens at mobile and desktop width" | 0 trên 3 |
+| `atk:verify` | "confirm the job actually lands on the queue, not just that the endpoint returns 200" | 2 trên 3 |
+| `atk:verify` | "run PR 82 for real and check the feature actually works" | 2 trên 3 |
+
+Trước lần này chưa có lượt đo đủ bộ nào cho `atk:qa`, nên không biết được case trượt của skill này có phải
+do thay đổi gây ra hay không.
+
+**Thay đổi chưa commit trong repo mẫu có thể mách trước đáp án.** Lần đo đầu, yêu cầu kiểm tra lại bug tới
+`atk:qa` cả 3 lần. Lúc đó repo mẫu có một file eval của `atk:qa` đã sửa mà chưa commit, và mỗi phiên đều
+được cho biết tên các file đang thay đổi. Khi commit đúng thay đổi đó với một message trung tính, cả mười
+lần yêu cầu đều tới `atk:verify`. Vì vậy, thay đổi dở dang trong repo mẫu không được nhắc tên skill đang đo.

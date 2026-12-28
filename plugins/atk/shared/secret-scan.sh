@@ -105,9 +105,10 @@ o='--no-color --no-ext-diff --no-textconv --src-prefix=a/ --dst-prefix=b/'
 run() { "$@"; echo "#scan-git-status $?"; }
 pair() { run $g "$@" -- . $X; run $g "$@" -- $K; }
 size() { if [ -n "$rev" ]; then $g cat-file -s "$rev$1"; else wc -c < "$1"; fi; } 2>/dev/null
-odd() { pubs=$nl$($g ls-files -- '*.pub')$nl; while IFS= read -r f; do
+odd() { pubs=$nl$($g ls-files -- '*.pub'; case $rev in ''|:) ;; *) $g ls-tree -r --name-only "${rev%:}" | LC_ALL=C sed -n '/\.pub"\{0,1\}$/p' ;; esac)$nl; while IFS= read -r f; do
   case $f in *.pub) continue ;; esac
-  if case $pubs in *"$nl$f.pub$nl"*) true ;; *) [ -e "$f.pub" ] ;; esac; then printf '%s\tpub\n' "$f"
+  case $f in \"*\") k=${f%\"}.pub\" ;; *) k=$f.pub ;; esac
+  if case $pubs in *"$nl$k$nl"*) true ;; *) [ -e "$k" ] ;; esac; then printf '%s\tpub\n' "$f"
   else case $f in *.[sS][qQ][lL]|*.[cC][sS][vV]) [ "$(size "$f")" -gt 1048576 ] 2>/dev/null && printf '%s\tdump\n' "$f" ;; esac; fi
 done; }
 names() { echo "#scan-names"; "$@" -- $P; s=$?; "$@" | odd; echo "#scan-git-status $s"; }

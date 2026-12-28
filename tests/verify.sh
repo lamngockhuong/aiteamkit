@@ -596,7 +596,7 @@ g('reset', '-q', '--hard'); g('mv', '.env', 'env ' + q + 'x' + q + '.bak'); g('c
 m = scan('mask', t, 'HEAD~1..HEAD')
 assert 'renamed from .env' in m.stderr and 'ZZMVPLAIN' not in m.stdout, 'a rename to a path git quotes reached the masked diff'
 put(t, 'd.csv', ''.join('row%d,ZZDUMPROW' % i + 'x' * 1000 + chr(10) for i in range(1100))); put(t, 'keys/deploy', 'ZZKEYFILE' + chr(10))
-put(t, 'keys/deploy.pub', 'ssh-ed25519 AAAA' + chr(10)); put(t, '.gitattributes', 'conf.yml -diff' + chr(10)); put(t, 'conf.yml', hit[0] + chr(10))
+put(t, 'keys/deploy.pub', 'ssh-ed25519 AAAA' + chr(10)); put(t, 'keys/a' + q + 'b', 'ZZKEYFILE' + chr(10)); put(t, 'keys/a' + q + 'b.pub', 'ssh-ed25519 AAAA' + chr(10)); put(t, '.gitattributes', 'conf.yml -diff' + chr(10)); put(t, 'conf.yml', hit[0] + chr(10))
 g('add', '-A'); g('commit', '-qm', 'c')
 m = scan('mask', t, 'HEAD~1..HEAD')
 assert 'ZZDUMPROW' not in m.stdout and 'ZZKEYFILE' not in m.stdout and 'd.csv: ' in m.stderr and 'keys/deploy: ' in m.stderr, 'a dump or a file beside a .pub reached the masked diff'
@@ -614,6 +614,18 @@ for bad in ('r1', '../x', 'a/..', 'a/../b', '/tmp/b', 'a/b/c', 'a/', 'a b/c', '.
     assert scan('mask', t, 'HEAD~1..HEAD', '--to', bad).returncode == 2, 'mask --to took the name ' + repr(bad)
 assert scan('mask', t, 'HEAD~1..HEAD', '--to').returncode == 2 and scan('mask', t, 'HEAD~1..HEAD', 'x').returncode == 2, 'mask took a stray argument'
 assert os.listdir(os.path.join(t, '.git', 'atk')) == ['review'] and os.listdir(os.path.join(t, '.git', 'atk', 'review')) == ['r1'], 'a refused name left a directory'
+# A range whose head is not checked out, as a pull request is read by its ref: a key whose .pub only that head has stays out.
+g('branch', 'under-review'); g('checkout', '-q', '--detach', 'HEAD~1')
+m = scan('mask', t, 'HEAD...under-review')
+assert 'ZZKEYFILE' not in m.stdout and 'keys/deploy: a file beside a .pub' in m.stderr, 'a file beside a .pub reached the masked diff of a head that is not checked out'
+# The commands that read a pull request and post its review are plain ones: a headless session that allows only
+# specific commands refuses a variable, a substitution, a subshell, a chain and a redirection.
+fence, pulls = False, []
+for l in open('plugins/atk/shared/ticket-adapters.md').read().splitlines():
+    if l.startswith(chr(96) * 3): fence = l.endswith('bash')
+    elif fence and re.match('(git|gh|sh|node|[(]|[a-z]+=)', l): pulls.append(re.sub('<[a-z][^<>]*>', 'X', l.split('  #')[0]))
+assert any('worktree add' in l for l in pulls) and any('post-review.mjs' in l for l in pulls), 'the pull request commands were not found'
+for l in pulls: assert not re.search('[' + chr(36) + '();|&>]|^[a-z]+=', l), 'not a plain command in ticket-adapters.md: ' + l
 t, g = repo()
 put(t, 'a.txt', 'x' + chr(10))
 m = scan('mask', t, '--worktree')
@@ -1670,13 +1682,13 @@ for f in glob.glob('plugins/atk/skills/*/SKILL.md'):
     own = f.split('/')[3]
     for x in re.findall(r'atk:([a-z][a-z-]*[a-z])', open(f).read()):
         if x != own and x in names: mentions += 1; pairs.add((own, x))
-assert (mentions, len(pairs)) == (270, 127), 'skill-lifecycle counts moved to %d mentions, %d pairs: update both documents and this check' % (mentions, len(pairs))
-words = {'docs/flow/skill-lifecycle.md': ('two hundred and seventy times', 'a hundred and twenty-seven ordered pairs'),
-         'docs/vi/flow/skill-lifecycle.md': ('hai trăm bảy mươi lượt', 'một trăm hai mươi bảy cặp')}
+assert (mentions, len(pairs)) == (271, 127), 'skill-lifecycle counts moved to %d mentions, %d pairs: update both documents and this check' % (mentions, len(pairs))
+words = {'docs/flow/skill-lifecycle.md': ('two hundred and seventy-one times', 'a hundred and twenty-seven ordered pairs'),
+         'docs/vi/flow/skill-lifecycle.md': ('hai trăm bảy mươi mốt lượt', 'một trăm hai mươi bảy cặp')}
 for doc, phrases in words.items():
     text = ' '.join(open(doc).read().split())
     for w in phrases: assert w in text, '%s no longer says \'%s\': update it, or the words in this check' % (doc, w)
-print('OK skill-lifecycle counts, 270 mentions in 127 pairs')"
+print('OK skill-lifecycle counts, 271 mentions in 127 pairs')"
 
 # The count of files in plugins/atk/shared/ that CLAUDE.md and both system-architecture documents
 # spell out in words. Adding or removing a shared file fails here, and the fix is the three

@@ -16,6 +16,7 @@
   { "query": "record the results of today's test run, three cases failed", "should_trigger": true },
   { "query": "log the failed cases from the run as bugs", "should_trigger": true },
   { "query": "retest bug #412, the fix is deployed to staging", "should_trigger": true },
+  { "query": "kiểm tra lại bug #412 giúp mình, bản sửa đã deploy lên staging rồi, ghi kết quả vào issue", "should_trigger": true },
   { "query": "ghi kết quả test hôm nay và log bug cho các case fail", "should_trigger": true },
   { "query": "修正済みの不具合を再テストして結果を記録して", "should_trigger": true },
   { "query": "review the test cases my colleague wrote for the export screen", "should_trigger": true },
