@@ -19,7 +19,7 @@ bug #412 ... ghi kết quả vào issue" went to `atk:verify` instead of `atk:qa
 for the stakeholder reached no skill five times of five. The commands are now plain ones that ran seven of
 seven, the key is held back, and both requests reach their skill every time. Two older gaps in the same scan
 stay open, a deleted or renamed key and a large dump with a quote in its name, and are listed in section 9.
-Lam Ngoc Khuong approves the change and decides whether those two become an issue; the recommendation is yes.
+Those two are now #285. Lam Ngoc Khuong approves the change.
 
 ```
 before:  +opaque body of a key with no marker
@@ -209,9 +209,9 @@ after:   deploy_key: a file beside a .pub of the same name
   renamed with an edit, or left without its `.pub` still prints its old body in the masked diff, in every
   `mask` form. `plugins/atk/shared/secret-scan.sh:113,137` lists changed files without the deleted ones, and
   the `.pub` names of the base are never read. A key with a `BEGIN` line or long base64 lines is masked by its
-  shape. Fixing it changes which files every mode lists, so it is work of its own.
+  shape. Fixing it changes which files every mode lists, so it is work of its own. Created as #285.
 - `S4` of the review, also older: a `.sql` or `.csv` over a megabyte with a quote in its path is not
   recognised as a dump, so its rows reach the masked diff, and `staged`, `commit` and `tree` say nothing.
-  `plugins/atk/shared/secret-scan.sh:112`; the second report holds a tested fix. One issue with `S1`.
+  `plugins/atk/shared/secret-scan.sh:112`; the second report holds a tested fix. One issue with `S1`. Created as #285.
 - Lam Ngoc Khuong: is 1 run of 3 reaching `atk:qa` accepted for "what does a developer owe QA before moving a
   ticket to testing", or should it be measured once on the old description?
