@@ -148,10 +148,9 @@ share files in `references/proposal.md`, from the base the run state records for
 
 Start each job in the approved way, per `references/ways-to-run.md`, with the prompt of
 `references/job-prompt.md`, at most the stated concurrency at once. A job runs one `atk` skill, leaves
-its change in its worktree, and writes a result file; the coordinator waits for it inside its own
-turn, per Wait in `references/ways-to-run.md`, and reads that file as evidence rather than state,
-per Agents that write in `shared/host-capabilities.md`. A job ends `done`, `needs-person`, or
-`failed`:
+its change in its worktree, and writes a result file; the coordinator waits for it, per Wait in
+`references/ways-to-run.md`, and reads that file as evidence rather than state, per Agents that write
+in `shared/host-capabilities.md`. A job ends `done`, `needs-person`, or `failed`:
 
 - **`done`.** Check and commit what it left, per After a job ends in `references/worktrees.md`, and
   record the branch the commit is on. A commit that fails or is refused puts the chain under
@@ -161,8 +160,9 @@ per Agents that write in `shared/host-capabilities.md`. A job ends `done`, `need
   as Agents that write says, its recipient checked first against the people the job's skill asks: the requester, the artifact's approver from the
   profile or the front matter, and the person running the skill. A permission prompt of its CLI is
   the person's to answer where it shows, never the coordinator's, per `references/ways-to-run.md`.
-  Independent questions from several jobs go to the person in one turn; one for a person not in the
-  session parks its chain, per States in `references/proposal.md`. Under `--unattended` a gate first
+  Independent questions from several jobs go to the person in one turn, as Asking while a job
+  runs in `references/ways-to-run.md` says; one for a person not in the session parks its chain, per
+  States in `references/proposal.md`. Under `--unattended` a gate first
   goes to A gate under `--unattended` in `references/unattended.md`, which passes or parks it.
 - **`failed`.** A timeout, an agent gone, or still silent after one reminder, with neither a final state
   nor an open question in its file, per A pane at rest in `references/ways-to-run.md`, a write outside
@@ -239,25 +239,25 @@ the old run started, per `## Process management`, so nothing is left to a supers
 
 ## Process management
 
-This skill starts things that outlive a step: agents, panes, worktrees and branches. These rules are
-binding, and every step that starts or stops something follows them.
+This skill starts things that outlive a step: agents, panes, background waits, worktrees and
+branches. These rules are binding, and every step that starts or stops something follows them.
 
 **Look first.** Before starting anything, list the worktrees (`git worktree list`), the branches, and
 the agents, panes and workspaces a previous run of this skill recorded. Resume them, or stop them on
 the person's yes. Never start a duplicate.
 
 **Record everything started.** Each pane and agent by the name the coordinator gave it, each
-worktree, branch, workspace and probe directory, in the run state as it is started. A thing nobody
-wrote down is a thing nobody will stop.
+background wait by its ID, each worktree, branch, workspace and probe directory, in the run state as
+it is started. A thing nobody wrote down is a thing nobody will stop.
 
-**Stop only what this run started.** Agents first, then the panes and workspaces they ran in, each
-closed by the name recorded for it. Then each worktree whose work is committed and reviewed, or that
-the person discarded, after its result files and traces are copied out, per Removing a worktree in
-`references/worktrees.md`. A failed piece's worktree is kept and listed, with its branch and what
-stopped it. Anything else on the machine belongs to the person or another session.
+**Stop only what this run started.** Background waits still alive first, then agents, then the
+panes and workspaces they ran in, each closed by the name recorded for it. Then each worktree whose
+work is committed and reviewed, or that the person discarded, after its result files and traces are
+copied out, per Removing a worktree in `references/worktrees.md`. A failed piece's worktree is kept and listed, with its branch and
+what stopped it. Anything else on the machine belongs to the person or another session.
 
-**Confirm.** After cleanup, take the inventory again and put it in the closing message. "Cleanup
-ran" and "nothing is left" are different claims.
+**Confirm.** After cleanup, take the inventory again, with any process of a background wait still
+running, and put it in the closing message. "Cleanup ran" and "nothing is left" are different claims.
 
 ## Output
 
@@ -300,6 +300,8 @@ for `atk:git` or a person. Done is the approver's word.
       where the probe found the input not readable, a screen that was read and asked for nothing; the
       person was told in the conversation of each pane that held something back.
 - [ ] No job was recorded `failed` with an open question in its file, a timeout excepted.
+- [ ] No turn ended with a job running except as its way in `references/ways-to-run.md` allows, and no
+      wait outlived the close.
 - [ ] No artifact's state was moved by the coordinator or a job past what its skill gives it.
 - [ ] No job staged or committed; every change was committed by the coordinator through `atk:git`,
       on the branch the run state records.

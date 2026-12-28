@@ -91,6 +91,11 @@ reaches you rather than reading as a job that failed. You may type in a job's pa
 holds text, the coordinator sends nothing there, clears nothing, and tells you which pane. Where it
 cannot read an agent's input, the proposal says so, and you answer that agent's questions in its pane.
 
+While jobs run in panes you can go on talking to the coordinator, where its harness reports the end of
+a background command: the wait runs in the background, and a job that stops with a question reaches
+you without your asking. Elsewhere, and under `--unattended`, it waits inside its turn, and the
+proposal says which it will be.
+
 `--unattended` keeps building while nobody is there to answer. A gate of a short, fixed list, an
 option choice inside a draft design or plan that changes no story or criterion, the medium plan
 confirmation of a fix job, or the wait for a draft's approval one artifact deep, is passed

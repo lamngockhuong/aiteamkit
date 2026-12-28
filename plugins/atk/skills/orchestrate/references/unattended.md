@@ -240,7 +240,8 @@ A parked entry writes `continued on: none` and its reason on a `parked:` line un
   gate is asked of its owner in the session. When that person says they are no longer present, the
   gates after that go back to the procedure above. Each switch is an entry,
   `<time> mode: attended by <name>` or `<time> mode: unattended by <name>`, and the newest `mode`
-  entry is the current mode, which a later run reads.
+  entry is the current mode, which a later run reads. The wait on pane jobs follows it, per The wait in
+  `references/ways-to-run.md`: a switch to `unattended` stops a live background wait first.
 - **The log kept open.** Each provisional or parked entry adds one `<time> waiting:` entry naming the
   entry and its person, as a parked chain does. While any entry is `provisional` or `parked` and
   unanswered, the close writes one `<time> waiting:` entry per such entry and never ends the log on

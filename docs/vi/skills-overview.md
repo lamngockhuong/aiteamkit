@@ -94,6 +94,11 @@ pane vẫn đến được bạn, không bị ghi nhầm thành job hỏng. Bạ
 còn chữ, bên điều phối không gửi, không xóa gì ở đó và báo cho bạn biết là pane nào. Nếu không đọc được
 ô nhập của một agent, bản đề xuất nói rõ điều đó, và bạn trả lời câu hỏi của agent ngay trong pane của nó.
 
+Khi các job đang chạy trong pane, bạn vẫn nói chuyện được với bên điều phối, miễn là harness của nó báo
+khi một lệnh chạy nền kết thúc: lúc đó việc chờ diễn ra ở nền, và job nào dừng lại để hỏi thì câu hỏi tự
+đến với bạn, không cần bạn nhắc. Nếu harness không báo được, hoặc khi chạy với `--unattended`, bên điều
+phối chờ ngay trong lượt của mình. Bản đề xuất ghi rõ lần chạy này chờ theo cách nào.
+
 `--unattended` cho phép làm tiếp khi không có ai ngồi đó trả lời. Chỉ một danh sách gate (điểm dừng
 chờ người quyết định) ngắn và cố định được tạm cho qua: chọn phương án trong bản nháp thiết kế hoặc
 plan mà không làm thay đổi story hay tiêu chí nào; xác nhận plan cỡ vừa của một job sửa lỗi; chờ

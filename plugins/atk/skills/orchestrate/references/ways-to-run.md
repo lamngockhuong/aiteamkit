@@ -72,6 +72,14 @@ Run before the proposal, and its result goes in the proposal record.
     Any text after the mark then counts as typed.
   - *Not readable*: the mark or the whole marker was not seen, or only a colour tells the two apart,
     since a theme changes colours and no trial has covered that.
+- **The wait.** Pane jobs are waited on in the background where all three hold: the harness's live
+  tools run a command in the background and say that its end starts a turn; the multiplexer's wait is
+  a command that ends by itself, on a change of state or on a timeout; and the coordinator is an
+  interactive session, since a one-shot process ends with its turn and the notice would find nobody.
+  With one missing, or one that cannot be told, the wait stays inside the turn. So it does while the
+  current mode is `unattended`, whatever the probe found: nobody is there to talk to, and one lost
+  notice would leave the whole run standing still. The result goes in the proposal and the run state,
+  and a resume probes again.
 
 `--sequential` keeps the way and sets the concurrency to one.
 
@@ -95,29 +103,31 @@ Tried with Claude Code as the coordinator only, which the proposal says. For eac
    never goes inside a shell argument, where a `$(...)` or a backtick in a ticket would run with the
    coordinator's rights. Then wait for the state to leave idle before waiting for anything else: a wait
    called at once can return `idle` before the agent has started.
-3. **Wait, inside the turn.** Each pass reads the state of every running pane, and the result file
-   of each one at rest or gone, per A pane at rest, below, so a pane already `blocked` never waits
-   behind another's timeout, then waits on the panes still working, the multiplexer's wait re-issued
-   with a timeout that starts short and grows while no pane changes; a multiplexer whose wait takes
-   one pane at a time splits that timeout across the working panes. A pane at a gate the coordinator
-   relayed is left out of the wait, since a wait matching its state returns at once on it, and the
-   person's answer comes back in the session, unless the pane is at rest and its input is not
-   readable, below, where the answer is given in the pane. A pane at a permission prompt is answered
-   in the pane, which reaches the coordinator no other way, so it stays in the wait, with a wait
-   that matches only its leaving `blocked`, and its screen is read once it has left. A pane at rest
-   whose job waits on its own command, whose send is held back, or whose question is answered in the
-   pane, stays in too, with a wait that matches only its leaving rest, or a timer where the
-   multiplexer has none: until `check by` at the latest for the first, short for a held send, since
-   clearing an input changes no state. The coordinator ends a turn only when every running job is
-   finished or waits on a gate relayed to a person and answered in the session, and its last line
-   then says which job waits on whom; it never says it will take a job back later without a wait
-   running. The timeout stated in the proposal is counted per job and paused while its pane is
-   `blocked`, or its file is at `needs-person` with an open `stop:` line and the pane is not
-   working, apart from a pane at a permission prompt under `--unattended`, whose timeout keeps
-   counting since nobody is there to answer it. A job that reaches it, or that fails for any other
-   reason with its agent still there, has that agent stopped first, then is recorded `failed`, so
-   nothing keeps writing in a worktree whose chain has stopped. A command it started that still runs
-   is named to the person and listed at the close.
+3. **Wait**, as Waiting in the background, below, says where The wait, above, allows it, and inside
+   the turn otherwise. Each pass reads the state of every running pane, and the result file of each
+   one at rest or gone, per A pane at rest, below, so a pane already `blocked` never waits behind
+   another's timeout, then waits on the panes still working. Inside the turn the multiplexer's wait
+   is re-issued with a timeout that starts short and grows while no pane changes; a multiplexer
+   whose wait takes one pane at a time splits that timeout across the working panes. A pane at a
+   gate the coordinator relayed is left out of the wait, since a wait matching its state returns at
+   once on it, and the person's answer comes back in the session, unless the pane is at rest and its
+   input is not readable, below, where the answer is given in the pane. A pane at a permission
+   prompt is answered in the pane, which reaches the coordinator no other way, so it stays in the
+   wait, with a wait that matches only its leaving `blocked`, and its screen is read once it has
+   left. A pane at rest whose job waits on its own command, whose send is held back, or whose
+   question is answered in the pane, stays in too, with a wait that matches only its leaving rest,
+   or a timer where the multiplexer has none: until `check by`, or the job's deadline once that has
+   passed, at the latest for the first, short for a held send, since clearing an input changes no
+   state. The coordinator ends a turn only when every running job is finished, waits on a gate
+   relayed to a person and answered in the session, or is covered by a live background wait, and its
+   last line then says which job waits on whom, and whether a wait is running; it never says it will
+   take a job back later without one. The timeout stated in the proposal is counted per job and
+   paused while its pane is `blocked`, or its file is at `needs-person` with an open `stop:` line
+   and the pane is not working, apart from a pane at a permission prompt under `--unattended`, whose
+   timeout keeps counting since nobody is there to answer it. A job that reaches it, or that fails
+   for any other reason with its agent still there, has that agent stopped first, then is recorded
+   `failed`, so nothing keeps writing in a worktree whose chain has stopped. A command it started
+   that still runs is named to the person and listed at the close.
 4. **Blocked.** Read each blocked pane, from its visible screen, which is what a multiplexer can
    return while an agent is blocked, and tell a gate of the skill from a permission prompt of the
    CLI. A gate is relayed, all of them in one turn, per step 4 of `SKILL.md`; a prompt whose options
@@ -128,10 +138,41 @@ Tried with Claude Code as the coordinator only, which the proposal says. For eac
    is sent. A permission prompt is handled as Agents that write in `shared/host-capabilities.md`
    says. Under `--unattended`, a gate is not relayed first: it goes to A gate under `--unattended` in
    `references/unattended.md`, which reads the result file's `stop:` lines as that section says and
-   relays nothing while it passes a gate provisionally or parks one. Then wait again from step 3, in the same turn.
+   relays nothing while it passes a gate provisionally or parks one. Then wait again from
+   step 3, before the turn ends.
 5. **Done.** Read the result file for what the job did: a pane folds and draws its output, and what
    it shows is not what the job wrote. The screen is read for a blocked pane's prompt, and for
    nothing else, the check of The input before a send excepted.
+
+### Waiting in the background
+
+Before a turn ends with any pane that step 3 keeps in the wait, in this order:
+
+1. **Start the wait** as a background command of the harness, over every such pane, each matched as
+   step 3 says: one command over them all, or one per pane where the multiplexer waits on one at a
+   time. Its timeout is the nearest deadline or `check by` still to come of the jobs it covers, never
+   later. The timer of a held send is a wait of its own, so its short timeout ends no other. Start no
+   second wait over a pane a live one already covers for its current state. A command that holds
+   several waits stops the rest when one ends.
+2. **Record it** in the run state as `<time> wait: <its ID> | <panes> | until <HH:MM>`.
+3. **After any start, read every running pane's state and result file once more**, and act on any
+   change as a pass does. A pane that changed between the last read and the start would otherwise go
+   unseen, and one that woke, worked and came back to rest shows the same state with another file.
+4. **End the turn** as step 3 above says.
+
+The notice that a wait ended is a reason to look, not a result: make a pass of step 3 above, then
+start the next wait. When the person speaks first, answer. Before ending that turn, and after the
+conversation was compacted, ask the harness whether each recorded wait is alive, and treat one that
+ended, or cannot be told, as a notice. A resumed run trusts no recorded wait and starts its own.
+
+**Asking while a job runs.** While a background wait, or a subagent's notice, covers a job, whatever
+the coordinator asks the person goes as a message that names the job it is about, never as a dialog
+that holds the turn: no notice is seen until it closes.
+
+A wait that ended at its timeout, or because an agent it covered is gone, did its work. One that does
+not start, or ends with any other error, sends the run back to waiting inside the turn until the
+close: stop the other waits, record `<time> wait: inside the turn, <why>`, and tell the person so in
+the conversation, since they can no longer talk to the coordinator while it waits.
 
 ### A pane at rest
 
@@ -245,4 +286,4 @@ parallel. This way is not offered under `--unattended`, per Which ways may run a
 | A gate reaches the person | from the pane, through the coordinator | as a returned stop | directly |
 | A permission prompt is answered | by the person, in the pane | by the person, in the harness | by the person, in the harness |
 | Written into the run state | pane name | agent ID where the harness gives one | nothing extra |
-| Under `--unattended` | a gate goes to the lens agents first; a permission prompt's timeout keeps counting | offered on the approver's confirmation; a returned gate goes to the lens agents first | not offered |
+| Under `--unattended` | the wait stays inside the turn; a gate goes to the lens agents first; a permission prompt's timeout keeps counting | offered on the approver's confirmation; a returned gate goes to the lens agents first | not offered |
