@@ -233,11 +233,13 @@ neither holds, the last line is the newest proposal record's path.
 
 A later run offers Resume, Start fresh, Stop, or Run separately, as Taking up an unfinished log in `shared/progress-log.md` says, and
 `--resume` is how a person asks for that offer; a log whose state records `mode: unattended` is
-offered and read per `references/unattended.md`. On Resume it checks every recorded worktree, branch
-and agent, and its own `HEAD` against `branch:`, asks the person about one gone or different, deals
-with a wait still alive, per Waiting in the background in `references/ways-to-run.md`, goes on from an
-install not yet settled, per Installing dependencies in `references/worktrees.md`, reads each piece again, and re-dispatches only interrupted jobs. Start fresh first stops and removes what
-the old run started, per `## Process management`, so nothing is left to a superseded log.
+offered and read per `references/unattended.md`. On Resume it first goes on from an install not
+yet settled, before any `git` command, per Installing dependencies in `references/worktrees.md`. Then
+it checks every recorded worktree, branch and agent, and its own `HEAD` against `branch:`, asks the
+person about one gone or different, deals with a wait still alive, per Waiting in the background in
+`references/ways-to-run.md`, reads each piece again, and re-dispatches only interrupted jobs. Start
+fresh first stops and removes what the old run started, per `## Process management`, so nothing is
+left to a superseded log.
 
 ## Process management
 
@@ -252,9 +254,9 @@ the person's yes. Never start a duplicate.
 background wait and install by its ID, each worktree, branch, workspace and probe directory, in the run state as
 it is started. A thing nobody wrote down is a thing nobody will stop. A later session knows a
 background command only by its process, and takes one for a recorded command only where its command line
-fits the entry, the panes of a wait or the worktree of an install, and it started when the entry says. A process ID alone
-proves nothing, since the machine reuses them. One it cannot recognise is left alone and named to the
-person.
+fits the entry, with the panes of a wait, or for an install its working directory in that worktree,
+and it started when the entry says. A process ID alone proves nothing, since the machine reuses them.
+One it cannot recognise is left alone and named to the person.
 
 **Stop only what this run started.** Background waits and installs still alive first, then agents, then the
 panes and workspaces they ran in, each closed by the name recorded for it. Then each worktree whose

@@ -113,8 +113,8 @@ Step 1 of `SKILL.md` reads a piece's artifacts this way and no other.
     the common directory its `commondir` line resolves to, as an absolute path, since git writes
     that line relative to the directory, and the hash of its `config.worktree`, or `absent`; and,
     where `git rev-parse --git-path hooks` resolves inside that worktree, that directory's absolute
-    path, files and hashes, since a hook manager may point each worktree at a generated directory of
-    its own that git ignores, where a job's edit would show in no listing.
+    path, files and hashes, or `absent`, since a hook manager may point each worktree at a generated
+    directory of its own that git ignores, where a job's edit would show in no listing.
 
 ## Per piece
 
@@ -161,19 +161,26 @@ The installs a record approves run one at a time, before any job of that record 
 worktree is made later gets its install before its first job. Each goes through these steps, and the
 next begins only once this one is **settled**:
 
-1. **A stacked piece is asked about first** where the branch it starts from changed a dependency
-   manifest or a lockfile, read with `git diff --name-only "<run's base>...<that branch>"`: the
-   install would fetch and run what a job chose. The person is told the files and the branch.
+1. **A branch that changed what the install runs is asked about first**, whether the piece is stacked
+   on it or reuses it. Read `git diff --name-only "<run's base>...<that branch>"`: a dependency
+   manifest, a lockfile, or a file the command itself calls, such as the script it names, means the
+   install would fetch or run what somebody changed there. The person is told the files and the
+   branch. A yes already in the approved record, for that branch and those files, is the answer. A
+   script reached only through another file is not recognised, and the proposal says so.
 2. **Check before it**, step 1 of After a job ends, as for any command that runs code.
 3. **Run it** at the worktree's root, behind the turn-taking command where the record names one, with
    its input closed, so that a prompt ends it rather than hangs it. Its output, and last its exit
    code, go to `<run directory>/<piece ID>-setup.log` in the coordinator's tree.
 4. **Check after it**, whatever the exit code, as step 2 did, this worktree's listing included. What
-   git ignores in this worktree is not compared, the installed packages and a generated hooks directory
-   among it: the install writes them.
+   git ignores in this worktree is not compared, the installed packages and a generated hooks
+   directory among it: the install writes them. The guard leaves that hooks directory out of this one
+   check. Once the person has answered for what differs, the directory and this worktree's listing are
+   recorded as they now are, before any commit, whose own check would stop on them.
    - *The git configuration or a hook changed.* The guard below stops `git` in the whole repository and
      asks. The question names the install, and every job running meanwhile, as what may have done it. A
-     hook manager's first install in a clone does this, and its later ones do not. On a no, `git` stays
+     hook manager's first install in a clone does this, and its later ones do not. On a yes to a
+     changed configuration, the hooks directory of every worktree of the run is recorded anew, `absent`
+     where it does not exist, since the configuration may now point elsewhere. On a no, `git` stays
      stopped until the file is put back, which the guard confirms, and the piece waits as after a
      failed install.
    - *A file git does not ignore changed*, tracked or new, a rewritten lockfile above all. Left alone,
@@ -181,14 +188,14 @@ next begins only once this one is **settled**:
      any job of the record starts. On their word it is put back, or kept as a commit of its own through
      `atk:git --commit`.
    - *Anything else* is reported as that step 1 says.
-5. **Settle it.** Take the worktree's listing and hooks directory into the baseline, however the install
-   ended, so that no later check holds another piece's job for them. With exit code 0 and those
-   questions answered, the piece goes on. An install that failed is settled too, once step 4 has nothing
-   open: the piece's code jobs stay `waiting` and its chain is `needs-person`, with the command, its
-   exit code and the log's path. It is run again only on a person's word, with another command only on
-   the approver's. Where the chain is parked on a question of step 1 or 4, that settles it as well, the
-   question kept in the run state, but never on one about the git configuration or a hook. The other
-   pieces go on.
+5. **Settle it.** Take the worktree's listing and hooks directory into the baseline, however the
+   install ended, so that no later check holds another piece's job for them. With exit code 0 and
+   those questions answered, the piece goes on. An install that failed is settled too, once step 4 has
+   nothing open: the piece's code jobs stay `waiting` and its chain is `needs-person`, with the
+   command, its exit code and the log's path. It is run again only on a person's word, with another
+   command only on the approver's. Where the chain is parked on a question of step 1 or 4, that
+   settles it as well, the question kept in the run state, but never on one about the git
+   configuration or a hook. The other pieces go on.
 
 **While it runs**, it changes what `git` loads, so the coordinator runs no `git` command, check,
 commit or review, and starts no job. A job that ends meanwhile gets After a job ends once step 4 has
@@ -203,8 +210,8 @@ their answers sent and their timeouts kept.
 - *Where it does not*, read every running pane just before the install and just after it. One the
   harness moves to the background by itself is still running: it has ended only when its log holds an
   exit code.
-- *Its time* counts in no job's timeout. It has as long as the proposal gives a job, the wait for a
-  turn included; past that it is stopped, with what it started, and has failed.
+- *Its time* counts in no job's timeout. It has as long as item 5 of the proposal gives it, the wait
+  for a turn included; past that it is stopped, with what it started, and has failed.
 
 **The run state** holds `<time> setup: <piece ID> | <the command, masked> | running` before it starts,
 with its ID once there is one, then the same line with `settled`, or `settled, failed`; the newest is

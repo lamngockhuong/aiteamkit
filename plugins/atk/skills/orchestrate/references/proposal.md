@@ -99,8 +99,11 @@ run, and the tree is left as it is. A stop between the commit and the switch is 
      installs nothing, and the record says so. A missing or `TBD` line is a question here for whoever
      the Team section has approve the profile's commands, never a guess, and the code jobs wait for
      the answer. The approver may write another command, for this run only. In a project with a hook
-     manager, the record also says that its hooks fire in a worktree only once it is installed, so
-     commits there are asked about, per item 4.
+     manager, the record also says that its hooks may fire in a worktree only once it is installed, so
+     commits there are asked about, per item 4. An install may take as long as a job's timeout; where no
+     job has one, because every job is a subagent's, the record gives the install a time of its own. A
+     branch a piece reuses that changed what the install runs is asked about here, and the record says
+     what that check cannot recognise, per step 1 of that section.
    - **Heavy commands.** One of two lines. *A turn-taking command*: one that waits while the machine is
      busy, then runs the command given to it unchanged and returns its exit code. It comes from the
      person, in the request, in this record, or in the `## Before` section of an approved
