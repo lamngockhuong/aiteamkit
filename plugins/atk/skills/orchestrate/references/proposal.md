@@ -52,7 +52,7 @@ run, and the tree is left as it is. A stop between the commit and the switch is 
    For a way not yet probed, that its input may turn out either; the person is then told before its
    first job. Also for panes, whether the wait runs in the background, so that the person can talk to
    the coordinator while jobs run, or inside the turn, and then which condition of The wait in that
-   file is missing. Where a way is panes or subagents, the line that the person answers the CLI's
+   file is missing, or that the run is unattended. Where a way is panes or subagents, the line that the person answers the CLI's
    permission prompts directly, in the job's pane or in the harness, and refuses there a write or a
    command outside the worktree, a standing grant such as "don't ask again", and approvals turned
    off, per Agents that write in `shared/host-capabilities.md`. Where a job's agent is the command

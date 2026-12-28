@@ -76,8 +76,10 @@ Run before the proposal, and its result goes in the proposal record.
   tools run a command in the background and say that its end starts a turn; the multiplexer's wait is
   a command that ends by itself, on a change of state or on a timeout; and the coordinator is an
   interactive session, since a one-shot process ends with its turn and the notice would find nobody.
-  With one missing, or one that cannot be told, the wait stays inside the turn. The result goes in the
-  proposal and the run state, and a resume probes again.
+  With one missing, or one that cannot be told, the wait stays inside the turn. So it does while the
+  current mode is `unattended`, whatever the probe found: nobody is there to talk to, and one lost
+  notice would leave the whole run standing still. The result goes in the proposal and the run state,
+  and a resume probes again.
 
 `--sequential` keeps the way and sets the concurrency to one.
 
@@ -101,7 +103,7 @@ Tried with Claude Code as the coordinator only, which the proposal says. For eac
    never goes inside a shell argument, where a `$(...)` or a backtick in a ticket would run with the
    coordinator's rights. Then wait for the state to leave idle before waiting for anything else: a wait
    called at once can return `idle` before the agent has started.
-3. **Wait**, as Waiting in the background, below, says where the probe found that it can, and inside
+3. **Wait**, as Waiting in the background, below, says where The wait, above, allows it, and inside
    the turn otherwise. Each pass reads the state of every running pane, and the result file of each
    one at rest or gone, per A pane at rest, below, so a pane already `blocked` never waits behind
    another's timeout, then waits on the panes still working. Inside the turn the multiplexer's wait
@@ -284,4 +286,4 @@ parallel. This way is not offered under `--unattended`, per Which ways may run a
 | A gate reaches the person | from the pane, through the coordinator | as a returned stop | directly |
 | A permission prompt is answered | by the person, in the pane | by the person, in the harness | by the person, in the harness |
 | Written into the run state | pane name | agent ID where the harness gives one | nothing extra |
-| Under `--unattended` | a gate goes to the lens agents first; a permission prompt's timeout keeps counting | offered on the approver's confirmation; a returned gate goes to the lens agents first | not offered |
+| Under `--unattended` | the wait stays inside the turn; a gate goes to the lens agents first; a permission prompt's timeout keeps counting | offered on the approver's confirmation; a returned gate goes to the lens agents first | not offered |
