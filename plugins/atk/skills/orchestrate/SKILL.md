@@ -140,8 +140,9 @@ in the session now and commit what it writes, before any worktree exists; the ru
 commit that holds the profile, and the jobs held back for it go into a follow-up record, per When the
 profile is not ready in `references/proposal.md`. Then do what
 `references/worktrees.md` says once per run, and per approved piece: the worktree beside the
-repository, its base, its branch by the project's rule, the profile it needs, and its run state's
-ignore file. A piece that waits on another gets its worktree once that wait ends, per Pieces that
+repository, its base, its branch by the project's rule, the profile it needs, its run state's
+ignore file, and, for a piece with an approved code job, its dependencies, installed by the
+coordinator per Installing dependencies there. A piece that waits on another gets its worktree once that wait ends, per Pieces that
 share files in `references/proposal.md`, from the base the run state records for it.
 
 ### 4. Run the jobs
@@ -183,8 +184,8 @@ What an `atk:implement` or `atk:fix` job is given is item 2 of `references/job-p
 Once a code job's change is committed, run `atk:review "<base>...<branch>"` in its worktree, with
 `<base>` the base in the piece's entry, a sha or a branch, never `(detached)`, and
 `--out <docs root>/derived/orchestrate/<run-id>/<job-id>-review.md`, as `shared/review-fix-loop.md`
-says, all of it: Calling the review, with the plan and the requirement as intent and the cost stated
-first; What gets fixed; Disputing a finding, which goes to the Tech Lead and stops the chain; The
+says, all of it: Calling the review, with the plan and the requirement as intent, the cost stated
+first, and the record's turn-taking command, if any, put before its checks; What gets fixed; Disputing a finding, which goes to the Tech Lead and stops the chain; The
 ceiling, two rounds, and The closing read, counted in the run state so a resume resets neither. The
 findings What gets fixed selects become a fix job, per Fix jobs in `references/proposal.md`, which
 the approved record already counted; a `SHOULD FIX` finding carried forward is written in the run
@@ -234,8 +235,8 @@ A later run offers Resume, Start fresh, Stop, or Run separately, as Taking up an
 `--resume` is how a person asks for that offer; a log whose state records `mode: unattended` is
 offered and read per `references/unattended.md`. On Resume it checks every recorded worktree, branch
 and agent, and its own `HEAD` against `branch:`, asks the person about one gone or different, deals
-with a wait still alive, per Waiting in the background in `references/ways-to-run.md`, reads each piece
-again, and re-dispatches only interrupted jobs. Start fresh first stops and removes what
+with a wait still alive, per Waiting in the background in `references/ways-to-run.md`, goes on from an
+install not yet settled, per Installing dependencies in `references/worktrees.md`, reads each piece again, and re-dispatches only interrupted jobs. Start fresh first stops and removes what
 the old run started, per `## Process management`, so nothing is left to a superseded log.
 
 ## Process management
@@ -248,14 +249,14 @@ the agents, panes and workspaces a previous run of this skill recorded. Resume t
 the person's yes. Never start a duplicate.
 
 **Record everything started.** Each pane and agent by the name the coordinator gave it, each
-background wait by its ID, each worktree, branch, workspace and probe directory, in the run state as
+background wait and install by its ID, each worktree, branch, workspace and probe directory, in the run state as
 it is started. A thing nobody wrote down is a thing nobody will stop. A later session knows a
 background command only by its process, and takes one for a recorded command only where its command line
-fits the entry, the panes of a wait for one, and it started when the entry says. A process ID alone
+fits the entry, the panes of a wait or the worktree of an install, and it started when the entry says. A process ID alone
 proves nothing, since the machine reuses them. One it cannot recognise is left alone and named to the
 person.
 
-**Stop only what this run started.** Background waits still alive first, then agents, then the
+**Stop only what this run started.** Background waits and installs still alive first, then agents, then the
 panes and workspaces they ran in, each closed by the name recorded for it. Then each worktree whose
 work is committed and reviewed, or that the person discarded, after its result files and traces are
 copied out, per Removing a worktree in `references/worktrees.md`. A failed piece's worktree is kept and listed, with its branch and
@@ -295,6 +296,9 @@ for `atk:git` or a person. Done is the approver's word.
       coordinator's own records were left out.
 - [ ] A project of several repositories was refused at the proposal.
 - [ ] The proposal record was approved before any job, concurrency, timeout and job count stated first.
+- [ ] Each piece with a code job had its dependencies installed by the approved command, and settled,
+      before its first code job, or the record says that nothing is installed; and the record says whether
+      heavy commands take turns.
 - [ ] No job ran past its chain's first gating artifact without a second, approved proposal record,
       or as `provisional` within the ceilings of `references/unattended.md`.
 - [ ] Every question, approval prompt and confirmation reached the named person word for word, its

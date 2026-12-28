@@ -1362,6 +1362,50 @@ assert os.path.exists(mark), 'a rewritten commondir no longer leads a --git-dir 
 shutil.rmtree(t)
 print('OK orchestrate git premises')"
 
+# What Installing dependencies in the same file rests on, with a stand-in for a hook manager's install
+# step that points core.hooksPath at a relative, generated directory git ignores. Run in a worktree,
+# its first run changes the configuration every worktree shares and a later one in another worktree
+# leaves it byte for byte, so only the first install is asked about; a commit in a worktree fires the
+# hook only once that worktree was installed, which is why an unattended run parks its commits after
+# one; and an edit in that directory shows in no listing, which is why the baseline hashes it
+python3 -c "
+import os, shutil, subprocess, tempfile
+G, N = '.' + 'git', chr(10)
+t = tempfile.mkdtemp()
+try:
+    m, ws = os.path.join(t, 'm'), [os.path.join(t, 'w1'), os.path.join(t, 'w2')]
+    env = dict({k: v for k, v in os.environ.items() if not k.startswith('GIT_')}, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+    def run(d, *a):
+        p = subprocess.run(a, cwd=d, capture_output=True, text=True, env=env)
+        assert p.returncode == 0, '%s: %s' % (' '.join(a), p.stderr)
+        return p.stdout
+    g = lambda d, *a: run(d, 'git', *a)
+    g(t, 'init', '-q', m); g(m, 'config', 'user.email', 'p@x'); g(m, 'config', 'user.name', 'p')
+    mark = os.path.join(t, 'ran')
+    open(os.path.join(m, G + 'ignore'), 'w').write('.hooks/gen/' + N)
+    open(os.path.join(m, 'setup.sh'), 'w').write(N.join(['set -e', 'mkdir -p .hooks/gen', 'printf \'#!/bin/sh\\\\necho ran >> %s\\\\n\' > .hooks/gen/pre-commit' % mark,
+                                                          'chmod +x .hooks/gen/pre-commit', 'git config core.hooksPath .hooks/gen', '']))
+    g(m, 'add', '-A'); g(m, 'commit', '-qm', 'root')
+    for w in ws: g(m, 'worktree', 'add', '-q', w, '-b', os.path.basename(w))
+    config = lambda: open(os.path.join(m, G, 'config'), 'rb').read()
+    ran = lambda: len(open(mark).read().split()) if os.path.exists(mark) else 0
+    commit = lambda w: g(w, 'commit', '-q', '--allow-empty', '-m', 'c')
+    seen = [config()]
+    for i, w in enumerate(ws):
+        commit(w)
+        assert ran() == i, 'a commit in a worktree not yet installed fired a hook'
+        run(w, 'sh', 'setup.sh'); seen.append(config())
+        commit(w)
+        assert ran() == i + 1, 'a commit in an installed worktree fired no hook'
+    assert seen[0] != seen[1], 'the first install left the shared configuration as it was'
+    assert seen[1] == seen[2], 'a second install changed the shared configuration again'
+    status = lambda: g(ws[0], 'status', '--porcelain', '--untracked-files=all', '--ignored=matching')
+    before = status(); open(os.path.join(ws[0], '.hooks', 'gen', 'pre-commit'), 'a').write('# edited' + N)
+    assert status() == before and '.hooks/gen/pre-commit' not in before, 'an edit in the generated hooks directory shows in the listing: %s' % before
+finally:
+    shutil.rmtree(t, ignore_errors=True)
+print('OK orchestrate install premises: only the first install changes the shared git configuration, and hooks fire in a worktree once it is installed')"
+
 # Trigger evals parse. This checks the files, not the triggering: a generic eval harness reports a
 # vacuous score against an installed plugin. To actually measure one, follow
 # docs/trigger-eval-measurement.md

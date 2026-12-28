@@ -82,7 +82,9 @@ this file and there is nowhere to commit it. It costs what the excluded form abo
 
 <!-- source: <CI workflow path, or manifest path> -->
 <!-- Commands come from CI with local-unsafe flags stripped; see references/detection.md. -->
-<!-- Setup is the precondition of every cell above, not a cell of its own. -->
+<!-- Setup is the precondition of every cell above, not a cell of its own. atk:orchestrate runs it in
+     each new worktree that will hold code, once a person approves it, and asks where this line is
+     missing. -->
 
 ## Docs
 

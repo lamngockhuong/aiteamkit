@@ -99,6 +99,13 @@ khi một lệnh chạy nền kết thúc: lúc đó việc chờ diễn ra ở 
 đến với bạn, không cần bạn nhắc. Nếu harness không báo được, hoặc khi chạy với `--unattended`, bên điều
 phối chờ ngay trong lượt của mình. Bản đề xuất ghi rõ lần chạy này chờ theo cách nào.
 
+Worktree mới tạo chưa có gói nào được cài. Vì vậy, với phần việc có viết code, bên điều phối cài sẵn
+bằng lệnh `Setup` trong profile trước khi job code đầu tiên bắt đầu. Bản đề xuất ghi rõ lệnh đó, chạy cho
+những phần việc nào và có thể đụng tới gì, để bạn duyệt cùng lúc. Nếu cài xong mà cấu hình git hoặc
+lockfile bị đổi, bạn được hỏi trước khi job nào chạy; phần nào cài hỏng thì chỉ phần đó dừng. Muốn hai job
+không chạy trọn bộ test cùng lúc, bạn đưa ra một lệnh xếp lượt cho các lệnh nặng; không có thì bản đề
+xuất nói rõ là các lệnh nặng không chờ nhau.
+
 `--unattended` cho phép làm tiếp khi không có ai ngồi đó trả lời. Chỉ một danh sách gate (điểm dừng
 chờ người quyết định) ngắn và cố định được tạm cho qua: chọn phương án trong bản nháp thiết kế hoặc
 plan mà không làm thay đổi story hay tiêu chí nào; xác nhận plan cỡ vừa của một job sửa lỗi; chờ

@@ -96,6 +96,13 @@ a background command: the wait runs in the background, and a job that stops with
 you without your asking. Elsewhere, and under `--unattended`, it waits inside its turn, and the
 proposal says which it will be.
 
+A new worktree has no installed packages, so before a piece's first code job, the coordinator
+installs them with the profile's `Setup` command. The proposal shows that command, for
+which pieces, and what it may do, and you approve it with the rest. A changed git configuration or
+lockfile is brought to you before any job starts, and an install that fails stops its own piece only.
+To keep two jobs from running the whole test suite at once, give a command that makes heavy commands
+take turns; without one, the proposal says that they do not.
+
 `--unattended` keeps building while nobody is there to answer. A gate of a short, fixed list, an
 option choice inside a draft design or plan that changes no story or criterion, the medium plan
 confirmation of a fix job, or the wait for a draft's approval one artifact deep, is passed
