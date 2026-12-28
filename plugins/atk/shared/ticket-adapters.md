@@ -167,10 +167,10 @@ git fetch <base remote> <baseRefName>
 sh "<kit>/shared/secret-scan.sh" mask <base remote>/<baseRefName>...HEAD   # per shared/secret-scan.md, which says what <kit> is
 ```
 
-The head is checked out first, every time, here or in the run's own worktree below, and not only to
-open whole files: the mask reads `HEAD`, and without the checkout it masks whatever branch the
-reviewer happened to be on. That diff is not empty, so no guard catches it, and the wrong change is
-reviewed without an error. Where `<kit>` lies inside the repository under review, always use the
+The head is checked out first, every time, or named by its ref with the worktree below, and not only
+to open whole files: the mask above reads `HEAD`, and without the checkout it masks whatever branch
+the reviewer happened to be on. That diff is not empty, so no guard catches it, and the wrong change
+is reviewed without an error. Where `<kit>` lies inside the repository under review, always use the
 worktree below: a checkout would put the pull request's own copy of the scan in the place of the one
 that runs. Where the person's tree already holds that head, say that the scan that ran is the
 change's own. The base remote is the one whose URL names `baseRepository`: `origin` in a clone of
@@ -180,23 +180,29 @@ fork's own copy of the base and may be months behind. Where no remote names it, 
 
 The checkout moves the person's own working tree, and with it their branch, their uncommitted work
 and anything running from it. Where they are not already at the pull request's head with a clean
-tree, the head is read from a worktree of the run's own instead, in the run directory the mask
-writes to, so `HEAD` there is still the head under review and the person's checkout never moves:
+tree, the head is read from a ref and a worktree of the run's own instead, and the person's checkout
+never moves. Run each line as a command of its own, with the names written out: a session that allows
+only specific commands refuses a variable, a substitution, a subshell and a redirection.
 
 ```bash
-d=$(git rev-parse --path-format=absolute --git-path atk/<skill>/<run-id>) && mkdir -p "$d"   # once, in the person's tree
-git fetch <base remote> pull/<number>/head        # the head, a fork's included, into FETCH_HEAD
-git worktree add --detach "$d/head" FETCH_HEAD
-git fetch <base remote> <baseRefName> && b=$(git rev-parse FETCH_HEAD)   # the base, as a sha
-(cd "$d/head" && sh "<kit>/shared/secret-scan.sh" mask "$b"...HEAD) > "$d/diff.patch" 2> "$d/masked.txt"
-git worktree remove --force "$d/head"              # at the close, the run's own worktree and nothing else
+git fetch --no-tags <base remote> pull/<number>/head:refs/atk/<run-id>/head <baseRefName>:refs/atk/<run-id>/base   # a fork's head included
+git rev-parse refs/atk/<run-id>/head refs/atk/<run-id>/base     # the commit under review, then the base, as shas
+sh "<kit>/shared/secret-scan.sh" mask refs/atk/<run-id>/base...refs/atk/<run-id>/head --to <skill>/<run-id>
+git worktree add --detach "<run dir>/head" refs/atk/<run-id>/head
 ```
 
-`d` is computed once, in the person's tree, and reused: inside a worktree `--git-path` and
-`FETCH_HEAD` name that worktree's own copies, which the close deletes. Every file the run opens is
-read from `"$d/head"`, and every agent is pointed there; the report, the trace and `review.json` are
-written in the person's tree, never under `"$d/head"`. The base goes into `review.json` as the sha
-`b`, never as `FETCH_HEAD`. The report says which of the two the head was read from.
+`<run dir>` is the directory of the two paths the scan prints, in the person's own git directory.
+Every file the run opens is read from `<run dir>/head`, and every agent is pointed there; the report,
+the trace and `review.json` are written in the person's tree or in `<run dir>`, never under
+`<run dir>/head`. The base goes into `review.json` as the sha the second line printed, never as a ref.
+The report says which of the two the head was read from. At the close, the run removes what it made
+and nothing else:
+
+```bash
+git worktree remove --force "<run dir>/head"
+git update-ref -d refs/atk/<run-id>/head
+git update-ref -d refs/atk/<run-id>/base
+```
 
 The hunks come from that scan, never from `gh pr diff <number>`: that prints every file the pull
 request adds, a `.env` included, into the session before anything masked it, against rule 9 of
@@ -226,28 +232,26 @@ gh api -X POST repos/{owner}/{repo}/pulls/<number>/comments/<comment-id>/replies
 and the event at once, through the script the skill ships, never a payload built in the session:
 
 ```bash
-node <atk:review's skill dir>/scripts/post-review.mjs "$d/review.json"          # checks every line, sends nothing
-node <atk:review's skill dir>/scripts/post-review.mjs "$d/review.json" --post   # after the summary and the person's yes
-node <atk:review's skill dir>/scripts/post-review.mjs "$d/review.json" --post --approve   # only when the person asked to approve
+node <atk:review's skill dir>/scripts/post-review.mjs "<run dir>/review.json"          # checks every line, sends nothing
+node <atk:review's skill dir>/scripts/post-review.mjs "<run dir>/review.json" --post   # after the summary and the person's yes
+node <atk:review's skill dir>/scripts/post-review.mjs "<run dir>/review.json" --post --approve   # only when the person asked to approve
 ```
 
-`review.json` is written with the harness's file write, never through shell quoting, in the run
-directory above, and holds the repository, the pull request, the base the mask diffed against, the
-commit reviewed, the event, the count of open `BLOCKING` findings in the verified list, those kept
-off the thread included, the summary and the inline comments; the script's header gives the
-shape. Every inline line has to sit inside the pull request's diff against its base, the whole
-pull request rather than the delta a later review read, or GitHub refuses the whole review. The
-script checks that first and sends nothing while a line is outside it, naming the nearest added
-line of the same file: the finding moves to that line where it is about that line, and otherwise
-stays in the summary alone, with its `file:line` there. After posting, it reads each comment back
-and says whether it landed on its line. Under `--post` it reads the pull request's head first and
-sends nothing when it is no longer the commit reviewed, printing the head it found; the session then
-offers a review of what changed rather than posting, per `## Ticket` of `atk:review`. `APPROVE` is
-taken only under `--approve`, and never while that count is above zero or an inline comment is
-`BLOCKING`. GitHub refuses
-`REQUEST_CHANGES` on a pull request the
-poster opened; the script says so, and the person is asked whether to post it as `COMMENT`, the
-summary still counting the `BLOCKING` findings.
+`review.json` is written with the harness's file write, never through shell quoting, in `<run dir>`,
+and holds the repository, the pull request, the base the mask diffed against, the commit reviewed,
+the event, the count of open `BLOCKING` findings in the verified list, those kept off the thread
+included, the summary and the inline comments; the script's header gives the shape. Every inline
+line has to sit inside the pull request's diff against its base, the whole pull request rather than
+the delta a later review read, or GitHub refuses the whole review. The script checks that first and
+sends nothing while a line is outside it, naming the nearest added line of the same file: the
+finding moves to that line where it is about that line, and otherwise stays in the summary alone,
+with its `file:line` there. After posting, it reads each comment back and says whether it landed on
+its line. Under `--post` it reads the pull request's head first and sends nothing when it is no
+longer the commit reviewed, printing the head it found; the session then offers a review of what
+changed rather than posting, per `## Ticket` of `atk:review`. `APPROVE` is taken only under
+`--approve`, and never while that count is above zero or an inline comment is `BLOCKING`. GitHub
+refuses `REQUEST_CHANGES` on a pull request the poster opened; the script says so, and the person is
+asked whether to post it as `COMMENT`, the summary still counting the `BLOCKING` findings.
 
 `atk:verify` reads a pull request for its acceptance criteria rather than its files, so it needs a
 different line, and never the checkout above, because the application it exercises runs from the
