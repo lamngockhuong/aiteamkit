@@ -165,8 +165,8 @@ not change.
 - Round 2, `docs/derived/reviews/secret-scan-reads-one-side-261228-1312.md`, the lines fixed for `S1` and what
   they reach, all nine rounds: 0 `BLOCKING`, 2 `SHOULD FIX`, 3 `NIT`. `S1` closed. `S3`, a key moved onto a path
   already tracked, is printed as before: carried forward, git reports no rename there, section 9. `N3`: left.
-- `atk:verify`: to be asked of Lam Ngoc Khuong in the closing message; not run. This repository starts nothing, and
-  section 6 already ran the script itself.
+- `atk:verify`: Lam Ngoc Khuong was asked and answered no; not run. This repository starts nothing, and section 6
+  already ran the script itself.
 
 ## 6c. Before and after
 
@@ -206,17 +206,21 @@ Searched `secret-scan` in `plugins/`, `tests/` and `CLAUDE.md`.
 
 ## 9. Left for later
 
-- `S2` of the review, another cause and older than this change: `mask --worktree` copies the index with `cp`,
+The first three have an issue each, since each has a cause of its own; #287 is the one most worth fixing. All three
+were reproduced again before the issues were written.
+
+- #288, `S2` of the review, another cause and older than this change: `mask --worktree` copies the index with `cp`,
   which gives it a new time and defeats git's check for stale entries, so an edit of the same size made in the
-  second of the last `git add` can be left out of the diff. `plugins/atk/shared/secret-scan.sh:138`; `cp -p`
-  was tried by the review and works.
-- `S3` of the review, older than this change: a key or a file of the table moved or copied onto a path that is
+  second of the last commit is left out of the diff, 6 of 6 tries. `plugins/atk/shared/secret-scan.sh:139`;
+  with `cp -p` the edit is seen, 6 of 6.
+- #287, `S3` of the review, older than this change: a key or a file of the table moved or copied onto a path that is
   already tracked is a modification to git, so `mask` prints its new content, less any line a shape matches, and
-  `staged` says nothing. `plugins/atk/shared/secret-scan.sh:130`; comparing the blob of each modified file with
+  `staged` says nothing. `moved()` in `plugins/atk/shared/secret-scan.sh`; comparing the blob of each modified file with
   those of the unread files of the old side would catch an exact move, not tried. `shared/secret-scan.md` does
   not list this limit, and has 4 bytes left under its ceiling.
-- `N3` of the review: `/dev/null` is read as the path `ev/null`, so a repository with an unread file at exactly
-  that path has every added file held back and named. `plugins/atk/shared/secret-scan.sh:211`.
+- #289, `N3` of the review, new with this change: `/dev/null` is read as the path `ev/null`, so a diff that changes
+  an unread file at exactly that path has every added file held back and named.
+  `plugins/atk/shared/secret-scan.sh:214`.
 - `tree` cannot know a key whose `.pub` was removed in an earlier commit, since it has one side only.
 - The scan of a rename that rewrote over four fifths of the file, or of a copy edited before staging, stays a
   documented limit of `shared/secret-scan.md`, and now covers keys and dumps as it did the other rows.
