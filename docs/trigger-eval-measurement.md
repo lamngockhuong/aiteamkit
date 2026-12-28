@@ -233,3 +233,50 @@ request belongs to `atk:verify --env` or to `atk:qa --retest`.
 The timeout was 180 seconds for `atk:intake` and 120 for the other three, so that the saved login
 outlived the worst case. The four runs cost about US$48: US$41 was read from the sessions' own
 transcripts, and the sessions that left none were counted at the average.
+
+## A retest on staging and the stakeholder question, measured
+
+Run on 2026-12-28, model sonnet, Claude Code 2.1.358, to settle the two cases the section above left for
+later. The Tech Lead settled the first: checking a fixed bug again and recording it on the issue belongs
+to `atk:qa --retest`, as the scope of `atk:verify` already said.
+
+| Request, on the unchanged descriptions | Runs | Selected |
+|----------------------------------------|------|----------|
+| "kiểm tra lại bug #412 giúp mình, bản sửa đã deploy lên staging rồi, ghi kết quả vào issue" | 10 | `atk:verify` in all |
+| "what do we need to ask the stakeholder before anyone starts on this" | 5 | none in all |
+| "the ticket only says "add export", what do we need to ask the stakeholder before anyone starts on this" | 5 | `atk:intake` in all |
+
+The stakeholder question was a fault in the case: "this" pointed at nothing, and the same question with
+its ticket named reached `atk:intake` with no change to the description. The case now names the ticket.
+The other cases of `atk:intake` were not run again, since its description did not change.
+
+For the retest, the description of `atk:verify` now says that its check on a deployed environment is the
+developer's own, before QA gets the fix, and points a fixed bug checked again to `atk:qa`, whose
+description says it records that retest on the issue. The Vietnamese request became a positive case of
+`atk:qa`. Every case of both skills then ran again, three runs each, 300 sessions, none timed out or
+failed:
+
+| Skill | Precision | Recall | Positive runs reaching the skill | Negative runs kept away |
+|-------|-----------|--------|----------------------------------|-------------------------|
+| `atk:qa` | 100% | 97.8% | 88 of 90 | 72 of 72 |
+| `atk:verify` | 100% | 88.4% | 61 of 69 | 69 of 69 |
+
+The retest of bug #412 reached `atk:qa` in all nine runs, in English, Vietnamese and Japanese. The recall of
+`atk:verify` is that of the section above, 61 of 69, though not on the same cases. Five cases missed at
+least one run, all of them selecting no skill:
+
+| Skill | Case | Runs correct |
+|-------|------|--------------|
+| `atk:qa` | "what does a developer owe QA before moving a ticket to testing" | 1 of 3 |
+| `atk:verify` | "test thực tế cái màn hình này giúp tôi" | 0 of 3 |
+| `atk:verify` | "run the feature end to end and screenshot the screens at mobile and desktop width" | 0 of 3 |
+| `atk:verify` | "confirm the job actually lands on the queue, not just that the endpoint returns 200" | 2 of 3 |
+| `atk:verify` | "run PR 82 for real and check the feature actually works" | 2 of 3 |
+
+No full reading of `atk:qa` came before this one, so its one missed case cannot be called a regression or
+cleared of being one.
+
+**An uncommitted change in the seed can answer the question.** A first reading of the retest gave
+`atk:qa` in 3 runs of 3. The seed then held an edited eval file of `atk:qa`, not committed, and a session
+is shown the names of changed files. With the same edit committed under a neutral message, the request
+went to `atk:verify` ten times out of ten. Work in flight in the seed must not name a skill under test.
