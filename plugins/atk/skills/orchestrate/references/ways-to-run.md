@@ -154,7 +154,8 @@ Before a turn ends with any pane that step 3 keeps in the wait, in this order:
    later. The timer of a held send is a wait of its own, so its short timeout ends no other. Start no
    second wait over a pane a live one already covers for its current state. A command that holds
    several waits stops the rest when one ends.
-2. **Record it** in the run state as `<time> wait: <its ID> | <panes> | until <HH:MM>`.
+2. **Record it** in the run state as `<time> wait: <its ID> | <panes> | until <HH:MM>`, with
+   `| process <n>` added where its process ID can be had.
 3. **After any start, read every running pane's state and result file once more**, and act on any
    change as a pass does. A pane that changed between the last read and the start would otherwise go
    unseen, and one that woke, worked and came back to rest shows the same state with another file.
@@ -163,7 +164,12 @@ Before a turn ends with any pane that step 3 keeps in the wait, in this order:
 The notice that a wait ended is a reason to look, not a result: make a pass of step 3 above, then
 start the next wait. When the person speaks first, answer. Before ending that turn, and after the
 conversation was compacted, ask the harness whether each recorded wait is alive, and treat one that
-ended, or cannot be told, as a notice. A resumed run trusts no recorded wait and starts its own.
+ended, or cannot be told, as a notice.
+
+**A resumed run** trusts no recorded wait and starts its own. One an earlier session started may still
+run, and two would then watch one job, so before its first wait it looks for each recorded wait whose
+`until` has not passed, and stops the ones it recognises, per `## Process management` in `SKILL.md`. One
+it cannot recognise ends by itself at its `until`.
 
 **Asking while a job runs.** While a background wait, or a subagent's notice, covers a job, whatever
 the coordinator asks the person goes as a message that names the job it is about, never as a dialog
