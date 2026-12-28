@@ -69,7 +69,13 @@ built per job, since the way and the piece change them. In this order:
    `status` the skill does not make itself. An offer of one of those that the skill makes is
    declined and written to the result file as a `stop:` line of kind `offer`, for the coordinator's
    close.
-8. **The result file.** Its path, and the shape below.
+8. **Dependencies and heavy commands**, for a code job only. Where the coordinator installed: that the
+   dependencies are in place, and that the one reason to install again is a manifest the job itself
+   changed, with the approved command in the form that also updates the lockfile. Where it installed
+   nothing, that line says so. Where the record names a turn-taking command: the profile's `Setup`,
+   `Build` and whole-suite `Test` commands, each written out with it in front, to be run in that form;
+   a single test or a lint goes without it.
+9. **The result file.** Its path, and the shape below.
 
 ## The result file
 

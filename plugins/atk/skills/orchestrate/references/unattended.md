@@ -61,6 +61,19 @@ attended run. A commit the coordinator would ask about, because the repository r
 filter on `git add`, per After a job ends in `references/worktrees.md`, is not passed: it parks its
 chain, and the proposal says so beforehand.
 
+### Installs under the mode
+
+Installing dependencies in `references/worktrees.md` holds, and nothing about it is eligible. The
+installs run right after the approval, while the approver is most likely still there. One that has to
+be asked about, for what its branch changed or a file it changed, parks its chain, and one that failed
+does too. A changed git configuration or hook still stops `git` for the whole run until a person answers.
+
+An install can make the run do less. In a project with a hook manager, a worktree's commits may go
+through until the install makes its hooks fire; from then on each one parks its chain, as above. Where
+the coordinator's tree already resolves an executable hook, the proposal says so beforehand. The
+approver may accept that, or write a command for this run that skips package scripts. The proposal
+keeps the project's `Setup` and never suggests such a command itself.
+
 ## Eligibility
 
 The coordinator looks a gate up in this table. One it cannot place is not eligible.

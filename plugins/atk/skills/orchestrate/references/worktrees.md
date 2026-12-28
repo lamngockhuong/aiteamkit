@@ -84,17 +84,20 @@ Step 1 of `SKILL.md` reads a piece's artifacts this way and no other.
   records a baseline in its `progress.md`. After each of its own writes there the coordinator keeps
   that file's hash in the session and compares it before reading the baseline back, so a job that
   rewrote the baseline is caught; a resume, whose session holds no such hash, first runs the guard
-  of Before git runs in a worktree against the recorded baseline and only then takes it afresh, and
-  the proposal says a change made while no session watched is seen only where the guard looks.
+  of Before git runs in a worktree against the recorded baseline and only then, and once no install
+  is left unsettled, takes it afresh, and the proposal says a change made while no session watched is
+  seen only where the guard looks.
   Files the guard reads are hashed as it hashes them, `sha256sum` outside any repository; a
   listing's files with `git hash-object --no-filters`, as step 1 does. A write of the
   coordinator's own to a file, a copied report among them, records anew only the entries of the
   paths it wrote. A command that runs code or writes past the paths it names, a worktree's
-  creation, a commit with whatever hooks and filters it fires, an `atk:review` run, whose checks may
-  load code the jobs wrote, and an `atk:verify` run, has step 1 of After a job ends run before it and
-  after it. The entries that command itself changes, that worktree's listing and its branch tip,
-  are taken in without comparison; a difference anywhere else is reported as step 1 says before the
-  baseline takes it in. A change left uncommitted in a worktree is recorded as it was left. The
+  creation, a dependency install, a commit with whatever hooks and filters it fires, an `atk:review`
+  run, whose checks may load code the jobs wrote, and an `atk:verify` run, has step 1 of After a job
+  ends run before it and after it. The entries that command itself changes, that worktree's listing
+  and its branch tip, are taken in without comparison, an install's own worktree excepted, which
+  Installing dependencies below compares and takes in; a difference anywhere else is reported as step
+  1 says before the baseline takes it in. A change left uncommitted in a worktree is recorded as it
+  was left. The
   baseline holds:
   - for the coordinator's tree and each worktree, the listing After a job ends step 1 reads, with
     the hashes of the regular files it lists, ignored ones included and files rule 9 names left out,
@@ -108,7 +111,10 @@ Step 1 of `SKILL.md` reads a piece's artifacts this way and no other.
     or directory that does not exist is recorded as `absent`, and its appearing is a difference;
   - for each worktree, the `gitdir:` line of its `.git` file, and in the directory that line names,
     the common directory its `commondir` line resolves to, as an absolute path, since git writes
-    that line relative to the directory, and the hash of its `config.worktree`, or `absent`.
+    that line relative to the directory, and the hash of its `config.worktree`, or `absent`; and,
+    where `git rev-parse --git-path hooks` resolves inside that worktree, that directory's absolute
+    path, files and hashes, or `absent`, since a hook manager may point each worktree at a generated
+    directory of its own that git ignores, where a job's edit would show in no listing.
 
 ## Per piece
 
@@ -142,6 +148,78 @@ Step 1 of `SKILL.md` reads a piece's artifacts this way and no other.
   worktree and checked, per Path in `shared/progress-log.md`. A worktree whose check fails
   runs no job, and the run says why: the coordinator could read nothing the job reported.
 
+## Installing dependencies
+
+A new worktree holds no installed package. For each piece whose chain holds a code job, `atk:implement`
+or `atk:fix`, that the record approves, a `provisional` one included, the coordinator installs them,
+once per worktree and never through the job, whatever way the job runs. A piece that only writes
+documents gets no install, and a chain whose code job is re-confirmed later gets it then. The command
+is the one the record shows, per item 5 of `references/proposal.md`; where that says `none`, nothing
+here runs.
+
+The installs a record approves run one at a time, before any job of that record starts; a piece whose
+worktree is made later gets its install before its first job. Each goes through these steps, and the
+next begins only once this one is **settled**:
+
+1. **A branch that changed what the install runs is asked about first**, whether the piece is stacked
+   on it or reuses it. Read `git diff --name-only "<run's base>...<that branch>"`: a dependency
+   manifest, a lockfile, or a file the command itself calls, such as the script it names, means the
+   install would fetch or run what somebody changed there. The person is told the files and the
+   branch. A yes already in the approved record, for that branch and those files, is the answer. A
+   script reached only through another file is not recognised, and the proposal says so.
+2. **Check before it**, step 1 of After a job ends, as for any command that runs code.
+3. **Run it** at the worktree's root, behind the turn-taking command where the record names one, with
+   its input closed, so that a prompt ends it rather than hangs it. Its output, and last its exit
+   code, go to `<run directory>/<piece ID>-setup.log` in the coordinator's tree.
+4. **Check after it**, whatever the exit code, as step 2 did, this worktree's listing included. What
+   git ignores in this worktree is not compared, the installed packages and a generated hooks
+   directory among it: the install writes them. The guard leaves that hooks directory out of this one
+   check. Once the person has answered for what differs, the directory and this worktree's listing are
+   recorded as they now are, before any commit, whose own check would stop on them.
+   - *The git configuration or a hook changed.* The guard below stops `git` in the whole repository and
+     asks. The question names the install, and every job running meanwhile, as what may have done it. A
+     hook manager's first install in a clone does this, and its later ones do not. On a yes to a
+     changed configuration, the hooks directory of every worktree of the run is recorded anew, `absent`
+     where it does not exist, since the configuration may now point elsewhere. On a no, `git` stays
+     stopped until the file is put back, which the guard confirms, and the piece waits as after a
+     failed install.
+   - *A file git does not ignore changed*, tracked or new, a rewritten lockfile above all. Left alone,
+     it would be committed as the job's change, so the person sees its name and its masked diff before
+     any job of the record starts. On their word it is put back, or kept as a commit of its own through
+     `atk:git --commit`.
+   - *Anything else* is reported as that step 1 says.
+5. **Settle it.** Take the worktree's listing and hooks directory into the baseline, however the
+   install ended, so that no later check holds another piece's job for them. With exit code 0 and
+   those questions answered, the piece goes on. An install that failed is settled too, once step 4 has
+   nothing open: the piece's code jobs stay `waiting` and its chain is `needs-person`, with the
+   command, its exit code and the log's path. It is run again only on a person's word, with another
+   command only on the approver's. Where the chain is parked on a question of step 1 or 4, that
+   settles it as well, the question kept in the run state, but never on one about the git
+   configuration or a hook. The other pieces go on.
+
+**While it runs**, it changes what `git` loads, so the coordinator runs no `git` command, check,
+commit or review, and starts no job. A job that ends meanwhile gets After a job ends once step 4 has
+run. The rest needs no `git` and goes on: jobs already running are waited on, their gates relayed,
+their answers sent and their timeouts kept.
+
+- *Where the harness runs a command in the background*, the install is one, so a long one is not cut
+  or moved part-way. The turn may end meanwhile only where The wait in `references/ways-to-run.md`
+  allows a background wait, its condition on the multiplexer aside, and every running job is covered
+  as step 3 of Agents in panes there says. Its notice is a reason to look, as a wait's is. Otherwise
+  the turn stays open, and the passes over running panes go on.
+- *Where it does not*, read every running pane just before the install and just after it. One the
+  harness moves to the background by itself is still running: it has ended only when its log holds an
+  exit code.
+- *Its time* counts in no job's timeout. It has as long as item 5 of the proposal gives it, the wait
+  for a turn included; past that it is stopped, with what it started, and has failed.
+
+**The run state** holds `<time> setup: <piece ID> | <the command, masked> | running` before it starts,
+with its ID once there is one, then the same line with `settled`, or `settled, failed`; the newest is
+the current one. A resume goes on from one not settled as follows. With an exit code in the log, from
+step 4, against the baseline recorded before the install. With none, the install was cut short or still
+runs: one recognised as still running, per `## Process management` in `SKILL.md`, is waited on; any
+other is shown to the person, and run again only on their yes, from step 2.
+
 ## Before git runs in a worktree
 
 The guard, run before the first `git` command in any worktree of the run: after a job ends, before
@@ -154,8 +232,8 @@ equivalent, run outside any repository, never with `git`:
   worktree the run state holds no line for is not read with `git` at all, and is named to the
   person as found;
 - the `commondir` file in the directory that line names resolves to the recorded common directory;
-- that directory's `config.worktree`, and the common directory's configuration, `info/` files and
-  hooks the baseline holds, hash as recorded.
+- that directory's `config.worktree`, the hooks directory recorded for the worktree, and the common
+  directory's configuration, `info/` files and hooks the baseline holds, hash as recorded.
 
 A difference stops `git` in the repository until the person has answered, since the next command
 would load it. A changed `.git` or `commondir` is never accepted on a person's word: it fails the

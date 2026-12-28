@@ -89,7 +89,33 @@ run, and the tree is left as it is. A stop between the commit and the switch is 
    shows for a new worktree, a yes to which trusts that worktree's path for good and is listed at
    the close as a widening. Where the classifier mode is proposed, its limit as Agents that write
    in `shared/host-capabilities.md` words it, so a test the job edited runs unseen.
-5. **Decisions.** Who approved, when, and what they changed, written by that person or on their word.
+5. **Dependencies and heavy commands.** For a record that approves a code job, a `provisional` one
+   included:
+   - **Dependencies.** The exact command that installs them, the pieces it runs for, per Installing
+     dependencies in `references/worktrees.md`, and what it may do: run package scripts, use the
+     network, and write to a package cache outside the repository, with the disk and time it costs
+     where that is known. The command is the `Setup` line of the profile the run read, in the package
+     manager's frozen-lockfile form where its own help gives one and a lockfile is committed. `none`
+     installs nothing, and the record says so. A missing or `TBD` line is a question here for whoever
+     the Team section has approve the profile's commands, never a guess, and the code jobs wait for
+     the answer. The approver may write another command, for this run only. In a project with a hook
+     manager, the record also says that its hooks may fire in a worktree only once it is installed, so
+     commits there are asked about, per item 4. An install may take as long as a job's timeout; where no
+     job has one, because every job is a subagent's, the record gives the install a time of its own. A
+     branch a piece reuses that changed what the install runs is asked about here, and the record says
+     what that check cannot recognise, per step 1 of that section.
+   - **Heavy commands.** One of two lines. *A turn-taking command*: one that waits while the machine is
+     busy, then runs the command given to it unchanged and returns its exit code. It comes from the
+     person, in the request, in this record, or in the `## Before` section of an approved
+     `.atk/overrides/orchestrate.md`; the kit names none, and the profile holds none, being a fact of
+     one machine. It is run once around a command that does nothing, before the record is shown, or
+     before any job where it came with the approval; one that fails is named and not used. Jobs put it
+     before the commands item 8 of `references/job-prompt.md` names, and the coordinator before its
+     installs and the checks of its reviews. The wait for a turn counts in the job's timeout, since the
+     coordinator cannot see it, and the record says so. *Or*
+     `none: heavy commands of jobs running side by side do not take turns`, with `--concurrency 1`
+     named as the way to avoid it; code jobs still run side by side.
+6. **Decisions.** Who approved, when, and what they changed, written by that person or on their word.
 
 ## An unattended run
 
