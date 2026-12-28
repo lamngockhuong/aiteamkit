@@ -1648,6 +1648,31 @@ for doc, w in words.items():
     assert w in ' '.join(open(doc).read().split()), '%s no longer says \'%s\': update it, or the words in this check' % (doc, w)
 print('OK shared file count, 28 files named in CLAUDE.md and both system-architecture documents')"
 
+# The reminder atk:orchestrate sends a silent pane job names fields and states of the result file, whose
+# shape is in another reference; a name changed on one side asks for a line nobody reads, and fails here
+python3 -c "
+import re
+refs = 'plugins/atk/skills/orchestrate/references/'
+def fence(name, lead):
+    text = open(refs + name).read()
+    assert text.count(lead) == 1, '%s no longer says \'%s\' once: update it, or the words in this check' % (name, lead.strip())
+    return text.split(lead)[1].split('\n\x60\x60\x60\n')[1]
+shape = fence('job-prompt.md', '\n## The result file\n')
+said = fence('ways-to-run.md', '\nThe reminder is this sentence and nothing else')
+fields = {p.split(':')[0] for line in shape.splitlines() for p in line.split(' | ') if ':' in p}
+named = set()
+for before in said.split(':')[:-1]:
+    hit = [f for f in fields if (' ' + before).endswith(' ' + f)]
+    assert hit, 'the reminder in ways-to-run.md names a field the result file in job-prompt.md does not have: \'%s:\'' % before[-30:]
+    named.add(max(hit, key=len))
+want = {'state', 'stop', 'waiting on', 'check by'}
+assert named == want, 'the reminder names the fields %s, not %s: update it, or the fields in this check' % (sorted(named), sorted(want))
+states = [line for line in shape.splitlines() if line.startswith('state: ')][0][len('state: '):].split(' | ')
+sent = set(re.findall('state: ([a-z-]+)', said))
+assert sent == {'needs-person', 'done', 'failed'}, 'the reminder asks for the states %s: update it, or the states in this check' % sorted(sent)
+assert sent <= set(states), 'the reminder asks for a state the result file does not have: %s' % sorted(sent - set(states))
+print('OK orchestrate reminder names only what the result file has, %d fields and %d states' % (len(named), len(sent)))"
+
 # atk:fix --findings walks the page atk:catchup writes for a review report by its field names, its
 # front matter keys and the count of its finding fields, and records answers in the four kinds
 # atk:review reads back; a rename or a new field on one side fails here

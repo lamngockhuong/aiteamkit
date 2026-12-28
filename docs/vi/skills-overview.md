@@ -89,6 +89,11 @@ chạy từng skill. Bản chia task đã xác nhận người phụ trách cũn
 việc. `--concurrency <n>` giới hạn số phần việc chạy cùng lúc, `--sequential` chạy lần lượt từng
 job, còn `--resume` liệt kê các lần chạy dừng giữa chừng để bạn chọn một lần chạy tiếp.
 
+Trước khi hỏi, job ghi câu hỏi vào file kết quả. Nhờ vậy, một câu hỏi viết bằng văn bản thường trong
+pane vẫn đến được bạn, không bị ghi nhầm thành job hỏng. Bạn có thể gõ trong pane của job: khi ô nhập
+còn chữ, bên điều phối không gửi, không xóa gì ở đó và báo cho bạn biết là pane nào. Nếu không đọc được
+ô nhập của một agent, bản đề xuất nói rõ điều đó, và bạn trả lời câu hỏi của agent ngay trong pane của nó.
+
 `--unattended` cho phép làm tiếp khi không có ai ngồi đó trả lời. Chỉ một danh sách gate (điểm dừng
 chờ người quyết định) ngắn và cố định được tạm cho qua: chọn phương án trong bản nháp thiết kế hoặc
 plan mà không làm thay đổi story hay tiêu chí nào; xác nhận plan cỡ vừa của một job sửa lỗi; chờ

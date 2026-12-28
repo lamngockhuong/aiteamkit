@@ -47,17 +47,21 @@ built per job, since the way and the piece change them. In this order:
    diff for a change that is not empty means the diff was not masked: the job reads no diff another
    way, and ends as failed with that reason, in the shape its result file gives a failure.
 6. **Stops.** The gate rule of Agents that write in `shared/host-capabilities.md`, written out for
-   the agent, which cannot open it. In a pane the job asks in its pane and waits. As a subagent it
-   writes the question to its result file word for word, with the person the skill names, and
-   returns. Under `--unattended` only, the prompt adds three things. Every stop's `stop:` line
-   carries `recommends:`, the option the skill's own text recommends, or `none` where it recommends
+   the agent, which cannot open it. On every run, before it asks anything, the job writes one
+   `stop:` line per question to its result file, word for word, with the person the skill names, and
+   sets `state: needs-person`. Then in a pane it asks, and ends its turn or waits at its dialog; as a
+   subagent it returns. When the answer arrives, its first act, before any work, is to add
+   `| answered by: <name>` to those lines and set `state: running`: the name the answer gives, or
+   `not stated` where a person answered in the pane and gave none, never a guess. A command the job
+   starts is waited for inside its turn where it can be. Where the turn will end with one still
+   running, moved to the background by the harness for one, the job first writes its `waiting on:`
+   line, `state:` staying `running`, and its first act when it goes on is to set `waiting on: none`.
+   Under `--unattended` only, the prompt adds two things. Every stop's `stop:` line carries `recommends:`, the option the skill's own text recommends, or `none` where it recommends
    nothing, and the job never makes one up; at the medium plan confirmation of `atk:implement`, the
-   plan it has just drafted is what the skill recommends, written `recommends: yes`. A pane job writes that line to its result file before it
-   asks in its pane, so the coordinator reads the recommendation from the file on every way. And the
-   job may be continued with the provisional sentence of A gate under `--unattended` in
-   `references/unattended.md`, quoted in the prompt: it records the question as open for the person
-   named, with the `Provisional:` line the sentence gives, and continues on that option, never
-   recording it as an answer.
+   plan it has just drafted is what the skill recommends, written `recommends: yes`. And the job may be
+   continued with the provisional sentence of A gate under `--unattended` in `references/unattended.md`, quoted in the prompt: it records the question as open for the person
+   named, with the `Provisional:` line the sentence gives, sets `state: running`, and continues on that
+   option, never recording it as an answer: its `stop:` line gets no `answered by:`.
 7. **Where it ends.** At the state the skill gives its artifact, with every change left in the
    working tree: the job never runs `git add` or `git commit`, and its skill's own hand-off to
    `atk:git` is not taken. The first step of `shared/finalize-steps.md`, the reference documents a
@@ -79,20 +83,27 @@ artifact: <path and its status, or none>
 changed: <the paths it left changed in the working tree, or none>
 progress log: <the child skill's progress log path, or none>
 trace: <the child skill's run trace path, or none>
+waiting on: <the command, masked> | since: <HH:MM> | check by: <HH:MM>, or none
 stop: <kind> | for: <person> | recommends: <option or none> | <the question or prompt, word for word>
 failed: <what failed, by kind, or none>
 ```
 
-The job writes `state: running` first and its final state last. One `stop:` line per stop the job
-met, answered or not, in order. An answered stop adds `| answered by: <person>`. The `recommends:`
-field is written under `--unattended` only, and a `stop:` line without it is read as before. Every
+The job writes `state: running` first and its final state last; the last `state:` line of the file is
+the current one. One `stop:` line per stop the job met, answered or not, in order. An
+answered stop adds `| answered by: <person>`. `waiting on:` is `none`, or absent, unless a command the
+job started is still running after its turn; `check by` is when the job expects it to have ended. The
+`recommends:` field is written under `--unattended` only, and a `stop:` line without it is read as before. Every
 value goes through the mask of rule 9 before it is written.
 
 The coordinator reads it as evidence, per Agents that write: `artifact:` checked against that file's
 front matter, `changed:` against `git status` in the worktree, each `for:` against the job's Answers
 column, and a line not in this shape reported to the person as found. A file whose `job:` line names
 another job, or whose last `state:` line is missing or not one of the four states, is not read
-further: the job is `failed`, by the kind `malformed result`. A path on the `artifact:`,
-`progress log:` or `trace:` line is checked before it is read, as What is copied in
-`references/worktrees.md` checks it. A job whose agent ended with
-the file still at `running`, or with no file, is `failed`, by the kind `agent ended`.
+further: the job is `failed`, by the kind `malformed result`. A path on the `artifact:`, `progress
+log:` or `trace:` line is checked before it is read, as What is copied in `references/worktrees.md`
+checks it. A returned subagent is at a gate where its file holds an open `stop:` line, whatever the
+`state:`, and one with a `waiting on:` line is continued with the reminder once its `check by` has
+passed, where the harness can continue it; one that comes back still waiting is named to the person,
+who says whether to wait on. Any other still at `running`, or with no file, is `failed`, by the kind
+`agent ended`. The reminder, what *open* means, and a pane job in that state are in A pane at rest
+in `references/ways-to-run.md`.

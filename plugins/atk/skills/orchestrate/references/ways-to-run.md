@@ -61,6 +61,17 @@ Run before the proposal, and its result goes in the proposal record.
   removed after the probe, and its absence is part of the closing inventory. One found already there,
   left by a probe cut short, is named to the person and removed on their yes before the probe runs,
   so nothing an earlier probe left is read as this one's result.
+- **The input.** For each agent CLI of the pane way, in its probe agent's pane, whether the
+  coordinator can tell an empty input from typed text. Once the input is on the screen with its
+  prompt mark, never before, and before the agent gets its task, read it with its styling, and record
+  the mark and the style of the hint a fresh start shows. Once the agent's tasks are done and the
+  input is back with that mark, put a marker word in it without submitting it, read it again, and
+  close the pane. The result goes in the proposal and the run state, and a resume probes again:
+  - *Hints told apart*: a terminal attribute, faint for one, sets the hint off from the marker.
+  - *Text only*: the multiplexer returns plain text, the two are drawn alike, or no hint was shown.
+    Any text after the mark then counts as typed.
+  - *Not readable*: the mark or the whole marker was not seen, or only a colour tells the two apart,
+    since a theme changes colours and no trial has covered that.
 
 `--sequential` keeps the way and sets the concurrency to one.
 
@@ -76,52 +87,130 @@ Tried with Claude Code as the coordinator only, which the proposal says. For eac
    beyond that grant is allowed in advance, per Agents that write in `shared/host-capabilities.md`.
    Record the pane name in the run state before anything else. A prompt the CLI shows at start, a
    trust prompt for a new directory on Claude Code, is a permission prompt like any other.
-2. **Send.** Read the agent's state first: the line is sent only while it is idle and ready, and an
-   agent `blocked` at a prompt of its start is handed to the person per step 4 and sent its line
-   once it has left that prompt. Write the prompt of `references/job-prompt.md` to
+2. **Send.** The line is sent only after the check of The input before a send, below, and an agent
+   `blocked` at a prompt of its start is handed to the person per step 4 and sent its line once it has
+   left that prompt. Write the prompt of `references/job-prompt.md` to
    `<docs root>/derived/orchestrate/<run-id>/<job-id>-prompt.md` in the worktree, and send the agent a
    line that names that path, or the prompt through a heredoc whose delimiter is quoted. Prompt text
    never goes inside a shell argument, where a `$(...)` or a backtick in a ticket would run with the
-   coordinator's rights. Then wait
-   for the state to leave idle before waiting for anything else: a wait called at once can return
-   `idle` before the agent has started.
-3. **Wait, inside the turn.** Each pass reads the state of every running pane, so a pane already
-   `blocked` never waits behind another's timeout, then waits on the panes still working, the
-   multiplexer's wait re-issued with a timeout that starts short and grows while no pane changes; a
-   multiplexer whose wait takes one pane at a time splits that timeout across the working panes. A
-   pane at a gate the coordinator relayed is left out of the wait, since a wait matching `blocked`
-   returns at once on it, and the person's answer comes back in the session. A pane at a permission
-   prompt is answered in the pane, which reaches the coordinator no other way, so it stays in the
-   wait, with a wait that matches only its leaving `blocked`, and its screen is read once it has
-   left. The coordinator ends a turn only when every running job is finished or waits on a gate
-   relayed to a person, and its last line then says which job waits on whom; it never says it will
-   take a job back later without a wait running. The
-   timeout stated in the proposal is counted per job and paused while the job is `blocked` or
-   `needs-person`, apart from a pane at a permission prompt under `--unattended`, whose timeout keeps
-   counting since nobody is there to answer it. A job that reaches it has its agent stopped first, then is recorded `failed`, so
-   nothing keeps writing in a worktree whose chain has stopped.
+   coordinator's rights. Then wait for the state to leave idle before waiting for anything else: a wait
+   called at once can return `idle` before the agent has started.
+3. **Wait, inside the turn.** Each pass reads the state of every running pane, and the result file
+   of each one at rest or gone, per A pane at rest, below, so a pane already `blocked` never waits
+   behind another's timeout, then waits on the panes still working, the multiplexer's wait re-issued
+   with a timeout that starts short and grows while no pane changes; a multiplexer whose wait takes
+   one pane at a time splits that timeout across the working panes. A pane at a gate the coordinator
+   relayed is left out of the wait, since a wait matching its state returns at once on it, and the
+   person's answer comes back in the session, unless the pane is at rest and its input is not
+   readable, below, where the answer is given in the pane. A pane at a permission prompt is answered
+   in the pane, which reaches the coordinator no other way, so it stays in the wait, with a wait
+   that matches only its leaving `blocked`, and its screen is read once it has left. A pane at rest
+   whose job waits on its own command, whose send is held back, or whose question is answered in the
+   pane, stays in too, with a wait that matches only its leaving rest, or a timer where the
+   multiplexer has none: until `check by` at the latest for the first, short for a held send, since
+   clearing an input changes no state. The coordinator ends a turn only when every running job is
+   finished or waits on a gate relayed to a person and answered in the session, and its last line
+   then says which job waits on whom; it never says it will take a job back later without a wait
+   running. The timeout stated in the proposal is counted per job and paused while its pane is
+   `blocked`, or its file is at `needs-person` with an open `stop:` line and the pane is not
+   working, apart from a pane at a permission prompt under `--unattended`, whose timeout keeps
+   counting since nobody is there to answer it. A job that reaches it, or that fails for any other
+   reason with its agent still there, has that agent stopped first, then is recorded `failed`, so
+   nothing keeps writing in a worktree whose chain has stopped. A command it started that still runs
+   is named to the person and listed at the close.
 4. **Blocked.** Read each blocked pane, from its visible screen, which is what a multiplexer can
    return while an agent is blocked, and tell a gate of the skill from a permission prompt of the
    CLI. A gate is relayed, all of them in one turn, per step 4 of `SKILL.md`; a prompt whose options
    the pane folds or cuts short is not relayed as a choice, since the person's answer has to name an
    option the coordinator read in full, and before sending an answer the coordinator reads the
-   pane's state again: the answer goes in verbatim only while the same prompt is still open, and
-   nothing is typed into a pane that is not at a prompt. A permission prompt is handled as Agents
-   that write in `shared/host-capabilities.md` says. Under `--unattended`, a gate is not relayed
-   first: it goes to A gate under `--unattended` in `references/unattended.md`, which reads the
-   result file's `stop:` lines as that section says and relays nothing while it passes a gate
-   provisionally or parks one. Then wait again from step 3, in the same turn.
+   pane's state again: the answer goes in verbatim only while the same prompt is still open, and is
+   recorded as an answer at rest is. To a pane at no prompt, only what The input before a send lists
+   is sent. A permission prompt is handled as Agents that write in `shared/host-capabilities.md`
+   says. Under `--unattended`, a gate is not relayed first: it goes to A gate under `--unattended` in
+   `references/unattended.md`, which reads the result file's `stop:` lines as that section says and
+   relays nothing while it passes a gate provisionally or parks one. Then wait again from step 3, in the same turn.
 5. **Done.** Read the result file for what the job did: a pane folds and draws its output, and what
    it shows is not what the job wrote. The screen is read for a blocked pane's prompt, and for
-   nothing else.
+   nothing else, the check of The input before a send excepted.
+
+### A pane at rest
+
+A pane is at rest when the multiplexer reports its agent ready for input, whatever word it uses, which
+says neither that the job ended nor that no prompt is open. The agent is gone when no agent is
+reported under its name, or its pane is closed. For a job that has had its first line, what either
+means is read from its result file:
+
+| Agent | The file says | It is |
+|-------|---------------|-------|
+| at rest or gone | `done` or `failed` | ended: step 5 |
+| at rest | `needs-person`, with an open `stop:` line | a gate: relayed in the file's words, per step 4 of `SKILL.md`, or under `--unattended` taken to A gate under `--unattended` |
+| at rest | `running`, waiting on a command, `check by` not passed | still running: keep waiting |
+| at rest | anything else, no file included | one reminder |
+| gone | an open `stop:` line | a gate: once answered, or passed provisionally, the job is started again as Host subagents says for an agent that cannot be continued |
+| gone | anything else | `failed`, by the kind `agent ended`, with no reminder |
+
+A `stop:` line is **open** while neither the file nor the run state holds an answer sent to it, the run
+state holds no `continued: D<n>` for it, and its kind is not `offer`. One already relayed is not
+relayed again. A `check by` with no readable time is the job's deadline; one earlier than its `since`
+is the next day's.
+
+The reminder is this sentence and nothing else, recorded as `<time> reminded: <job>`:
+
+```
+This answers no question and approves nothing. Your turn has ended and <result file> has no final state. If you are waiting for an answer, write its stop: line and state: needs-person. If a command you started is still running, write its waiting on: line with a new check by: time. If that command has ended, set waiting on: none, read its result and go on with the job. If the job has ended, write state: done or state: failed. Do not end your turn before the file says which.
+```
+
+When the pane next comes to rest, an open `stop:` line is a gate whatever the `state:`. With none, and
+`state:` and `waiting on:` unchanged, the job is `failed`, by the kind `agent ended`. Another reminder
+is due only after one of those two lines has changed.
+
+Where the multiplexer reports the processes of a pane, no command left is a reason to look before
+`check by`, and one still running puts off `failed`, until the timeout at the latest. It proves
+nothing else, and nothing here needs it.
+
+### The input before a send
+
+A job's pane at no prompt is sent three things and nothing else: the first line, the answer to an
+open `stop:` line, or under `--unattended` the provisional sentence in its place, and the reminder. A
+line sent to a pane that only looks ready submits what a person was typing, or answers a permission
+prompt, so just before each:
+
+1. **Read the whole input**, every row of it, with its styling. It is empty only when the pane is at
+   rest; the input is on the screen with the prompt mark the probe recorded; nothing on the screen
+   asks for a choice or a confirmation; and nothing follows the mark, or, where the probe told hints
+   apart, every visible character has the recorded hint style. A script that reads it checks every
+   one of these, a screen that asks for something included.
+2. **Read it again at least 2 seconds later.** An empty input was seen for under a second with a
+   permission prompt still open. Only when both readings say empty, send at once, as a paste where
+   the multiplexer can, then Enter, and check that the pane left rest.
+3. **Anything else is not empty**, a doubt, a failed reading and a line that did not leave the input
+   included. Send nothing, clear nothing, submit nothing, and never type to find out. Tell the person
+   at once, in a message of the conversation before the next command, and once per send held back: the
+   pane, the job and what waits to be sent, without quoting the text found. A line in the run state is
+   not that message. They send it or clear it, or, where it is a hint nobody can clear, send the
+   waiting line themselves. Read again at each pass of the wait and when they say it is clear, the
+   result file with it, since a line they sent is not sent twice. A job without its first line is
+   `waiting` and its timeout has not started; an answer held back is kept in the run state, its job at
+   `needs-person`. Under `--unattended`, A send held back in `references/unattended.md` ends the wait.
+
+**Where the probe found the input not readable**, the first line is sent only while the agent is idle
+and ready and its screen, read just before, asks for no choice and no confirmation: a dialog can be
+reported as idle. A screen that does, or cannot be read, holds the first line back as 3 above says,
+the screen read again in place of the input. No answer and no reminder is sent: the person is asked
+to answer in the pane, or, where a reminder was due, to look at it while the job's timeout runs on.
+
+**An answer** is sent as a line naming who gave it and which `stop:` lines it answers, by their order
+in the file, then the answer verbatim, written as step 2 writes a prompt. The result file is read once
+more first: a line answered in the pane meanwhile is not answered twice. Each answer sent is recorded
+as `<time> answered: <job> stop <n> by <name>`.
 
 ## Host subagents
 
 Spawn one general agent per job with the prompt of `references/job-prompt.md`, working in the
 piece's worktree. A subagent cannot ask the person, so a stop comes back as its result file at
-`needs-person`. Relay it, then continue that same agent with the answer verbatim where the harness
-can continue one, `SendMessage` in Claude Code. Where it cannot, a job whose skill keeps a progress
-log, `atk:implement` or `atk:fix`, is spawned again with the answer and that log. The resume offer
+`needs-person`. Relay it, then continue that same agent with the answer, in the form An answer above
+gives, where the harness can continue one, `SendMessage` in Claude Code. Where it cannot, a job whose
+skill keeps a progress log, `atk:implement` or `atk:fix`, is spawned again with the answer and that log. The resume offer
 its skill then makes comes back as a stop of its own, relayed word for word like any other; the
 agent spawned after it is given the answer, the log, and that offer with the person's answer to it,
 both verbatim, so it meets an offer already answered rather than one the coordinator worded. A job

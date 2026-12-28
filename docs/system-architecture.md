@@ -257,7 +257,9 @@ Twenty are contracts between a named handful of skills rather than kit-wide rule
   and `plugins/atk/shared/independent-challenge.md` for the read-only agents a challenge spawns.
   Its section on agents that write is cited by `atk:orchestrate`, the one skill that runs other
   skills as jobs: the job's worktree as the boundary that is never widened, a terminal multiplexer
-  named by what it does like browser automation, a gate relayed to its person and never answered,
+  named by what it does like browser automation, a job's stop read from what the job recorded before
+  it asked, nothing sent into a pane's input that is not seen to be empty, a gate relayed to its
+  person and never answered,
   apart from the gates `atk:orchestrate --unattended` passes provisionally, on unanimous lens agents
   agreeing with the skill's own recommendation, or a fixed one for an approval wait, and kept open for that person in a decision queue,
   and every commit left to the calling skill, so the kit's first agent that edits is bound by a rule

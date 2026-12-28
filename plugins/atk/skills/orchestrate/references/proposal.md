@@ -45,13 +45,19 @@ run, and the tree is left as it is. A stop between the commit and the switch is 
 2. **The ways.** What the probe of `references/ways-to-run.md` found, the classifier cases included,
    the way offered, and any lower way the person may choose instead. Where a way is panes, the
    permission mode each pane job starts in and the read-only grant on the kit, or that the CLI has
-   none. Where a way is panes or subagents, the line that the person answers the CLI's permission
-   prompts directly, in the job's pane or in the harness, and refuses there a write or a command
-   outside the worktree, a standing grant such as "don't ask again", and approvals turned off, per
-   Agents that write in `shared/host-capabilities.md`. Where a job's agent is the command line of another provider, the
-   line that its request text, its worktree, and the profile and overrides copied into it go to that
-   provider, and that the PM of the Team section, who owns client communication, says yes to it
-   beside the record's approver, or `TBD (ask <the person running the skill>)` where none is named.
+   none; and what the probe found of its input, per The input before a send in
+   `references/ways-to-run.md`. With *text only*, that a hint the agent shows may hold a line back
+   until a person looks. With *not readable*, that a question asked at rest is answered in the pane,
+   or parked under `--unattended`, and that nobody should type in a job's pane except at a prompt.
+   For a way not yet probed, that its input may turn out either; the person is then told before its
+   first job. Where a way is panes or subagents, the line that the person answers the CLI's
+   permission prompts directly, in the job's pane or in the harness, and refuses there a write or a
+   command outside the worktree, a standing grant such as "don't ask again", and approvals turned
+   off, per Agents that write in `shared/host-capabilities.md`. Where a job's agent is the command
+   line of another provider, the line that its request text, its worktree, and the profile and
+   overrides copied into it go to that provider, and that the PM of the Team section, who owns
+   client communication, says yes to it beside the record's approver, or `TBD (ask <the person
+   running the skill>)` where none is named.
 3. **The jobs.** One row each:
 
    | Column | Holds |
@@ -67,8 +73,8 @@ run, and the tree is left as it is. A stop between the commit and the switch is 
 4. **The cost.** The concurrency, the number of jobs and of the review runs that follow code jobs,
    with the fix jobs those reviews may add, up to two per code job, per Fix jobs below, the timeout
    per job, which a subagent job does not have, per Host subagents in `references/ways-to-run.md`,
-   and the approvals the person will be asked for: every write of a job proposed
-   in a read-only mode, and on a harness that asks before writing outside the session's directory,
+   and which has to leave room for the project's longest command, since a job waiting on one is still
+   running, and the approvals the person will be asked for: every write of a job proposed in a read-only mode, and on a harness that asks before writing outside the session's directory,
    every write in a worktree beside the repository, unless the person adds that directory for the
    run. The person answering becomes the pace of such a job. Where
    `--concurrency` asked for more than the machine allows, the number the run will use, and why.
@@ -76,7 +82,8 @@ run, and the tree is left as it is. A stop between the commit and the switch is 
    rights. Where a commit would fire a hook or `git add` a filter, that they run files a job changed
    with those rights too, so each commit of a job's change is asked about, per step 3 of After a job
    ends in `references/worktrees.md`, and what the check for writes outside a worktree cannot see,
-   per the same section. That the person also answers, in each pane, the trust prompt Claude Code
+   per the same section. For panes, that a person can still type between the last reading of an
+   input and the send. That the person also answers, in each pane, the trust prompt Claude Code
    shows for a new worktree, a yes to which trusts that worktree's path for good and is listed at
    the close as a widening. Where the classifier mode is proposed, its limit as Agents that write
    in `shared/host-capabilities.md` words it, so a test the job edited runs unseen.
