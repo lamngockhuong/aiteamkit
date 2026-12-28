@@ -36,11 +36,11 @@ rule 9, a password in any URL and an npm `_auth`. A value already `<redacted: ki
 alone:
 
 - `a file rule 9 names, not read`: a file of the table below, wherever it sits and whatever the case
-  of its name. Deleting one is not a hit.
-- `renamed from <old path>` or `copied from`, with the same words: a `.env` moved to `env.bak`
+  of its name. Deleting one is a hit under `mask` alone.
+- `renamed from <old path>` or `copied from`, then why: a `.env` moved to `env.bak`
   carries the same values, so it is not read either. One made into a template the table excepts is
   read.
-- A file beside a `.pub`, and a dump over a megabyte, each in its own words and not read.
+- A file beside a `.pub`, before or after the change, or a dump over a megabyte, with why, not read.
 
 A template the table excepts is scanned like any file: a live value in one is the leak it invites. A
 template by any other name is a `.env.*` like the rest, and reading it needs the person's word.

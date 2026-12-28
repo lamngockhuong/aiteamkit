@@ -470,7 +470,8 @@ for f in sorted(glob.glob('plugins/*/agents/*.md')):
 # form without touching the index, and names each masked line by the side it was on. A rename or a
 # copy of a rule 9 file is named and left unread in every mode, a plain mv in the working tree and a
 # path git quotes included, the staged mask shows no deleted or removed value, a dump and a file
-# beside a .pub stay out of the masked diff, a file git treats as binary is named, a path holding a
+# beside a .pub stay out of the masked diff, deleted, renamed, copied or left without its .pub, and with
+# a path git quotes, a file git treats as binary is named, a path holding a
 # colon is split where it ends, and the working-tree mask works before the first commit. atk:security's
 # scripts/lib/secret-shapes.mjs, which restates this script, gives every line the labels the tree
 # mode gives it, and keeps the script's lists of files, word for word, and its rules for the files it
@@ -618,6 +619,43 @@ assert os.listdir(os.path.join(t, '.git', 'atk')) == ['review'] and os.listdir(o
 g('branch', 'under-review'); g('checkout', '-q', '--detach', 'HEAD~1')
 m = scan('mask', t, 'HEAD...under-review')
 assert 'ZZKEYFILE' not in m.stdout and 'keys/deploy: a file beside a .pub' in m.stderr, 'a file beside a .pub reached the masked diff of a head that is not checked out'
+# A key or a dump is known by either side of the diff, and by the name git quotes: each case is what the base
+# holds, what replaces it, the path to be named, and whether the modes that print no removed line name it too.
+# The ranges are read from an empty branch, so only the two ends can tell.
+key = ''.join('ZZOLDKEY%d word' % i + chr(10) for i in range(12)); edited = key.replace('KEY5', 'KEY5b'); pub = 'ssh-ed25519 AAAA' + chr(10)
+dump = ('ZZOLDDUMP' + ',' * 1000 + chr(10)) * 1100; cut = dump[:3000]
+sides = {'a key deleted with its .pub': ({'dep': key, 'dep.pub': pub}, {}, 'dep', False),
+         'a key deleted beside its .pub': ({'dep': key, 'dep.pub': pub}, {'dep.pub': pub}, 'dep', False),
+         'a key edited, its .pub removed': ({'dep': key, 'dep.pub': pub}, {'dep': edited}, 'dep', True),
+         'a key renamed and edited, its .pub left': ({'dep': key, 'dep.pub': pub}, {'other': edited, 'dep.pub': pub}, 'other: renamed from dep', True),
+         'a key renamed to a name the pathspec leaves out': ({'dep': key, 'dep.pub': pub}, {'dep.pem': key}, 'dep.pem: renamed from dep', True),
+         'a key renamed to such a name and to a third path': ({'dep': key, 'dep.pub': pub}, {'dep.pem': key, 'other': edited}, 'other: renamed or copied from dep', False),
+         'a key copied': ({'dep': key, 'dep.pub': pub}, {'dep': key, 'dep.pub': pub, 'other': key}, 'other: copied from dep', True),
+         'a dump deleted': ({'big.csv': dump}, {}, 'big.csv', False),
+         'a dump cut short': ({'big.csv': dump}, {'big.csv': cut}, 'big.csv', False),
+         'a dump renamed and edited': ({'big.csv': dump}, {'big.txt': dump + 'x' + chr(10)}, 'big.txt: renamed from big.csv', True),
+         'a dump with a quoted path': ({}, {'d' + q + '%s.CSV': dump}, q + 'd' + chr(92) + q + '%s.CSV' + q, True),
+         'a key with a quoted path, its .pub ignored': ({}, {'k' + q + 'y': key, 'k' + q + 'y.pub': pub, '.gitignore': '*.pub' + chr(10)}, q + 'k' + chr(92) + q + 'y' + q, True)}
+for name, (before, after, path, always) in sides.items():
+    t, g = repo()
+    put(t, 'keep', 'x' + chr(10))
+    for p in before: put(t, p, before[p])
+    g('add', '-A'); g('commit', '-qm', 'a'); g('branch', 'base')
+    for p in before: os.remove(os.path.join(t, p))
+    for p in after: put(t, p, after[p])
+    runs = [('--worktree', scan('mask', t, '--worktree'))]
+    g('add', '-A'); runs += [('--cached', scan('mask', t, '--cached')), ('staged', scan('staged', t))]
+    g('checkout', '-qb', 'head'); g('commit', '-qm', 'b'); runs += [('commit', scan('commit', t))]
+    g('checkout', '-q', '--orphan', 'none'); g('rm', '-qrf', '.'); runs += [(r, scan('mask', t, r)) for r in ('base...head', 'base..head')]
+    for mode, m in runs:
+        plain = mode in ('staged', 'commit')
+        named = any(l.startswith((path + ':', path + ',')) for l in (m.stdout if plain else m.stderr).splitlines())
+        assert 'ZZOLD' not in m.stdout + m.stderr, '%s: %s reached the masked diff' % (mode, name)
+        assert named == (always or not plain), '%s: %s was %snamed: %s' % (mode, name, '' if named else 'not ', m.stderr + m.stdout)
+t, g = repo()
+put(t, 'd' + q + 'x.csv', 'DB_PA' + 'SS' + e + 'ZZTREEROW' + chr(10) + dump); put(t, 'o' + q + 'x', hit[0] + chr(10)); g('add', '-A')
+r = scan('tree', t).stdout
+assert q + 'd' + chr(92) + q + 'x.csv' + q + ': a .sql or .csv over a megabyte' in r and 'd' + q + 'x.csv:1: ' not in r and 'o' + q + 'x:1: ' in r, 'tree mode missed a dump with a quoted path, or read it: ' + r
 # The commands that read a pull request and post its review are plain ones: a headless session that allows only
 # specific commands refuses a variable, a substitution, a subshell, a chain and a redirection.
 fence, pulls = False, []
