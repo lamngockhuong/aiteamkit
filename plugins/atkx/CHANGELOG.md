@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.14](https://github.com/lamngockhuong/aiteamkit/compare/atkx-v0.0.13...atkx-v0.0.14) (2026-12-30)
+
+
+### Bug Fixes
+
+* let the secret scan write the masked diff an agent reads ([#269](https://github.com/lamngockhuong/aiteamkit/issues/269)) ([8a6c614](https://github.com/lamngockhuong/aiteamkit/commit/8a6c614baed67622ac4d22a5f13955ed77858be1)), closes [#267](https://github.com/lamngockhuong/aiteamkit/issues/267)
+* start the read-only reviewer without the CLAUDE.md files ([#271](https://github.com/lamngockhuong/aiteamkit/issues/271)) ([857a8a4](https://github.com/lamngockhuong/aiteamkit/commit/857a8a4c7bf9ead9f488e11734060721cac4add1))
+
 ## [0.0.13](https://github.com/lamngockhuong/aiteamkit/compare/atkx-v0.0.12...atkx-v0.0.13) (2026-12-26)
 
 
