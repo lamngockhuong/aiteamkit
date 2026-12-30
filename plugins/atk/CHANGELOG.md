@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.1.33](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.32...atk-v0.1.33) (2026-12-30)
+
+
+### Features
+
+* install a worktree's dependencies and let heavy commands take turns in atk:orchestrate ([#282](https://github.com/lamngockhuong/aiteamkit/issues/282)) ([282bba2](https://github.com/lamngockhuong/aiteamkit/commit/282bba2cd924c55d55b3e6a7eea53f6c714505b2))
+* keep talking while jobs run, with atk:orchestrate waiting on panes in the background ([#281](https://github.com/lamngockhuong/aiteamkit/issues/281)) ([fd145ec](https://github.com/lamngockhuong/aiteamkit/commit/fd145ec4830a0c74e7c0480da8856d81dde9069f))
+* read screenshots, videos and manuals of an existing app in atk:intake ([#275](https://github.com/lamngockhuong/aiteamkit/issues/275)) ([6df6a2d](https://github.com/lamngockhuong/aiteamkit/commit/6df6a2d286ac3b7bde8480464f90051a9c4d4c67))
+* relay a pane job's plain-text question and never type over a person in atk:orchestrate ([#280](https://github.com/lamngockhuong/aiteamkit/issues/280)) ([39a6ad5](https://github.com/lamngockhuong/aiteamkit/commit/39a6ad5efd83dd33310d136b0e934a8e77bbc6de))
+* review a written requirement against the client's request in atk:intake ([#283](https://github.com/lamngockhuong/aiteamkit/issues/283)) ([94a64e4](https://github.com/lamngockhuong/aiteamkit/commit/94a64e46942653df7ec5950f8fef0fc90800e86e))
+* tell the approver if a revert is enough and who sees a failure ([#272](https://github.com/lamngockhuong/aiteamkit/issues/272)) ([af33ca1](https://github.com/lamngockhuong/aiteamkit/commit/af33ca1ffd8f73d94bfbb5f152515775b9185455))
+
+
+### Bug Fixes
+
+* keep a deleted or renamed key, and a dump with a quoted path, out of the masked diff ([#286](https://github.com/lamngockhuong/aiteamkit/issues/286)) ([04a436c](https://github.com/lamngockhuong/aiteamkit/commit/04a436c5f29e5eeb5b11c613a1cda24ba5cbc8f5))
+* keep an atk:fix job's carried-forward findings in its fix report ([#264](https://github.com/lamngockhuong/aiteamkit/issues/264)) ([ae680bd](https://github.com/lamngockhuong/aiteamkit/commit/ae680bd15a3f5ab8481522d020c22823d292a1c1)), closes [#151](https://github.com/lamngockhuong/aiteamkit/issues/151)
+* let the secret scan write the masked diff an agent reads ([#269](https://github.com/lamngockhuong/aiteamkit/issues/269)) ([8a6c614](https://github.com/lamngockhuong/aiteamkit/commit/8a6c614baed67622ac4d22a5f13955ed77858be1)), closes [#267](https://github.com/lamngockhuong/aiteamkit/issues/267)
+* read a pull request headless without leaking a key, and send a retest to atk:qa ([#284](https://github.com/lamngockhuong/aiteamkit/issues/284)) ([a18dc44](https://github.com/lamngockhuong/aiteamkit/commit/a18dc4442a95caf081a078f121a252267db7e3d4)), closes [#285](https://github.com/lamngockhuong/aiteamkit/issues/285)
+* start the read-only reviewer without the CLAUDE.md files ([#271](https://github.com/lamngockhuong/aiteamkit/issues/271)) ([857a8a4](https://github.com/lamngockhuong/aiteamkit/commit/857a8a4c7bf9ead9f488e11734060721cac4add1))
+
 ## [0.1.32](https://github.com/lamngockhuong/aiteamkit/compare/atk-v0.1.31...atk-v0.1.32) (2026-12-26)
 
 
