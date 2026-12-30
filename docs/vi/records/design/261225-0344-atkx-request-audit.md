@@ -23,10 +23,10 @@ thì rải ở nhiều component. `atkx:request-audit` là skill mới của plu
 trang gọi lúc tải, lúc để yên và lúc được dùng, lần theo từng dấu hiệu lãng phí vào code nếu có code, rồi đề
 xuất cắt, gộp, tách hay giữ. Skill chỉ đo và báo cáo, không sửa gì.
 
-Khó nhất là có được con số tin được. Danh sách request của trình duyệt dừng ở 250 mục mà không báo, mất khi
-trang tải lại, và có những request không bao giờ xuất hiện trong đó. Skill đếm theo cách không vướng giới
-hạn thứ nhất, nhận ra trường hợp thứ hai, và đối chiếu nguồn khác cho trường hợp thứ ba. Chỗ nào vẫn thiếu
-thì báo cáo ghi ngay cạnh con số.
+Khó nhất là có được con số tin được. Danh sách request của trình duyệt âm thầm dừng ở 250 mục, mất khi trang
+tải lại, và có những request không bao giờ xuất hiện trong đó. Với chuyện thứ nhất, skill dùng cách đếm không
+vướng giới hạn; với chuyện thứ hai, nó nhận ra lúc trang tải lại; với chuyện thứ ba, nó đối chiếu với một
+nguồn khác. Chỗ nào vẫn thiếu thì báo cáo ghi ngay cạnh con số.
 
 ## Yêu cầu
 
@@ -37,21 +37,21 @@ nghiệm thu:
    thời gian trả lời.
 2. **AC2.** Trang không gọi gì thì nhận câu trả lời ngắn, không có báo cáo dài. Trang chỉ gọi khi được dùng
    không bị nhầm thành loại đó.
-3. **AC3.** Có code thì mỗi dấu hiệu được lần tới code; không có thì ghi là không biết.
+3. **AC3.** Có code thì mỗi dấu hiệu được lần tới code; không có code thì ghi là không biết.
 4. **AC4.** Mỗi đề xuất là một trong bốn loại cắt, gộp, tách, giữ, kèm bằng chứng, lợi ích và đánh đổi.
 5. **AC5.** Đo hai lần trên cùng một trang cho số gần như nhau, và chỉ so sánh hai lần đo cùng điều kiện.
 6. **AC6.** Không có cookie, token, giá trị tham số, id hay nội dung trả về trong bất cứ thứ gì skill ghi ra.
 7. **AC7.** Chỉ đo app mà người dùng được phép kiểm tra, không gửi thao tác ghi khi chưa được đồng ý, và
    không sửa code.
-8. **AC8.** Số đếm biết là thiếu thì phải ghi là thiếu, và trang bị tải lại hay rời đi không bao giờ trông
-   như trang không gọi gì.
+8. **AC8.** Số đếm nào biết là thiếu thì phải ghi là thiếu, và trang bị tải lại hay rời đi không bao giờ được
+   báo như trang không gọi gì.
 
 ## Những gì đã đo trước khi quyết định
 
 Đo trên các trang mẫu chạy ở 127.0.0.1, bằng một Chromium chạy ẩn riêng, đối chiếu với log của server:
 
-- Resource Timing có đủ request do code của trang gửi, kèm lúc bắt đầu, thời lượng, dung lượng và mã trạng
-  thái. Nó thiếu method, request của worker và luồng sự kiện đang mở. Câu trả lời từ origin khác có dung
+- Resource Timing có đủ request do code của trang gửi, kèm thời điểm bắt đầu, thời lượng, dung lượng và mã
+  trạng thái. Nó thiếu method, request của worker và luồng sự kiện đang mở. Câu trả lời từ origin khác có dung
   lượng bằng 0.
 - Danh sách dừng ở 250 mục trên một trang đã nhận hơn 400 mục. Observer thì vẫn nhận tiếp, và khi được gắn
   muộn, nó được cho biết đã mất bao nhiêu mục.
@@ -75,7 +75,7 @@ nghiệm thu:
 ```mermaid
 flowchart LR
   T[1. Thống nhất mục tiêu] --> L[2. Lúc tải và để yên]
-  L --> Q{3. Im lặng?}
+  L --> Q{3. Trang không gọi gì?}
   Q -- "không nút, không lệnh gọi" --> S[Trả lời ngắn]
   Q -- "có nút hoặc lệnh gọi" --> A[4. Thao tác được yêu cầu]
   Q -- "không" --> A
@@ -95,9 +95,9 @@ flowchart LR
 | Cursor | Tài liệu của họ nói agent đọc được request của trang; chưa tìm thấy chỗ nào nói chạy được JavaScript. Nếu không chạy được thì chỉ có số đếm |
 
 Không có trình duyệt thì người dùng ghi một file HAR và `--har` đếm file đó; agent không bao giờ mở file.
-Không có cả hai thì skill dừng với một dòng. Skill gọi tên khả năng cần có, không gọi tên công cụ cung cấp,
-giống `plugins/atk/shared/host-capabilities.md`. Phiên trình duyệt là của riêng lần chạy, không bao giờ là
-trình duyệt đang đăng nhập của người dùng.
+Không có cả hai thì skill dừng với một dòng. Skill chỉ nói cần khả năng gì, không gọi tên công cụ cung cấp khả
+năng đó, giống `plugins/atk/shared/host-capabilities.md`. Phiên trình duyệt là của riêng lần chạy, không bao
+giờ là trình duyệt đang đăng nhập của người dùng.
 
 ### Script
 
@@ -108,33 +108,33 @@ trình duyệt đang đăng nhập của người dùng.
 
 ### Khi danh sách đầy
 
-Bộ đếm là một observer, vẫn nhận mục mới sau khi danh sách đầy. Nếu được gắn vào sau khi danh sách đã đầy,
-nó được trình duyệt cho biết đã mất bao nhiêu mục. Con số đó nằm trong kết quả đọc, và bảng in `UNDERCOUNT`
-cùng `at least N` cạnh số đếm. Với trình duyệt không cho biết, danh sách có 250 mục được coi là đầy. Trang đã
-tải file mà danh sách trống thì được coi là đã tự xoá danh sách. Số đếm thiếu không dùng để tính giới hạn và
-không đem so sánh.
+Bộ đếm là một observer, vẫn nhận mục mới sau khi danh sách đầy. Nếu được gắn vào sau khi danh sách đã đầy, nó
+được trình duyệt cho biết đã mất bao nhiêu mục. Con số đó nằm trong kết quả đọc, và bảng in `UNDERCOUNT` cùng
+`at least N` cạnh số đếm. Với trình duyệt không cho biết, danh sách có 250 mục được coi là đầy. Trang đã tải
+file mà danh sách trống thì được coi là đã tự xóa danh sách. Số đếm thiếu không dùng để tính giới hạn và không
+đem so sánh.
 
 ### Khi trang bị tải lại hoặc rời đi
 
-Mỗi lần đọc mang theo thời điểm trang được tải và một số thứ tự. Skill đọc trước khi rời trang. Bảng nhóm
-theo trang, liệt kê khoảng thời gian giữa hai trang là không đếm được, đánh dấu lần đo bị cắt ngang bởi một
-lần tải lại là đếm thiếu, và đánh dấu lần đọc bị thiếu. Khi gửi dạng rút gọn của bộ thu tới một trang không
-còn giữ nó, câu trả lời là "đã mất" chứ không phải một số đếm rỗng. Có trang chưa từng được đọc thì kết luận
-là không rõ.
+Mỗi lần đọc mang theo thời điểm trang được tải và một số thứ tự. Skill đọc trước khi rời trang. Bảng nhóm theo
+trang, liệt kê khoảng thời gian giữa hai trang là không đếm được, đánh dấu lần đo bị cắt ngang bởi một lần tải
+lại là đếm thiếu, và đánh dấu lần đọc bị thiếu. Khi gửi dạng rút gọn của bộ thu tới một trang không còn giữ
+nó, câu trả lời là "đã mất" chứ không phải số đếm bằng không. Nếu có trang chưa từng được đọc thì kết luận là
+không rõ.
 
-### Trang im lặng
+### Trang không gọi gì
 
-Trang chỉ gọi API khi được dùng trông y hệt trang tĩnh cho tới lúc đó. Vì vậy muốn kết luận im lặng phải đủ
-ba điều: cả lúc tải lẫn lúc để yên đều không có request, danh sách của công cụ trình duyệt cũng không có, và
-trang không có nút hay ô nhập, code không có lệnh gọi. Nếu có nút hoặc lệnh gọi, skill hỏi cần đo thao tác
-nào; không có ai để hỏi thì ghi rằng chưa đo thao tác.
+Trang chỉ gọi API khi có người dùng thì trước lúc đó trông y hệt trang tĩnh. Vì vậy, muốn kết luận trang không
+gọi gì phải có đủ ba điều: cả lúc tải lẫn lúc để yên đều không có request, danh sách của công cụ trình duyệt
+cũng không có, và trang không có nút hay ô nhập, code không có lệnh gọi. Nếu có nút hoặc lệnh gọi, skill hỏi
+cần đo thao tác nào; không có ai để hỏi thì ghi rằng chưa đo thao tác.
 
 ### Một khoảng đo cố định
 
-Agent phản hồi chậm nên chờ 30 giây dễ thành 40 giây. `--seconds` chốt lần đọc ở đúng độ dài yêu cầu dù đọc
-muộn tới đâu. Phần đến sau thuộc về lần đọc kế tiếp, hoặc về `between`, mốc không nằm trong bảng nào.
+Agent phản hồi chậm nên định chờ 30 giây dễ thành 40 giây. `--seconds` chốt khoảng đo ở đúng độ dài yêu cầu,
+dù đọc muộn tới đâu. Phần đến sau thuộc về lần đọc kế tiếp, hoặc về `between`, mốc không nằm trong bảng nào.
 
-### Ranh giới với các skill gần kề
+### Ranh giới với các skill lân cận
 
 `atk:review` đọc diff và không chạy gì. `atk:verify` kiểm tra thay đổi có hoạt động không. Skill này đếm API
 được gọi bao nhiêu lần và tốn gì. Tốc độ tải trang là việc của công cụ đo tốc độ, ngoài phạm vi bộ kit. Việc
@@ -144,8 +144,8 @@ sửa chuyển cho `atk:plan` và `atk:implement`.
 
 Nhiều request chưa chắc đã nhiều việc, nên số đếm không bao giờ được trình bày thành CPU. Chỉ profile server
 bằng công cụ dự án đã có, khi được đồng ý; không thì ghi `not measured`. Không bao giờ gộp API nhanh với API
-chậm. Không nhân số đo của hai môi trường với nhau. Mức giảm sau nhiều thay đổi không được quy cho riêng
-thay đổi nào.
+chậm. Không nhân số đo của hai môi trường với nhau. Nếu giảm được sau nhiều thay đổi thì không được quy công
+cho riêng thay đổi nào.
 
 ### Ngân sách request
 
@@ -165,8 +165,8 @@ chạy `tests/request-audit-fixtures/check.mjs` mà không cần trình duyệt.
 `trial.mjs`, chạy tay, để đối chiếu số đếm trên trình duyệt thật với log của server.
 
 - **Phát hành.** Dòng mới trong `atk:help` đi cùng `atk`, nên bản phát hành `atkx` được merge trước.
-- **Quay lui.** Xoá skill và hoàn nguyên các file trên, phát hành `atk` trước. Báo cáo đã ghi vẫn nằm yên,
-  được git bỏ qua, tới khi chủ của nó xoá.
+- **Rollback.** Xóa skill và hoàn nguyên các file trên, phát hành `atk` trước. Báo cáo đã ghi vẫn nằm yên,
+  được git bỏ qua, tới khi chủ của nó xóa.
 
 ## Giới hạn đã biết
 
@@ -181,7 +181,7 @@ chạy `tests/request-audit-fixtures/check.mjs` mà không cần trình duyệt.
 | Tiêu chí | Ở đâu |
 |----------|-------|
 | AC1, AC5 | Script; Một khoảng đo cố định; Ngân sách request |
-| AC2 | Trang im lặng |
+| AC2 | Trang không gọi gì |
 | AC3, AC4 | Đề xuất và quy tắc |
 | AC6, AC7 | Script; An toàn |
 | AC8 | Khi danh sách đầy; Khi trang bị tải lại hoặc rời đi |

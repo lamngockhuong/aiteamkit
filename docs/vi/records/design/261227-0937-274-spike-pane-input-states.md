@@ -8,41 +8,42 @@ updated: 2026-12-27
 ticket: "#274"
 ---
 
-Lam Ngoc Khuong duyệt ngày 2026-12-27, qua chỉ thị cho agent. Kèm theo là hai quyết định: quy tắc ở phần
-Khuyến nghị được đưa thẳng vào thay đổi 1 của design, có dẫn tới record này, không viết design mới thay cho
-bản đã duyệt; và OpenCode được coi là agent không đọc được ô nhập cho đến khi thử lại với một model còn hạn
-mức.
+Lam Ngoc Khuong duyệt ngày 2026-12-27, qua chỉ thị cho agent. Kèm theo là hai quyết định. Quy tắc ở phần
+Khuyến nghị được đưa thẳng vào thay đổi 1 của bản thiết kế, có dẫn tới record này, chứ không viết bản thiết kế
+mới thay cho bản đã duyệt. OpenCode được coi là agent không đọc được ô nhập, cho đến khi thử lại với một model
+còn hạn mức.
 
-# Spike: coordinator có phân biệt được ô nhập trống, chữ gõ dở và gợi ý trong pane của agent không
+# Spike: bên điều phối có phân biệt được ô nhập trống, chữ gõ dở và gợi ý trong pane của agent không
 
-Design: `docs/records/design/261227-0555-274-orchestrate-pane-job-gaps.md`; spike này là thay đổi 0 của
-design đó.
+Design: `docs/records/design/261227-0555-274-orchestrate-pane-job-gaps.md`; spike này là thay đổi 0 của bản
+thiết kế đó.
 
 ## Tóm tắt
 
-Bạn gõ "khoan đã, đừng" vào pane của một job rồi dừng lại suy nghĩ. Đúng lúc đó coordinator có một dòng cần
-gửi. Nếu đọc màn hình dạng chữ thường, chữ của bạn và một gợi ý do agent tự hiện trông giống hệt nhau. Nếu
-đọc kèm định dạng thì khác: gợi ý và chữ mẫu lúc mới mở được vẽ mờ, còn chữ gõ thì không.
+Bạn gõ "khoan đã, đừng" vào pane của một job rồi dừng lại suy nghĩ. Đúng lúc đó bên điều phối có một dòng cần
+gửi. Nếu đọc màn hình dạng chữ thường, chữ của bạn và một gợi ý do agent tự hiện trông giống hệt nhau. Nếu đọc
+kèm định dạng thì khác: gợi ý và chữ mẫu lúc mới mở được vẽ mờ, còn chữ gõ thì không.
 
 - **Phân biệt chữ gõ với gợi ý hoặc ô trống: được, trên Claude Code và Codex**, khi đọc kèm định dạng. Trong
   73 lần đọc chữ gõ, không lần nào bị nhầm thành trống.
 - **Đọc chữ thường: không được.** Cùng một câu, gõ vào hay do agent gợi ý đều cho ra màn hình y hệt.
 - **OpenCode chưa kết luận được.** Hạn mức miễn phí hết trước khi chạy xong một lượt.
-- **Ô nhập trống không chứng minh rằng không có hộp thoại nào đang mở**, trong khi design dựa vào điều đó.
-  Trên Claude Code, có khoảng 0,7 giây ô nhập trống mà hộp thoại xin quyền vẫn đang chờ. Chữ gửi vào hộp
-  thoại đã duyệt luôn lệnh trên cả hai agent, riêng Codex còn không cần Enter.
+- **Ô nhập trống không chứng minh rằng không có hộp thoại nào đang mở**, trong khi bản thiết kế lại dựa vào
+  điều đó. Trên Claude Code, có khoảng 0,7 giây ô nhập trống mà hộp thoại xin quyền vẫn đang chờ. Trên cả hai
+  agent, chữ gửi nhầm vào hộp thoại đã duyệt luôn lệnh; riêng Codex còn không cần Enter.
 
 Theo tiêu chí viết trước khi thử, câu trả lời là **chỉ với một số agent**, và phải kèm quy tắc ở phần Khuyến
 nghị. Chỉ đọc một lần xem ô nhập có trống không là chưa đủ.
 
 ## Câu hỏi
 
-Dựa vào những gì multiplexer cho đọc, coordinator có phân biệt được ô nhập trống, chữ gõ dở và gợi ý trong
+Dựa vào những gì multiplexer cho đọc, bên điều phối có phân biệt được ô nhập trống, chữ gõ dở và gợi ý trong
 pane của agent không?
 
-Có câu trả lời thì mới làm được thay đổi 1 của design, gồm điểm 1 và điểm 3. Câu trả lời cho biết nên chọn
-phương án B của điểm 3, tức đọc ô nhập và chỉ gửi khi ô trống, hay phương án A, tức chỉ xem trạng thái. Nếu
-không phân biệt được chữ gõ với gợi ý thì phương án B sẽ giữ job lại vô ích, hoặc gửi mất chữ của người dùng.
+Có câu trả lời thì mới làm được thay đổi 1 của bản thiết kế, gồm điểm 1 và điểm 3. Câu trả lời cho biết nên
+chọn phương án B của điểm 3, tức đọc ô nhập và chỉ gửi khi ô trống, hay phương án A, tức chỉ xem trạng thái.
+Nếu không phân biệt được chữ gõ với gợi ý thì phương án B sẽ giữ job lại vô ích, hoặc gửi mất chữ của người
+dùng.
 
 ## Giới hạn thời gian
 
@@ -68,7 +69,7 @@ mở. Từng trạng thái được cố ý tạo ra nên biết chắc trạng 
 Chỉ cần một lần chữ gõ bị đọc thành trống là quy tắc hỏng, vì khi đó chữ của người dùng bị gửi đi. Gợi ý bị đọc
 thành chữ gõ thì quy tắc chưa hỏng, nhưng vẫn được đếm, vì nó làm job đứng chờ vô ích.
 
-Trạng thái nào không tạo ra được thì ghi là chưa thấy, không ghi là đạt.
+Trạng thái nào không tạo ra được thì ghi là chưa thấy, chứ không ghi là đạt.
 
 ## Đã làm những gì
 
@@ -113,8 +114,8 @@ lại.
   Phải đọc cả ô nhập, không chỉ hàng đầu. *Đã xác nhận.*
 - **Theme.** Chỉ thử một theme. Chữ mờ là thuộc tính chứ không phải màu, nên đổi theme nhiều khả năng vẫn dùng
   được; màu xám của OpenCode thì có thể không. *Suy luận.*
-- **Tắt màu thì hết khác biệt.** Mở Claude Code với `NO_COLOR=1`, chữ mẫu trông y như chữ gõ. Sai theo hướng này
-  vẫn an toàn, vì chữ mẫu bị đọc thành chữ gõ. *Đã xác nhận, một lần mở.*
+- **Tắt màu thì hết khác biệt.** Mở Claude Code với `NO_COLOR=1`, chữ mẫu trông y như chữ gõ. Nhầm theo hướng
+  này thì vẫn an toàn, vì chỉ là chữ mẫu bị đọc thành chữ gõ. *Đã xác nhận, một lần mở.*
 - **Gợi ý hiện muộn, hoặc không hiện.** Khi có, nó xuất hiện khoảng 1 giây sau khi lượt kết thúc; không phải lượt
   nào cũng có. *Đã xác nhận.*
 
@@ -144,20 +145,21 @@ không phải lời bảo đảm. OpenCode không có trong bảng: 6 lần đ�
   đó. Nếu chỉ xét định dạng thì đó là ô trống, và dòng gửi vào sẽ chạy như một lệnh shell. OpenCode cũng vậy, kèm
   chữ mẫu màu xám `Run a command...`. Trên Claude Code và Codex, kiểm tra dấu nhắc có đúng là dấu thường ngày
   không thì phát hiện được.
-- **Chỉ có dấu cách** thì bị đọc thành trống. Không mất gì đáng kể.
+- **Chỉ có dấu cách** thì bị đọc thành trống. Có gửi nhầm cũng không mất gì đáng kể.
 
 ### 3. Ô nhập trống không chứng minh rằng không có hộp thoại đang mở
 
-Design viết rằng ô nhập trống trên màn hình cho thấy không có hộp thoại nào đang mở. Với Claude Code 2.1.358,
-điều đó sai.
+Bản thiết kế viết rằng ô nhập trống trên màn hình cho thấy không có hộp thoại nào đang mở. Với Claude Code
+2.1.358, điều đó sai.
 
 - **Chữ gõ dở và hộp thoại cùng nằm trên màn hình.** Khi người dùng đang gõ mà hộp thoại mở ra, cả hai cùng hiện,
   kèm dòng "Send or clear your message to answer", và multiplexer báo pane đang nghỉ chứ không báo `blocked`. *Đã
   xác nhận: một lần khi chữ được gõ trước, và 8 trên 8 lần trong một phiên khi chữ được gõ lúc hộp thoại đã mở.*
-- **Trong khoảng 0,7 giây sau khi xóa chữ đó, ô nhập trống mà hộp thoại vẫn mở.** Cả 8 lần xóa đều thấy vậy. Trong
-  6 lần có ít nhất một lần đọc thấy pane đang nghỉ, đúng điều kiện mà design coi là gửi được. Chậm nhất 1 giây
-  sau, ô nhập biến mất và pane chuyển sang `blocked`. *Đã xác nhận trong một phiên. Ở hai phiên sau, chữ gõ lúc
-  hộp thoại đang mở bị bỏ qua nên không tạo lại được khoảng này. Chưa rõ vì sao các phiên khác nhau.*
+- **Trong khoảng 0,7 giây sau khi xóa chữ đó, ô nhập trống mà hộp thoại vẫn mở.** Cả 8 lần xóa đều thấy vậy.
+  Trong 6 lần có ít nhất một lần đọc thấy pane đang nghỉ, đúng điều kiện mà bản thiết kế coi là gửi được. Chậm
+  nhất 1 giây sau, ô nhập biến mất và pane chuyển sang `blocked`. *Đã xác nhận trong một phiên. Ở hai phiên
+  sau, chữ gõ lúc hộp thoại đang mở bị bỏ qua nên không tạo lại được khoảng này. Chưa rõ vì sao các phiên khác
+  nhau.*
 - **Hộp thoại lúc khởi động cũng có thể bị báo là đang nghỉ.** Hộp thoại xem lại hook của Codex được báo là `idle`.
   Lúc đó trên màn hình không có ô nhập, nên bước đọc ô nhập vẫn chặn được việc gửi. *Đã xác nhận, một lần.*
 
@@ -172,7 +174,7 @@ Các lệnh này chỉ tạo file trống trong thư mục tạm.
 
 ### 4. Cách thử của điểm 3
 
-Theo design, lần thử đọc ô nhập trống, đặt một từ đánh dấu mà không gửi, đọc lại rồi so sánh.
+Theo bản thiết kế, lần thử đọc ô nhập trống, đặt một từ đánh dấu mà không gửi, đọc lại rồi so sánh.
 
 - **Chưa đủ.** Trên cả ba agent hai lần đọc đều khác nhau, nên lần thử vẫn đạt ngay cả khi đọc dạng chữ thường,
   rồi sau đó mọi gợi ý đều bị coi là chữ gõ (25 trên 25 lần với Claude Code).
@@ -189,8 +191,8 @@ Theo design, lần thử đọc ô nhập trống, đặt một từ đánh dấ
 
 - **Phím vim nuốt mất chữ đầu.** Khi ô nhập ở chế độ NORMAL, `Answer to stop 1` gửi bằng phím thô chỉ còn
   `nswer to stop 1`. Gửi theo kiểu dán (bracketed paste) thì đến đủ, 1 trên 1 lần.
-- **Lượt hỏng có thể trả lại dòng đã gửi.** OpenCode hết hạn mức thì hiện lại đúng dòng coordinator vừa gửi trong ô
-  nhập. Dòng đó bị đọc thành chữ gõ, và người dùng bị hỏi về một câu không phải của mình.
+- **Lượt hỏng có thể trả lại dòng đã gửi.** OpenCode hết hạn mức thì hiện lại đúng dòng bên điều phối vừa gửi
+  trong ô nhập. Dòng đó bị đọc thành chữ gõ, và người dùng bị hỏi về một câu không phải của mình.
 
 ## Khuyến nghị
 
@@ -213,18 +215,19 @@ loại phương án A. Quy tắc dưới đây viết cho mọi multiplexer và 
 **Khi không chắc, đọc thành chữ gõ.** Nghi ngờ nhầm thì mất thời gian chờ và một câu hỏi cho người dùng. Nhầm theo
 hướng kia thì gửi mất chữ của họ, hoặc duyệt một lệnh.
 
-Con số 2 giây lấy từ khoảng trống ở kết quả 3, khoảng này đều hết trong vòng 1 giây ở cả 8 lần xóa. Đọc lần hai bắt
-được nó là **suy luận**, chưa thử được, vì khoảng đó không xuất hiện lại khi chạy quy tắc. Trong lần chạy ấy, quy
-tắc nhận đúng ô thật sự trống 5 trên 5 lần, và từ chối chữ gõ cùng chế độ shell 3 trên 3 lần.
+Con số 2 giây lấy từ khoảng trống ở kết quả 3, khoảng này đều hết trong vòng 1 giây ở cả 8 lần xóa. Đọc lần
+hai thì bắt được khoảng này chỉ là **suy luận**, chưa thử được, vì nó không xuất hiện lại khi chạy quy tắc.
+Trong lần chạy ấy, quy tắc nhận đúng ô thật sự trống 5 trên 5 lần, và từ chối chữ gõ cùng chế độ shell 3 trên
+3 lần.
 
-**Chỗ khác với các tài liệu đã duyệt.** Cả hai đều không bị sửa.
+**Những chỗ khác với các tài liệu đã duyệt.** Cả hai tài liệu đều được giữ nguyên.
 
 | Tài liệu | Viết | Thực tế thấy |
 |----------|------|--------------|
-| Design, điểm 1, đoạn về quy tắc gõ | Ô nhập trống trên màn hình cho thấy không có hộp thoại nào đang mở | Không đúng trên Claude Code. Cần đọc hai lần và xem có hộp thoại không |
-| Design, điểm 1, cùng đoạn | Một dòng gửi kèm Enter sẽ trả lời hộp thoại | Trên Codex chỉ cần một chữ cái, không cần Enter |
-| Design, điểm 3, đoạn về trường hợp không đọc được | Lần thử so sánh hai lần đọc | Phải so sánh theo định dạng, nếu không lần thử vẫn đạt mà gợi ý vẫn giữ job lại |
-| ADR 0028, phần Consequences | Gợi ý có thể bị coi là chữ gõ và giữ job lại | Đúng khi đọc chữ thường. Đọc kèm định dạng thì 0 trên 25 lần với Claude Code |
+| Bản thiết kế, điểm 1, đoạn về quy tắc gõ | Ô nhập trống trên màn hình cho thấy không có hộp thoại nào đang mở | Không đúng trên Claude Code. Cần đọc hai lần và xem có hộp thoại không |
+| Bản thiết kế, điểm 1, cùng đoạn | Một dòng gửi kèm Enter sẽ trả lời hộp thoại | Trên Codex chỉ cần một chữ cái, không cần Enter |
+| Bản thiết kế, điểm 3, đoạn về trường hợp không đọc được | Lần thử so sánh hai lần đọc | Phải so sánh theo định dạng, nếu không lần thử vẫn đạt mà gợi ý vẫn giữ job lại |
+| ADR 0028, phần Hệ quả | Gợi ý có thể bị coi là chữ gõ và giữ job lại | Đúng khi đọc chữ thường. Đọc kèm định dạng thì 0 trên 25 lần với Claude Code |
 
 Quyết định của ADR 0028, không gửi gì vào ô nhập chưa trống, vẫn đúng. Điều cần đổi là cách xác định thế nào là
 trống.
@@ -236,6 +239,6 @@ trống.
 | Trong thực tế, hai lần đọc cách nhau 2 giây có bắt được khoảng trống ở kết quả 3 không; và vì sao một phiên Claude Code nhận chữ khi hộp thoại đang mở còn các phiên sau thì không | Một lần thử trong thay đổi 1, do người viết thay đổi đó làm |
 | OpenCode: gợi ý sau một lượt, hộp thoại xin quyền, nhiều độ rộng | Một spike ngắn thứ hai, khi Lam Ngoc Khuong cung cấp model còn hạn mức |
 | Codex có bao giờ hiện gợi ý sau một lượt không | Người viết thay đổi 1, từ tài liệu của Codex hoặc một lần chạy dài hơn |
-| Theme khác, terminal nền sáng, và agent đã tắt gợi ý. Những thứ này phải đổi cấu hình, mà spike này không được phép đổi | Lam Ngoc Khuong, trên máy hoặc profile được phép đổi cấu hình |
+| Theme khác, terminal nền sáng, và agent đã tắt gợi ý. Muốn thử phải đổi cấu hình, mà spike này không được phép đổi | Lam Ngoc Khuong, trên máy hoặc profile được phép đổi cấu hình |
 | Multiplexer khác có giữ định dạng khi trả về màn hình không | Lần thử đầu mỗi lần chạy, trên từng máy |
-| Các phiên bản mới hơn của từng agent. Tất cả những điều trên là cách vẽ màn hình, bản phát hành nào cũng có thể đổi | Lần thử đầu mỗi lần chạy |
+| Các phiên bản mới hơn của từng agent. Mọi kết quả trên đều dựa vào cách agent vẽ màn hình, mà bản phát hành nào cũng có thể đổi | Lần thử đầu mỗi lần chạy |

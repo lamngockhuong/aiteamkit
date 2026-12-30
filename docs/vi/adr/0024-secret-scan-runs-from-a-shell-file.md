@@ -16,9 +16,9 @@ Lam Ngoc Khuong duyệt ngày 2026-12-25, qua chỉ thị cho agent.
 
 Trước đây bộ quét là một khối `sh` nằm trong `plugins/atk/shared/secret-scan.md`. Muốn chạy, agent phải
 đọc cả file, 27.325 byte, rồi gõ lại nguyên văn khối đó, 8.928 byte, vào một lệnh. Lần chạy nào có
-commit, review hay che diff cũng tốn cả hai lượt. Review còn tốn gấp đôi: một lần trong phiên, một lần
-ở agent review. Trong hai lượt benchmark sửa một lỗi nhỏ, đây là một trong hai file nặng nhất của kit
-phải nạp. Agent cũng có thể gõ sai, mà không có gì kiểm tra bản vừa chạy.
+commit, review hay che diff cũng tốn token cho cả hai việc. Review còn tốn gấp đôi: một lần trong phiên,
+một lần ở agent review. Ở hai lần chạy benchmark sửa một lỗi nhỏ, đây là một trong hai file nặng nhất của
+kit mà phiên phải nạp. Agent còn có thể gõ sai, mà không có gì kiểm tra bản vừa chạy.
 
 `CLAUDE.md` quy định script của skill chỉ viết bằng Node. Bộ quét chỉ cần `sh` và `git`, nên máy không
 có Node vẫn dùng được.
@@ -32,18 +32,19 @@ có Node vẫn dùng được.
 - **Gọi bằng đường dẫn tuyệt đối trong kit**, không bao giờ bằng đường dẫn của dự án, vì dự án có thể có
   file trùng tên.
 - **`secret-scan.md` giữ những gì một lần chạy cần**: cách gọi, ý nghĩa từng kết quả, cách che diff, bảng
-  đường dẫn, phải làm gì khi có kết quả khớp, và một lần quét sạch không chứng minh được gì. Ghi chú vì
-  sao mỗi dạng lại như vậy chuyển sang phần đầu script. `tests/verify.sh` giữ file này dưới 10.000 byte.
-- **Không có đường vòng.** Không có `sh`, thiếu script hoặc script bị từ chối thì coi như chưa quét: dừng
-  lại và nói rõ. Tìm bằng tay không thay được bộ quét.
+  đường dẫn, phải làm gì khi quét ra kết quả, và những gì mà một lần quét sạch vẫn chưa chứng minh được.
+  Phần giải thích vì sao từng dạng được viết như vậy thì chuyển lên đầu script. `tests/verify.sh` giữ
+  file này dưới 10.000 byte.
+- **Không có cách thay thế.** Không có `sh`, thiếu script hoặc script bị từ chối thì coi như chưa quét:
+  dừng lại và nói rõ. Tìm bằng tay không thay được bộ quét.
 
 ## Hệ quả
 
 - Mỗi lần quét chỉ tốn một lệnh ngắn. Sửa script thì lần quét sau dùng ngay bản mới, không ai phải gõ
   lại.
-- Người duyệt lệnh thấy một đường dẫn chứ không thấy nội dung sẽ chạy, muốn xem thì mở file. Đổi
-  lại, quy tắc cấp quyền có thể chỉ đích danh một script, còn trước đây phải cho `sh` đọc từ đầu vào
-  chuẩn. Một quy tắc cấp quyền lâu dài cũng chấp nhận luôn nội dung mà bản kit sau này đặt vào file
+- Người duyệt lệnh thấy một đường dẫn chứ không thấy nội dung sẽ chạy, muốn xem thì phải mở file. Bù lại,
+  quy tắc cấp quyền có thể chỉ đích danh một script, còn trước đây phải cho phép `sh` đọc từ đầu vào
+  chuẩn. Cấp quyền lâu dài thì cũng là chấp nhận luôn mọi nội dung mà các bản kit sau này đặt vào file
   đó.
 - Checkout với kiểu xuống dòng CRLF sẽ làm hỏng script, nên `.gitattributes` giữ file `.sh` ở LF.
   Script như vậy thoát với mã khác 0 và 1, tức là lần quét thất bại. Script bị cắt cụt đến rỗng thì
@@ -61,7 +62,7 @@ có Node vẫn dùng được.
   bộ quét chặn trước mọi commit sẽ đòi máy nào cũng phải có Node, và viết lại thì dễ làm sai các dạng và
   cách che đã qua hai đợt sửa mới ổn định.
 - **Dùng một lệnh cắt khối ra khỏi file Markdown rồi đưa vào `sh`.** Agent gõ ít hơn, nhưng bộ quét phụ
-  thuộc vào bố cục của một tài liệu. Cắt hụt thì `sh` nhận script rỗng, thoát với mã 0 và trông như quét
-  sạch.
+  thuộc vào bố cục của một tài liệu. Nếu cắt không trúng gì, `sh` nhận một script rỗng, thoát với mã 0 và
+  trông như đã quét sạch.
 - **Mỗi skill có quét giữ một bản trong `scripts/`.** `atk:git`, `atk:security`, `atk:review` và các file
   dùng chung đều gọi bộ quét, nên các bản sẽ lệch nhau dần.

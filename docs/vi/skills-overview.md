@@ -94,17 +94,17 @@ pane vẫn đến được bạn, không bị ghi nhầm thành job hỏng. Bạ
 còn chữ, bên điều phối không gửi, không xóa gì ở đó và báo cho bạn biết là pane nào. Nếu không đọc được
 ô nhập của một agent, bản đề xuất nói rõ điều đó, và bạn trả lời câu hỏi của agent ngay trong pane của nó.
 
-Khi các job đang chạy trong pane, bạn vẫn nói chuyện được với bên điều phối, miễn là harness của nó báo
-khi một lệnh chạy nền kết thúc: lúc đó việc chờ diễn ra ở nền, và job nào dừng lại để hỏi thì câu hỏi tự
-đến với bạn, không cần bạn nhắc. Nếu harness không báo được, hoặc khi chạy với `--unattended`, bên điều
-phối chờ ngay trong lượt của mình. Bản đề xuất ghi rõ lần chạy này chờ theo cách nào.
+Trong lúc các job chạy trong pane, bạn vẫn nói chuyện được với bên điều phối, miễn là harness của nó báo
+khi một lệnh chạy nền kết thúc. Khi đó bên điều phối chờ ở nền, và job nào dừng lại để hỏi thì câu hỏi
+tự đến với bạn, không cần bạn nhắc. Nếu harness không báo được, hoặc khi chạy với `--unattended`, bên
+điều phối chờ ngay trong lượt của mình. Bản đề xuất ghi rõ lần chạy này chờ theo cách nào.
 
-Worktree mới tạo chưa có gói nào được cài. Vì vậy, với phần việc có viết code, bên điều phối cài sẵn
-bằng lệnh `Setup` trong profile trước khi job code đầu tiên bắt đầu. Bản đề xuất ghi rõ lệnh đó, chạy cho
-những phần việc nào và có thể đụng tới gì, để bạn duyệt cùng lúc. Nếu cài xong mà cấu hình git hoặc
-lockfile bị đổi, bạn được hỏi trước khi job nào chạy; phần nào cài hỏng thì chỉ phần đó dừng. Muốn hai job
-không chạy trọn bộ test cùng lúc, bạn đưa ra một lệnh xếp lượt cho các lệnh nặng; không có thì bản đề
-xuất nói rõ là các lệnh nặng không chờ nhau.
+Worktree mới tạo chưa có package nào được cài. Vì vậy, với phần việc có viết code, bên điều phối cài sẵn
+bằng lệnh `Setup` trong profile trước khi job code đầu tiên bắt đầu. Bản đề xuất ghi rõ đó là lệnh gì,
+chạy cho những phần việc nào và có thể đụng tới gì, để bạn duyệt cùng lúc. Nếu cài xong mà cấu hình git
+hoặc lockfile bị đổi, bạn được hỏi trước khi job nào chạy; phần nào cài hỏng thì chỉ phần đó dừng. Nếu
+không muốn hai job cùng lúc chạy trọn bộ test, bạn chỉ định một lệnh xếp lượt cho các lệnh nặng; không
+có thì bản đề xuất nói rõ là các lệnh nặng không chờ nhau.
 
 `--unattended` cho phép làm tiếp khi không có ai ngồi đó trả lời. Chỉ một danh sách gate (điểm dừng
 chờ người quyết định) ngắn và cố định được tạm cho qua: chọn phương án trong bản nháp thiết kế hoặc
@@ -224,13 +224,13 @@ danh người quyết định; skill không tự chọn bên nào.
 
 Dùng cả khi khách muốn làm lại một ứng dụng đang có mà không có tài liệu nào nói nó hoạt động ra sao.
 `--observe <file|dir>` đọc ảnh chụp, video và hướng dẫn sử dụng của ứng dụng đó, rồi viết ba đến năm
-kịch bản cho mỗi hành vi. Kịch bản nào cũng có trạng thái ban đầu, thao tác, kết quả nhìn thấy được
-và một nhãn cho biết vì sao biết kết quả đó: `From material` (đọc trong tư liệu), `Inferred` (suy
-ra), `Not observed` (chưa biết), hoặc `Results differ` khi hai tư liệu nói khác nhau. Chỉ khi người
-duyệt, hoặc người được người duyệt chỉ định, quyết định giữ hoặc đổi thì kịch bản mới thành tiêu chí
-nghiệm thu. Câu trả lời đến sau thì ghi bằng `--decide` trên tài liệu yêu cầu đã viết. Tư liệu có dữ
-liệu của người thật chỉ được đọc khi một người có tên bên khách đã đồng ý. Skill không mở URL: nhận
-được URL thì nó nói rõ như vậy và xin tư liệu thay thế.
+kịch bản cho mỗi hành vi. Kịch bản nào cũng có trạng thái ban đầu, thao tác, kết quả nhìn thấy được và
+một nhãn cho biết vì sao biết kết quả đó: `From material` (đọc trong tư liệu), `Inferred` (suy ra), `Not
+observed` (chưa biết), hoặc `Results differ` khi hai tư liệu nói khác nhau. Chỉ khi người duyệt, hoặc
+người được người duyệt chỉ định, quyết định giữ hoặc đổi thì kịch bản mới thành tiêu chí nghiệm thu. Câu
+trả lời đến sau thì ghi bằng `--decide` trên tài liệu yêu cầu đã viết. Tư liệu có dữ liệu của người thật
+chỉ được đọc khi một người cụ thể bên khách đã đồng ý. Skill không mở URL: được đưa URL thì nó nói rõ
+điều đó và xin tư liệu thay thế.
 
 Trước khi duyệt một tài liệu yêu cầu, dùng `--review` để đọc lại bản đã viết, dù nằm trong file,
 ticket hay pull request, do kit viết hay viết tay. Skill tách yêu cầu của khách thành từng ý rồi xem
@@ -530,14 +530,14 @@ Claude Code, rồi mới gọi review. Người review nên dành thời gian ch
 cho đoạn trùng lặp mà tác giả tự bỏ được. Harness không có chức năng này thì record ghi rõ, để ai
 đọc cũng biết bước đó đã không chạy.
 
-Finding `BLOCKING` mà tác giả không đồng ý vẫn giữ nguyên mức nghiêm trọng, và công việc dừng ở
-commit: thay đổi được commit cục bộ qua `atk:git`, chưa push và chưa mở pull request cho đến khi
-Tech Lead trả lời. Skill nói thẳng điều đó với người dùng chứ không hỏi có push không. Sau một vòng
-sửa, lần review thứ hai xem cả phần vừa sửa lẫn những chỗ bị ảnh hưởng, không chỉ lặp lại lượt đọc
-đã nêu finding. Trước lần review đó, skill chỉ chạy lại những kiểm tra phủ phần vừa sửa, rồi chạy
-gate của CI một lần, chứ không kiểm chứng lại từ đầu. Khi vòng review kết thúc mà không còn vướng
-gì, skill hỏi ngay trong chat có chạy `atk:verify` luôn không. Chưa có câu đồng ý thì chưa chạy gì,
-và record ghi lại câu trả lời cùng người trả lời.
+Finding `BLOCKING` mà tác giả không đồng ý vẫn giữ nguyên mức nghiêm trọng, và công việc dừng ở commit:
+thay đổi được commit cục bộ qua `atk:git`, chưa push và chưa mở pull request cho đến khi Tech Lead trả
+lời. Skill nói thẳng điều đó với người dùng chứ không hỏi có push không. Sau một vòng sửa, lần review
+thứ hai xem cả phần vừa sửa lẫn những chỗ bị ảnh hưởng, không chỉ lặp lại lượt đọc đã nêu finding. Trước
+lần review đó, skill chỉ chạy lại những phép kiểm tra liên quan tới phần vừa sửa, rồi chạy gate của CI
+một lần, chứ không kiểm chứng lại từ đầu. Khi vòng review kết thúc mà không còn vướng gì, skill hỏi ngay
+trong chat có chạy `atk:verify` luôn không. Chưa có câu đồng ý thì chưa chạy gì, và record ghi lại câu
+trả lời cùng người trả lời.
 
 ---
 
@@ -1157,10 +1157,10 @@ diff, việc của `atk:review`, hay kiểm tra thay đổi có chạy đúng kh
 luôn, việc của `atk:plan` và `atk:implement`. Với blog hay landing page, skill chỉ trả lời vài dòng rằng
 trang không gọi gì.
 
-**Nguyên tắc cốt lõi.** Số đếm thiếu thì phải nói là thiếu. Danh sách request của trình duyệt dừng ở 250 mục
-mà không báo, và mất khi trang tải lại. Vì vậy skill đếm tiếp qua mốc đó, nhận ra lúc trang tải lại, và
-không bao giờ báo một trang bị mất dấu là trang không gọi gì. Số lần gọi cũng chưa phải là chi phí: mười hai
-lần đọc nặng có thể tốn hơn sáu mươi lần đọc nhẹ.
+**Nguyên tắc cốt lõi.** Đếm thiếu thì phải nói là thiếu. Danh sách request của trình duyệt dừng ở 250
+mục mà không báo, và mất khi trang tải lại. Vì vậy skill đếm tiếp qua mốc đó, nhận ra lúc trang tải lại,
+và không bao giờ báo một trang bị mất dấu là trang không gọi gì. Số lần gọi cũng chưa phải là chi phí:
+mười hai lần đọc nặng có thể tốn hơn sáu mươi lần đọc nhẹ.
 
 ---
 

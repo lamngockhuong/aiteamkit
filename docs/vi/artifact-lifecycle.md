@@ -77,58 +77,59 @@ trước bàn giao và media của một lần chạy, nói ở dưới. Record 
 bản sao của nội dung trên pull request; record phản hồi là bản sao của nội dung đã gửi lên repo của
 kit. Bản tóm tắt của `atk:catchup` thì chạy lại là có. Báo cáo review cũng vậy: chạy lại
 `atk:review`, hoặc `atk:plan --review` nếu thứ được review là một kế hoạch, hoặc `atk:qa --review`
-nếu là một file test case, hoặc `atk:intake --review` nếu là một tài liệu yêu cầu. Báo cáo lỗi thiết lập thì chạy lại `atk:onboard` trên repository ở trạng
-thái lúc đó. Triage report và run log của `atk:run-cases` thì đã được run record dựa trên chúng dẫn
-nguồn và tóm tắt. Nhưng điều cuối này chỉ đúng khi đã có record. Có ba trường hợp không có: chạy
-thử, chạy trên harness không tự động hóa được client cần dùng (trình duyệt hay thiết bị), hoặc lần
-chạy không viết record. Lúc đó triage report là bản duy nhất ghi phạm vi đã thống nhất, còn run log
-là danh sách duy nhất những gì lần chạy có thể đã để lại trên môi trường, nên hãy giữ cả hai cho tới
-khi có người xử lý xong. Ảnh chụp trong thư mục `evidence/` thì chờ người khởi động lần chạy xác
-nhận; trong lúc chờ, đó là bản duy nhất và không bao giờ được commit. Các lần review nói trên, nếu
-chạy không kèm `--comment`, không đăng gì lên pull request, nên trước khi chạy lại, báo cáo là bản
-viết duy nhất. Đó là lý do để giữ thư mục, không phải lý do để sợ xóa. Loại thứ chín là progress log
-mà `atk:fix`, `atk:verify`, `atk:implement` và `atk:orchestrate` ghi dần trong lúc chạy, cùng các
-file kết quả job mà `atk:orchestrate` giữ ở cùng đường dẫn trong worktree của từng job rồi chép về
-cạnh log của mình. Xóa log này thì mất phần đã loại trừ được, lần chạy sau phải làm lại từ đầu; với
-`atk:orchestrate` còn mất luôn ghi chép job nào của phần việc nào đã làm tới đâu. Loại thứ mười là
-run trace mà mọi skill để lại trong `docs/derived/traces/<skill>/`, trừ khi profile ghi
-`Run trace: off`. Run trace không bao giờ được stage, chỉ bị dọn về hai mươi bản cho mỗi skill khi
-`atk:tailor --feedback --runs` đề nghị và có người đồng ý, và chỉ được đọc để cải thiện skill. Xóa
-một trace thì mất phần bằng chứng ấy, không ảnh hưởng gì tới các bước sau. Loại thứ mười một là
-trang mà `atk:catchup` viết ở chế độ tài liệu, trong `docs/derived/catchup/documents/`. Đây là trang
-tạm, thư mục có file ignore riêng để git không theo dõi, và không bao giờ được đề nghị commit. Không
-lần chạy nào về sau đọc nó, vì `atk:fix --findings` chỉ đi qua trang mà lời gọi `atk:catchup` của
-chính nó trả về trong cùng phiên. Xóa một trang thì chỉ tốn công chạy lại skill. Loại thứ mười hai
-là snapshot việc tương tự mà `atk:estimate` giữ trong `docs/derived/estimate/`, mỗi tracker và dự án
-một file; thư mục cũng có file ignore riêng và snapshot không bao giờ được stage. Lần chạy sau của
-`atk:estimate` đọc snapshot rồi chỉ cập nhật phần đã đổi, và dùng nó thay tracker khi tracker sập.
-Xóa đi thì lần chạy đó phải đọc lại toàn bộ tracker, và khi tracker sập thì không còn gì để dùng
-thay. Loại thứ mười ba là báo cáo mà `atk:security --delivery` viết trong
-`docs/derived/security/delivery/`, cùng file chi tiết của phần quét lịch sử nằm cạnh. Thư mục có
-file ignore riêng, trước khi ghi phải xác nhận bằng `git check-ignore -q`, và không lần chạy nào về
-sau đọc lại. Xóa đi thì phải hỏi lại chủ repo những câu đã trả lời. Nhưng trước khi bàn giao repo
-bằng cách copy hay nén thư mục làm việc thì phải xóa, nếu không báo cáo sẽ đi theo bản copy. Loại
-thứ mười bốn là thư mục media của một lần chạy trong `docs/derived/<skill>/<run-id>/media/`, gồm bản
-quay, output thô và các script đã tạo ra chúng. Thư mục có file ignore riêng, trước khi ghi từng
-file phải xác nhận bằng `git check-ignore -q`, và không lần chạy nào về sau đọc lại. Xóa đi thì mất
-bản quay và các script QA dùng để chạy lại, còn những dòng cần cho báo cáo đã được chép vào báo cáo
-khi lần chạy kết thúc. Giống báo cáo kiểm tra trước bàn giao, thư mục này phải xóa trước khi bàn
-giao repo bằng cách copy hay nén, vì output thô và bản quay trong đó chưa từng được che. Trong mười
-bốn loại này, mười hai skill có đọc lại năm loại: progress log, run log của `atk:run-cases`, báo cáo
-review, run trace và snapshot việc tương tự. Bốn skill có ghi progress log thì trước khi bắt đầu,
-mỗi skill đọc log chưa xong mới nhất của mình và đề nghị chạy tiếp; nếu nhánh hoặc commit khởi đầu
-của log không còn khớp thì hỏi người dùng trước. `atk:run-cases` đọc run log của lần chạy trước trên
-cùng file test case, để đề nghị chạy những case lần đó đã hoãn và nêu dữ liệu đã tạo mà chưa có
-record nào ghi lại. Nếu lần đó có viết record thì record đã liệt kê đủ, và người chạy tự nêu các
-case qua `--only`. Năm skill khác đọc báo cáo review. `atk:review` chạy lần thứ hai trên cùng một
-đối tượng thì đọc báo cáo mới nhất của đối tượng đó để giữ nguyên mã của các finding, cùng với bản
-tóm tắt mới nhất mà một lần chạy `--comment` trước đã đăng trên cùng pull request; không có cả hai
-thì đánh số lại từ 1 và nói rõ điều đó. `atk:plan --review` đọc báo cáo mới nhất của cùng kế hoạch,
-cũng để giữ mã, và để phân biệt kết quả mà tác giả đã xem và từ chối sửa với kết quả mới phát sinh
-do các commit trong tuần qua. `atk:qa --review` đọc báo cáo mới nhất của cùng file test case, cũng
-để giữ mã; `atk:intake --review` cũng làm vậy với cùng tài liệu yêu cầu. `atk:convention` đọc mục `Convention gaps` trong báo cáo, nhờ đó quy tắc mà lần review
-thấy cần có mới tới được file ghi quy tắc. `atk:fix`, một trong bốn skill đầu, còn đọc báo cáo
-review được đưa vào qua `--findings`, để cùng tác giả đi qua từng finding. Còn
+nếu là một file test case, hoặc `atk:intake --review` nếu là một tài liệu yêu cầu. Báo cáo lỗi thiết
+lập thì chạy lại `atk:onboard` trên repository ở trạng thái lúc đó. Triage report và run log của
+`atk:run-cases` thì đã được run record dựa trên chúng dẫn nguồn và tóm tắt. Nhưng điều cuối này chỉ
+đúng khi đã có record. Có ba trường hợp không có: chạy thử, chạy trên harness không tự động hóa được
+client cần dùng (trình duyệt hay thiết bị), hoặc lần chạy không viết record. Lúc đó triage report là
+bản duy nhất ghi phạm vi đã thống nhất, còn run log là danh sách duy nhất những gì lần chạy có thể
+đã để lại trên môi trường, nên hãy giữ cả hai cho tới khi có người xử lý xong. Ảnh chụp trong thư
+mục `evidence/` thì chờ người khởi động lần chạy xác nhận; trong lúc chờ, đó là bản duy nhất và
+không bao giờ được commit. Các lần review nói trên, nếu chạy không kèm `--comment`, không đăng gì
+lên pull request, nên trước khi chạy lại, báo cáo là bản viết duy nhất. Đó là lý do để giữ thư mục,
+không phải lý do để sợ xóa. Loại thứ chín là progress log mà `atk:fix`, `atk:verify`,
+`atk:implement` và `atk:orchestrate` ghi dần trong lúc chạy, cùng các file kết quả job mà
+`atk:orchestrate` giữ ở cùng đường dẫn trong worktree của từng job rồi chép về cạnh log của mình.
+Xóa log này thì mất phần đã loại trừ được, lần chạy sau phải làm lại từ đầu; với `atk:orchestrate`
+còn mất luôn ghi chép job nào của phần việc nào đã làm tới đâu. Loại thứ mười là run trace mà mọi
+skill để lại trong `docs/derived/traces/<skill>/`, trừ khi profile ghi `Run trace: off`. Run trace
+không bao giờ được stage, chỉ bị dọn về hai mươi bản cho mỗi skill khi `atk:tailor --feedback
+--runs` đề nghị và có người đồng ý, và chỉ được đọc để cải thiện skill. Xóa một trace thì mất phần
+bằng chứng ấy, không ảnh hưởng gì tới các bước sau. Loại thứ mười một là trang mà `atk:catchup` viết
+ở chế độ tài liệu, trong `docs/derived/catchup/documents/`. Đây là trang tạm, thư mục có file ignore
+riêng để git không theo dõi, và không bao giờ được đề nghị commit. Không lần chạy nào về sau đọc nó,
+vì `atk:fix --findings` chỉ đi qua trang mà lời gọi `atk:catchup` của chính nó trả về trong cùng
+phiên. Xóa một trang thì chỉ tốn công chạy lại skill. Loại thứ mười hai là snapshot việc tương tự mà
+`atk:estimate` giữ trong `docs/derived/estimate/`, mỗi tracker và dự án một file; thư mục cũng có
+file ignore riêng và snapshot không bao giờ được stage. Lần chạy sau của `atk:estimate` đọc snapshot
+rồi chỉ cập nhật phần đã đổi, và dùng nó thay tracker khi tracker sập. Xóa đi thì lần chạy đó phải
+đọc lại toàn bộ tracker, và khi tracker sập thì không còn gì để dùng thay. Loại thứ mười ba là báo
+cáo mà `atk:security --delivery` viết trong `docs/derived/security/delivery/`, cùng file chi tiết
+của phần quét lịch sử nằm cạnh. Thư mục có file ignore riêng, trước khi ghi phải xác nhận bằng `git
+check-ignore -q`, và không lần chạy nào về sau đọc lại. Xóa đi thì phải hỏi lại chủ repo những câu
+đã trả lời. Nhưng trước khi bàn giao repo bằng cách copy hay nén thư mục làm việc thì phải xóa, nếu
+không báo cáo sẽ đi theo bản copy. Loại thứ mười bốn là thư mục media của một lần chạy trong
+`docs/derived/<skill>/<run-id>/media/`, gồm bản quay, output thô và các script đã tạo ra chúng. Thư
+mục có file ignore riêng, trước khi ghi từng file phải xác nhận bằng `git check-ignore -q`, và không
+lần chạy nào về sau đọc lại. Xóa đi thì mất bản quay và các script QA dùng để chạy lại, còn những
+dòng cần cho báo cáo đã được chép vào báo cáo khi lần chạy kết thúc. Giống báo cáo kiểm tra trước
+bàn giao, thư mục này phải xóa trước khi bàn giao repo bằng cách copy hay nén, vì output thô và bản
+quay trong đó chưa từng được che. Trong mười bốn loại này, mười hai skill có đọc lại năm loại:
+progress log, run log của `atk:run-cases`, báo cáo review, run trace và snapshot việc tương tự. Bốn
+skill có ghi progress log thì trước khi bắt đầu, mỗi skill đọc log chưa xong mới nhất của mình và đề
+nghị chạy tiếp; nếu nhánh hoặc commit khởi đầu của log không còn khớp thì hỏi người dùng trước.
+`atk:run-cases` đọc run log của lần chạy trước trên cùng file test case, để đề nghị chạy những case
+lần đó đã hoãn và nêu dữ liệu đã tạo mà chưa có record nào ghi lại. Nếu lần đó có viết record thì
+record đã liệt kê đủ, và người chạy tự nêu các case qua `--only`. Năm skill khác đọc báo cáo review.
+`atk:review` chạy lần thứ hai trên cùng một đối tượng thì đọc báo cáo mới nhất của đối tượng đó để
+giữ nguyên mã của các finding, cùng với bản tóm tắt mới nhất mà một lần chạy `--comment` trước đã
+đăng trên cùng pull request; không có cả hai thì đánh số lại từ 1 và nói rõ điều đó. `atk:plan
+--review` đọc báo cáo mới nhất của cùng kế hoạch, cũng để giữ mã, và để phân biệt kết quả mà tác giả
+đã xem và từ chối sửa với kết quả mới phát sinh do các commit trong tuần qua. `atk:qa --review` đọc
+báo cáo mới nhất của cùng file test case, cũng để giữ mã; `atk:intake --review` cũng làm vậy với báo
+cáo của cùng tài liệu yêu cầu. `atk:convention` đọc mục `Convention gaps` trong báo cáo, nhờ đó quy
+tắc mà lần review thấy cần có mới tới được file ghi quy tắc. `atk:fix`, một trong bốn skill đầu, còn
+đọc báo cáo review được đưa vào qua `--findings`, để cùng tác giả đi qua từng finding. Còn
 `atk:tailor --feedback --runs` đọc các run trace của một skill để đếm những gì lặp lại giữa các lần
 chạy. Trong lúc đọc nó không xóa trace nào; đọc xong mới đề nghị xóa những trace cũ nhất, vượt quá
 con số hai mươi. Xóa báo cáo review thì lần review sau mất bộ mã finding, trừ khi một lần chạy
@@ -175,9 +176,10 @@ bản mới, và bản mới có link ngược lại. Nội dung vẫn đúng v�
 chỉ tốn hai cái link.
 
 Dùng cách này khi thiết kế thứ hai làm lại phần mà thiết kế đầu đã bàn, hoặc khi tài liệu yêu cầu
-được viết lại sau khi thương lượng lại phạm vi. `atk:intake --decide` cũng làm như vậy khi câu trả
-lời về một kịch bản quan sát được đến sau lúc tài liệu yêu cầu đã `APPROVED`. Khi có người nói "file này cũ rồi", hãy làm như vậy
-thay vì xóa, vì về sau vẫn trả lời được câu "chuyện này đã từng được cân nhắc chưa".
+được viết lại sau khi thương lượng lại phạm vi. `atk:intake --decide` cũng làm như vậy khi tài liệu
+yêu cầu đã `APPROVED` rồi mới có câu trả lời về một kịch bản quan sát được. Khi có người nói "file
+này cũ rồi", hãy làm như vậy thay vì xóa, vì về sau vẫn trả lời được câu "chuyện này đã từng được
+cân nhắc chưa".
 
 ## Ba chính sách để team chọn
 
