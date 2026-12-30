@@ -161,9 +161,8 @@ Nhật chỉ viết bằng kana. Chỗ thiếu của `atk:fix` được theo dõ
 ## Đo xem yêu cầu về lỗi chậm có tới `atk:fix` không
 
 Đo ngày 2026-12-25 với `atk:fix`, model sonnet, Claude Code 2.1.358, mỗi case ba lần. Skill nay đã có
-quy trình cho lỗi chậm, nên cần biết `description` có phải nhắc tới lỗi chậm hay không. Trong 43
-case, chỉ bỏ qua một case là slash command. Tổng cộng 126 phiên, precision 100%, recall 98,4% và đây
-là mức tối thiểu.
+quy trình cho lỗi chậm, nên cần biết `description` có phải nhắc tới lỗi chậm hay không. Bộ eval có 43
+case, chỉ bỏ qua một case là slash command. Tổng cộng 126 phiên, precision 100%, recall ít nhất 98,4%.
 
 | Case | Số lần đúng |
 |------|-------------|
@@ -173,23 +172,23 @@ là mức tối thiểu.
 | 20 case không được gọi `atk:fix` còn lại | 60 trên 60 |
 
 Vì vậy `description` được giữ nguyên. Lần trượt duy nhất nằm ở câu "find the root cause of this wrong
-value but do not change any code yet", khi model không chọn skill nào. Hai câu nói test bỗng nhiên bị
-fail, một câu tiếng Việt và một câu tiếng Nhật, được mục trên dự kiến là sẽ trượt, nhưng lần này cả
-sáu lần đều tới `atk:fix`.
+value but do not change any code yet", khi model không chọn skill nào. Mục trên dự kiến hai câu nói
+test bỗng nhiên bị fail, một câu tiếng Việt và một câu tiếng Nhật, sẽ trượt, nhưng lần này cả sáu lần
+đều tới `atk:fix`.
 
 Script đo từ chối chạy trên file gốc của repo: `supply-chain-scan.mjs` của `atk:security` có một ký tự
-byte-order mark vô hình nằm trong regex, mà gate dừng lại khi gặp bất kỳ ký tự nào như vậy. Do đó lần
-đo dùng một bản clone tạm, trong đó ký tự này được viết thành `\uFEFF`, ngoài ra không khác gì. Kết
-quả chỉ cho biết yêu cầu về lỗi chậm tới skill nào, không cho biết skill xử lý lỗi chậm có tốt không;
-điều đó chưa được đo.
+byte-order mark vô hình nằm trong regex, mà gate của script hễ gặp ký tự như vậy là dừng. Vì thế lần
+này đo trên một bản clone tạm, chỉ khác ở chỗ ký tự đó được viết thành `\uFEFF`. Kết quả chỉ cho biết
+yêu cầu về lỗi chậm tới skill nào, không cho biết skill xử lý lỗi chậm có tốt không; điều đó chưa được
+đo.
 
 ## Đo trigger sau khi `atk:intake` đọc tư liệu của app có sẵn
 
 Đo ngày 2026-12-27, model sonnet, Claude Code 2.1.358, mỗi case ba lần, sau khi `description` của
-`atk:intake` có thêm ảnh chụp, video và hướng dẫn sử dụng của một app có sẵn. Ba skill láng giềng được
-đo cùng là `atk:spec`, `atk:verify` và `atk:run-cases`; description của ba skill này không đổi. Tổng
-cộng 483 phiên trên một bản clone của nhánh có thay đổi, không phiên nào quá giờ hay lỗi. Case là slash
-command bị bỏ qua, và recall là mức tối thiểu.
+`atk:intake` có thêm ảnh chụp, video và hướng dẫn sử dụng của một app có sẵn. Ba skill lân cận được đo
+cùng là `atk:spec`, `atk:verify` và `atk:run-cases`; description của ba skill này không đổi. Tổng cộng
+483 phiên trên một bản clone của nhánh có thay đổi, không phiên nào quá giờ hay lỗi. Các case là slash
+command được bỏ qua, và recall là mức tối thiểu.
 
 | Skill | Precision | Recall | Số lần tới đúng skill ở case phải gọi | Số lần không gọi nhầm ở case không được gọi |
 |-------|-----------|--------|---------------------------------------|---------------------------------------------|
@@ -199,9 +198,9 @@ command bị bỏ qua, và recall là mức tối thiểu.
 | `atk:run-cases` | 100% | 97,4% | 38 trên 39 | 78 trên 78 |
 
 Bốn yêu cầu mới của `atk:intake`, gồm hai câu tiếng Anh, một câu tiếng Việt và một câu tiếng Nhật, tới
-đúng skill ở cả mười hai lần. Ba yêu cầu về ảnh chụp hệ thống cũ, được viết làm case không được gọi cho
-ba skill láng giềng, sang `atk:intake` ở cả chín lần. Không case nào của láng giềng bị `atk:intake`
-giành mất.
+đúng skill ở cả mười hai lần. Ba yêu cầu về ảnh chụp hệ thống cũ, được viết làm case không được gọi
+của ba skill lân cận, đều sang `atk:intake` ở cả chín lần. `atk:intake` không giành mất case nào của
+ba skill đó.
 
 Mười ba case trượt ít nhất một lần, không case nào thuộc bảy case vừa nêu:
 
@@ -222,14 +221,14 @@ Mười ba case trượt ít nhất một lần, không case nào thuộc bảy 
 | `atk:run-cases` | "triage which of these cases an agent can run on STG, but do not run anything yet" | 2 trên 3 | không skill nào |
 
 Tài liệu này chưa có lần đo nào trước đó cho bốn skill trên, nên không biết được case trượt có phải do
-thay đổi gây ra hay không. Nhiều yêu cầu không gọi skill nào lại nhắc tới thứ mà repo mẫu không có, như
-"this endpoint", "màn hình này" hay PR 82. Lỗi khi đó có thể nằm ở repo mẫu chứ không phải ở
-description. Hai case để lại làm sau. Với câu hỏi dành cho stakeholder, phải sửa `description` của
-`atk:intake` hoặc sửa chính câu thử. Với yêu cầu kiểm tra lại bug #412, cần có người chốt nó thuộc
+thay đổi gây ra hay không. Nhiều yêu cầu không gọi skill nào lại nhắc tới thứ mà repo mẫu không có,
+như "this endpoint", "màn hình này" hay PR 82. Lỗi khi đó có thể nằm ở repo mẫu chứ không phải ở
+description. Còn hai case để lại xử lý sau. Với câu hỏi dành cho stakeholder, phải sửa `description`
+của `atk:intake` hoặc sửa chính câu thử. Với yêu cầu kiểm tra lại bug #412, cần có người chốt nó thuộc
 `atk:verify --env` hay `atk:qa --retest`.
 
-Thời gian tối đa của một phiên là 180 giây với `atk:intake` và 120 giây với ba skill còn lại, để phiên
-đăng nhập còn hạn trong cả trường hợp lâu nhất. Bốn lượt đo tốn khoảng 48 USD: 41 USD đọc được từ
+Thời gian tối đa của một phiên là 180 giây với `atk:intake` và 120 giây với ba skill còn lại, để dù
+chạy lâu nhất thì phiên đăng nhập vẫn còn hạn. Bốn lần đo tốn khoảng 48 USD: 41 USD đọc được từ
 transcript của các phiên, còn phiên nào không để lại transcript thì tính theo mức trung bình.
 
 ## Đo yêu cầu kiểm tra lại bug trên staging và câu hỏi cho stakeholder
@@ -244,9 +243,9 @@ Lead đã chốt case đầu: kiểm tra lại một bug đã sửa rồi ghi k�
 | "what do we need to ask the stakeholder before anyone starts on this" | 5 | không skill nào, cả 5 lần |
 | "the ticket only says "add export", what do we need to ask the stakeholder before anyone starts on this" | 5 | `atk:intake` cả 5 lần |
 
-Ở câu hỏi cho stakeholder, lỗi nằm trong chính câu thử: "this" không trỏ tới đâu. Cũng câu hỏi đó, khi
-nói rõ ticket nào, thì tới được `atk:intake` mà không phải sửa description. Case giờ đã nêu rõ ticket. Các
-case còn lại của `atk:intake` không đo lại, vì description của skill này không đổi.
+Ở câu hỏi cho stakeholder, lỗi nằm trong chính câu thử: "this" không trỏ tới đâu. Cũng câu hỏi đó, chỉ
+cần nói rõ ticket nào là tới được `atk:intake`, không phải sửa description. Case này giờ đã nêu rõ
+ticket. Các case còn lại của `atk:intake` không đo lại, vì description của skill này không đổi.
 
 Với yêu cầu kiểm tra lại bug, description của `atk:verify` giờ nói rõ: trên môi trường đã deploy, skill này
 kiểm tra bản sửa của chính developer, trước khi chuyển cho QA. Bug đã sửa cần kiểm tra lại thì thuộc
@@ -256,8 +255,8 @@ cộng 300 phiên, không phiên nào quá giờ hay lỗi:
 
 | Skill | Precision | Recall | Lần chạy đúng ở case phải gọi | Lần chạy đúng ở case không được gọi |
 |-------|-----------|--------|-------------------------------|-------------------------------------|
-| `atk:qa` | 100% | 97.8% | 88 trên 90 | 72 trên 72 |
-| `atk:verify` | 100% | 88.4% | 61 trên 69 | 69 trên 69 |
+| `atk:qa` | 100% | 97,8% | 88 trên 90 | 72 trên 72 |
+| `atk:verify` | 100% | 88,4% | 61 trên 69 | 69 trên 69 |
 
 Yêu cầu kiểm tra lại bug #412 tới `atk:qa` trong cả chín lần, bằng tiếng Anh, tiếng Việt và tiếng Nhật.
 Recall của `atk:verify` bằng mục trên, 61 trên 69, dù các case trượt không hoàn toàn giống nhau. Năm case
@@ -271,10 +270,11 @@ trượt ít nhất một lần, và lần trượt nào cũng là không gọi 
 | `atk:verify` | "confirm the job actually lands on the queue, not just that the endpoint returns 200" | 2 trên 3 |
 | `atk:verify` | "run PR 82 for real and check the feature actually works" | 2 trên 3 |
 
-Trước lần này chưa có lượt đo đủ bộ nào cho `atk:qa`, nên không biết được case trượt của skill này có phải
+Trước lần này `atk:qa` chưa từng được đo đủ bộ, nên không biết được case trượt của skill này có phải
 do thay đổi gây ra hay không.
 
-**Thay đổi chưa commit trong repo mẫu có thể mách trước đáp án.** Lần đo đầu, yêu cầu kiểm tra lại bug tới
-`atk:qa` cả 3 lần. Lúc đó repo mẫu có một file eval của `atk:qa` đã sửa mà chưa commit, và mỗi phiên đều
-được cho biết tên các file đang thay đổi. Khi commit đúng thay đổi đó với một message trung tính, cả mười
-lần yêu cầu đều tới `atk:verify`. Vì vậy, thay đổi dở dang trong repo mẫu không được nhắc tên skill đang đo.
+**Thay đổi chưa commit trong repo mẫu có thể mách trước đáp án.** Ở lần đo đầu, yêu cầu kiểm tra lại
+bug tới `atk:qa` cả 3 lần. Lúc đó repo mẫu có một file eval của `atk:qa` đã sửa mà chưa commit, và mỗi
+phiên đều được cho biết tên các file đang thay đổi. Sau khi commit chính thay đổi đó với một message
+trung tính, cả mười lần yêu cầu đều tới `atk:verify`. Vì vậy, thay đổi dở dang trong repo mẫu không
+được nhắc tới tên skill đang đo.

@@ -132,23 +132,23 @@ agent. Trên cả hai, skill vẫn dùng các prompt trong `references/`.
 File này đặt `omitClaudeMd: true`. Theo tài liệu, từ Claude Code 2.1.271 trở lên, agent khởi động mà
 không nạp các file `CLAUDE.md` của người dùng, của dự án và file local, cũng không nạp các file quy
 tắc của dự án và `AGENTS.md` vốn được nạp cùng. Số đo dưới đây lấy ngày 2026-12-27 trong chính
-repository này, trên Claude Code 2.1.358 với `claude-haiku-5-5`. Mỗi lần chạy tạo một agent với cùng
-một việc là đọc một trường của `package.json`, mỗi bên chạy hai lần. Con số là token đầu vào của
-lượt đầu, tính cả cache:
+repository này, trên Claude Code 2.1.358 với `claude-haiku-5-5`. Mỗi lần chạy tạo một agent và giao
+cùng một việc là đọc một trường của `package.json`; có và không có trường này, mỗi bên chạy hai lần.
+Con số là token đầu vào của lượt đầu, tính cả cache:
 
 | | Lần 1 | Lần 2 |
 |---|---|---|
 | Không có trường này | 45.078 | 45.081 |
 | Có trường này | 6.165 | 6.170 |
 
-Mỗi agent bớt khoảng 39.000 token, đến từ các file hướng dẫn của repository này và của người đo; dự
-án có `CLAUDE.md` ngắn thì bớt ít hơn. Cũng theo tài liệu đó, file chính sách do tổ chức quản lý vẫn
-được nạp, và `CLAUDE.md` của một thư mục con vẫn được nạp khi agent đọc file trong đó; hai điểm này
-chưa đo ở đây. Những gì agent cần từ các file ấy, gồm quy tắc của dự án liên quan tới câu hỏi của
-nó, các đường dẫn không được đụng tới và ngôn ngữ phải viết, đều nằm trong prompt, theo gạch đầu
-dòng về reviewer trong `plugins/atk/shared/host-capabilities.md`. Trường này chưa được thử trên bản
-Claude Code cũ hơn, trên Cursor và trên Codex. Plugin của Codex không đóng gói agent nên ở đó không
-có gì đọc tới nó; còn Cursor xử lý trường này ra sao thì chưa kiểm chứng.
+Mỗi agent bớt được khoảng 39.000 token, là phần của các file hướng dẫn trong repository này và của
+người đo; dự án có `CLAUDE.md` ngắn thì bớt ít hơn. Cũng theo tài liệu đó, file chính sách do tổ
+chức quản lý vẫn được nạp, và `CLAUDE.md` của một thư mục con vẫn được nạp khi agent đọc file trong
+đó; hai điểm này chưa đo ở đây. Những gì agent cần từ các file ấy, gồm quy tắc của dự án liên quan
+tới câu hỏi của nó, các đường dẫn không được đụng tới và ngôn ngữ phải viết, đều nằm trong prompt,
+theo gạch đầu dòng về reviewer trong `plugins/atk/shared/host-capabilities.md`. Trường này chưa được
+thử trên bản Claude Code cũ hơn, trên Cursor và trên Codex. Plugin của Codex không đóng gói agent
+nên ở đó không có gì đọc tới nó; còn Cursor xử lý trường này ra sao thì chưa kiểm chứng.
 
 Không file agent nào và không `SKILL.md` nào ghi tên model. Team muốn các agent này chạy model khác
 với lựa chọn mặc định của harness thì ghi `Reading agent model` hoặc `Review agent model` trong mục
@@ -559,23 +559,24 @@ cho phép điều này ngày 2026-10-14. `atk:security` là skill đầu tiên c
 quét nào cũng phải tìm ra đúng từng ấy kết quả, cùng một cây thư mục thì phần quét chuỗi cung ứng
 phải ra đúng từng ấy nghi vấn. Các mẫu giá trị bí mật mà nó viết lại từ `shared/secret-scan.sh` cũng
 được một phép kiểm tra giữ cho khớp với bản gốc, thay vì để agent gõ lại. Lựa chọn này ghi ở
-ADR 0017. `atk:review` là skill thứ hai: với một base và một head cố định, dòng của một inline comment
-có nằm trong diff của pull request hay không chỉ có một đáp án, nên `scripts/post-review.mjs` kiểm
-tra từng dòng rồi đăng review trong một lần gọi, theo ADR 0018. Cả ba skill của `atkx` cũng có thư
-mục `scripts/`, viết bằng Node như hook và vì cùng lý do. Các skill mẫu của `atkx:skill-eval` phải
-nhận cùng một kết luận ở mọi lần chạy, trong khi để agent tự che credential, đối chiếu host với
-`SKILL.md` hay cộng điểm có trọng số thì mỗi lần ra một chút khác. Với `atkx:doc-audit`, một trích
-dẫn hoặc trỏ đúng chỗ hoặc không, và bảng kết luận phải bị từ chối và được đếm giống nhau ở cả hai
-lần; khi chạy thử, agent đã đếm sai chính bảng của mình. Với `atkx:request-audit`, hai
-lần đo phải ra số khớp nhau, và tên request được đặt ngay trong trang để không token nào lọt vào phiên. Vì vậy phép kiểm tra nào cần cho kết quả
-lặp lại thì viết thành script, còn phần cần đọc hiểu thì để trong `references/`. Lựa chọn này ghi ở
-ADR 0002 cho `skill-eval`, ADR 0012 cho `doc-audit` và ADR 0023 cho `request-audit`.
+ADR 0017. `atk:review` là skill thứ hai: với một base và một head cố định, dòng của một inline
+comment có nằm trong diff của pull request hay không chỉ có một đáp án, nên
+`scripts/post-review.mjs` kiểm tra từng dòng rồi đăng review trong một lần gọi, theo ADR 0018. Cả ba
+skill của `atkx` cũng có thư mục `scripts/`, viết bằng Node như hook và vì cùng lý do. Các skill mẫu
+của `atkx:skill-eval` phải nhận cùng một kết luận ở mọi lần chạy, trong khi để agent tự che
+credential, đối chiếu host với `SKILL.md` hay cộng điểm có trọng số thì mỗi lần ra một chút khác.
+Với `atkx:doc-audit`, một trích dẫn hoặc trỏ đúng chỗ hoặc không, và bảng kết luận phải bị từ chối
+và được đếm giống nhau ở cả hai lần; khi chạy thử, agent đã đếm sai chính bảng của mình. Với
+`atkx:request-audit`, hai lần đo phải ra số khớp nhau, và tên request được đặt ngay trong trang để
+không token nào lọt vào phiên. Vì vậy, phép kiểm tra nào cần cho kết quả lặp lại thì viết thành
+script, còn phần cần đọc hiểu thì để trong `references/`. Lựa chọn này ghi ở ADR 0002 cho
+`skill-eval`, ADR 0012 cho `doc-audit` và ADR 0023 cho `request-audit`.
 
 `atkx:doc-audit` còn giữ bản sao của các quy tắc `atk` mà nó phải theo, vì bản cài `atkx` không đọc
 được file của `atk`: danh sách file không bao giờ mở, cách che giá trị, quy tắc cho agent và cách
-phản biện độc lập. `atkx:request-audit` giữ bản sao của phần đầu tiên. Bản sao nào cũng có link GitHub tới bản gốc, và `tests/verify.sh` báo lỗi khi hai
-bản khác nhau. Vì vậy, ai sửa một trong các phần đó ở `atk` thì phải sửa luôn `atkx` trong cùng thay
-đổi.
+phản biện độc lập. `atkx:request-audit` giữ bản sao của phần đầu tiên. Mỗi bản sao đều có link
+GitHub tới bản gốc, và `tests/verify.sh` báo lỗi khi hai bản khác nhau. Vì vậy, ai sửa một trong các
+phần đó ở `atk` thì phải sửa luôn `atkx` trong cùng thay đổi.
 
 ## Luồng dữ liệu lúc chạy
 
